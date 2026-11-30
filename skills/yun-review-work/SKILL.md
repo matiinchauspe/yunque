@@ -44,8 +44,9 @@ none fits, use `decision`.
 
 1. **Launch two independent reviewers** over the same target, each blind to the other —
    neither knows another exists. Give both the identical target and criteria. They only
-   READ and report; they never edit anything (so no branch or workspace isolation is
-   needed).
+   READ and report, and git only through `log`, `diff` and `show` — a file at another
+   commit through `git show <ref>:<path>`. Write that limit into both briefs: it is what
+   spares them a branch or workspace of their own.
    - If you cannot run them at once, run two blind passes one after the other, each in a
      fresh context so the second never sees the first's reasoning. If a clean fresh context
      cannot be guaranteed, proceed but declare the blindness is best-effort. If even that is
