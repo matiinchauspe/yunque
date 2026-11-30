@@ -283,8 +283,11 @@ this thread, which has read the run's rationale; with no subagent to hand it to,
 let step 4 say the judgment was not blind. Hand it rule 2's paragraph and any comment policy the
 repo declares; what [`comment-check`](../yun-implement/comment-check) prints for the run's change —
 `<base> repos/<repo> <branch>`, or `<base> <workspace>` while an attended run's work is
-uncommitted; every comment line that change adds, with the code beside it; and, only to spot a
-why written twice, the comment lines the earlier runs of this chain added. Nothing of the ticket
+uncommitted; every comment line that change adds, which `comment-check --list` over the same
+arguments prints, with the code beside it; and, only to spot a why written twice, the comment
+lines the earlier runs of this chain added, the same command over each of their ranges. An empty
+list on exit 0 is the one proof the run added no comment — `comment-check` falls silent on clean
+ones; exit 2 is no list at all, and step 4 reports those comments unjudged. Nothing of the ticket
 or the run's report. It starts every comment at *cut* and keeps one only when deleting it loses
 a fact the code cannot show, returning a table, one row each: the comment, what the code beside
 it already says, and *keep*, *cut* or a one-line rewrite. A pass with no table is not done.
@@ -360,7 +363,8 @@ Done when the pass has chained, parked, skipped, stopped, or waits on the human'
   implementation ticket blocked by the newest resolved one and walk it from step 1, so the
   deliverable carries none; once per walk — rows that ticket's own judge leaves are reported.
 - **What was never verified** — every ticket whose repo declared no gates, any run that shared
-  this thread's context rather than a subagent's, and any comment judgment made here.
+  this thread's context rather than a subagent's, any comment judgment made here, and every ticket
+  whose comments went unjudged.
 - **Whether this chain is still derivable**, wherever step 1 could not read a tip or step 3 found a
   name outside the namespace.
 

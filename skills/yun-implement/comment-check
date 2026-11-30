@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# comment-check <base> [<dir> [<head>]] — flags the comment lines a change adds.
+# comment-check [--list] <base> [<dir> [<head>]] — flags the comment lines a change adds.
 # Without <head>, uncommitted and untracked work counts too.
+# --list prints every added comment line, flagged or not, and exits 0.
 # Exit 0 clean, 1 flagged, 2 the change could not be read.
 
 set -uo pipefail
 
+list=0
+[[ "${1:-}" == --list ]] && { list=1; shift; }
 base="${1:-}"
 dir="${2:-.}"
 head="${3:-}"
-[[ -n "$base" ]] || { echo "usage: comment-check <base> [<dir> [<head>]]" >&2; exit 2; }
+[[ -n "$base" ]] || { echo "usage: comment-check [--list] <base> [<dir> [<head>]]" >&2; exit 2; }
 for ref in "$base" ${head:+"$head"}; do
   git -C "$dir" rev-parse --verify --quiet "$ref^{commit}" >/dev/null \
     || { echo "comment-check: '$ref' does not resolve in $dir" >&2; exit 2; }
@@ -24,6 +27,8 @@ git -C "$dir" diff -U0 --no-color --no-ext-diff "$base" ${head:+"$head"} -- . | 
   /^\+/      { print f "\t" n "\t" substr($0, 2); n++ }
 ' >"$added" || { echo "comment-check: git diff failed" >&2; exit 2; }
 while IFS= read -r f; do
+  # A binary holds no comment, and its bytes stop cut below in a UTF-8 locale.
+  grep -Iq . "$dir/$f" || continue
   awk -v f="$f" '{ print f "\t" NR "\t" $0 }' "$dir/$f" >>"$added"
 done < <([[ -n "$head" ]] || git -C "$dir" ls-files --others --exclude-standard)
 
@@ -34,7 +39,7 @@ cut -f1 "$added" | sort -u | while IFS= read -r f; do
   [[ "${f##*/}" != *.* && -f "$dir/$f" ]] && head -c2 "$dir/$f" | grep -q '#!' && echo "$f"
 done >"$shebang"
 
-awk -F'\t' '
+awk -F'\t' -v list="$list" '
   FILENAME == ARGV[1] { script[$0] = 1; next }
   function family(f,   e) {
     if (f in script) return "hash"
@@ -64,6 +69,7 @@ awk -F'\t' '
   {
     fam = family($1); t = comment(fam, $3)
     if (t == "") { run = 0; next }
+    if (list) { print $1 ":" $2 "\t" t; next }
     n++; file[n] = $1; line[n] = $2; text[n] = t
     low = tolower(t)
     if (low ~ /(^|[^a-z])(ticket|adr|decision|spec|issue|pr|ac|q)[ -]?#?[0-9]+|#[0-9][0-9][0-9]|docs\/|\.md([^a-z]|$)|glossary|research §|per (the )?spec|\(spec\)/) flag(n, "pointer")
