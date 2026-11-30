@@ -69,6 +69,8 @@ Present the breakdown as a numbered list. Per ticket show **Title**, **Blocked b
 - Are the blocking edges correct — does each ticket depend only on tickets that genuinely
   gate it?
 - Should any tickets merge or split?
+- Where a criterion needs the app running and the repo declares no way for an agent to start it
+  alone: what does a run use — a launcher, a scratch database, seed data?
 
 Iterate until the user approves; publish only once they do.
 
@@ -124,8 +126,15 @@ so a template slot here would put `Integrates on: None` on every ordinary slice 
 would decline the entire plan. **Absence is what marks an ordinary ticket. Never write the line
 empty, and never write it as `None`.**
 
+**A ticket whose criteria need the app running carries one more line**, from what step 2 found
+and step 4 settled:
+
+```
+**Run the app:** <the command that starts it, what it needs beside the code — env, a scratch database, seed — and that each run serves on a port of its own>
+```
+
 Tickets describe behaviour and acceptance criteria. A file path or code snippet goes stale
-fast — the one exception is a prototype snippet that pins a decision prose can't (a schema, a
+fast — the exceptions are the **Run the app:** line and a prototype snippet that pins a decision prose can't (a schema, a
 type shape, a state machine); inline just the decision-rich part and say it came from a
 prototype.
 
