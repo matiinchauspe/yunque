@@ -63,6 +63,18 @@ expect "without <head>, untracked work counts" 1 "a.ts:1	pointer	see ticket 05
 b.ts:1	pointer	see ticket 06" -- HEAD~1 "$tmp/r"
 
 repo
+printf '\x89PNG\r\n\x1a\n\x00\xff\xfe\xc3(' >"$tmp/r/img.png"
+printf '%s\n' '#!/usr/bin/env bash' '# a' '# b' '# c' '# d' >"$tmp/r/tool"
+LC_ALL=en_US.UTF-8 expect "an untracked binary leaves the files after it checked" 1 "tool:5	block	d" -- HEAD "$tmp/r"
+
+repo
+printf '%s\n' 'const a = 1' '// the cache outlives the request' 'b() // see ticket 05' >"$tmp/r/a.ts"
+printf '%s\n' 'x = 1' >"$tmp/r/c.py"
+expect "--list prints every added comment, clean or flagged, and exits 0" 0 "a.ts:2	the cache outlives the request
+a.ts:3	see ticket 05" -- --list HEAD "$tmp/r"
+expect "--list with a base that does not resolve is exit 2" 2 "" -- --list nope "$tmp/r"
+
+repo
 printf '%s\n' 'const a = 1' '// the cache outlives the request' >"$tmp/r/a.ts"
 expect "a clean change exits 0" 0 "" -- HEAD "$tmp/r"
 expect "a base that does not resolve is exit 2, never clean" 2 "" -- nope "$tmp/r"
