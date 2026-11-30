@@ -167,6 +167,8 @@ walk's slug, the ticket's number, and a random suffix, which is what the source 
 after second-granularity timestamps collided. Step 1 matches on the `<NN>-` prefix, so the suffix
 costs the walk nothing. Quote `practice-convention`'s rule 2 paragraph **A comment carries the why**
 into the package whole — a run left to reach it through conform mirrors the comments around it.
+Where the ticket's criteria need the app running, name a port no other live workspace serves on, and
+quote the recipe this walk knows **where the body carries no `Run the app:` line**.
 In an attended walk, also
 tell it to leave its work **uncommitted** on its branch, in its workspace: the human reviews it there.
 
