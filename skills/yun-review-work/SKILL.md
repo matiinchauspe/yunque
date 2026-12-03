@@ -86,8 +86,10 @@ do not fix, do not re-review.
 - **ESCALATED** = issues remain after 2 fix iterations; hand them to the user with the open
   findings.
 
-v1 assumes a user is present at these convergence points. An unattended path — driving to a
-verdict without prompting — is future work; do not improvise it here.
+A caller may pre-answer three points: consent to fix (round 1's ask), where a human call goes
+(Contradictions, and Suspect findings you cannot resolve), and what to do on ESCALATED. When it
+does, follow its answers instead of asking; a point it left unanswered is still the user's to
+call.
 
 ## Blocking rules (do not skip)
 
