@@ -24,7 +24,7 @@ A worktree is **merged** when either proof holds for its branch. Anything else i
   `gh pr list --head <branch> --state merged` run from the repo. This proof covers squash and
   rebase merges, whose commits never reach the mainline.
 - **B — git.** The branch has at least one commit of its own, and every one of them is in the
-  repo's **mainline**, resolved by the rule in `skills/_shared/execution-convention.md`, without
+  repo's **mainline**, resolved by the rule in `../_yun-shared/execution-convention.md`, without
   fetching. Its own commits start where the branch was created: the oldest entry of
   `git reflog show <branch>` ("Created from …"). A tip still at that commit has none — that is a
   worktree whose work is all uncommitted, and it is unmerged. Without that "Created from" entry,
@@ -42,7 +42,7 @@ unmerged one, which gets asked about. No proof failure can delete unmerged work.
    mtime among its uncommitted files. For each unmerged row, also record:
    - **Its ticket.** A branch a walk cut (`<prefix>/<feature>/<NN>-<nonce>`) names its feature and
      ticket number: `fetch` that implementation ticket through
-     `skills/_shared/artifact-convention.md`. A branch carrying the tracker's own id instead
+     `../_yun-shared/artifact-convention.md`. A branch carrying the tracker's own id instead
      (`<user>/<id>-<slug>`) is looked up by that id through the same tracker capability. Record
      the ticket's state and, when it is a child, its parent's. A ticket the contract reports
      unreachable, or a branch naming none, is recorded as "no ticket": that `fetch` stop ends

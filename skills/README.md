@@ -18,7 +18,7 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   worktree whose work is merged (its PR reads MERGED, or its own commits are in the
   mainline) and asks about each one that is not. Removes workspaces, never branches.
 - `yun-write-agent-docs/` — the quality bar for any document an agent reads here: a skill, a
-  `_shared/` contract, `AGENTS.md`, `skills/README.md` (context pointers, information hierarchy,
+  `_yun-shared/` contract, `AGENTS.md`, `skills/README.md` (context pointers, information hierarchy,
   pruning and the cache rule, failure modes), opening on a recall of the `friction` topic and
   closing on the index sync. `SKILL-MECHANICS.md` holds the skill-only part: naming and home,
   invocation, splitting by invocation, router skills. Adapted from Matt Pocock's `writing-for-agents`.
@@ -105,14 +105,14 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
 
 ## Shared contracts
 
-- `_shared/memory-convention.md` — how any skill remembers or recalls without naming a
+- `_yun-shared/memory-convention.md` — how any skill remembers or recalls without naming a
   memory tool: declare intent, degrade from an available capability **that can actually scope
   to the project** → a per-project wiki under `.yun/memory/<project>/` (sticky once its
   `index.md` exists) → skip. An empty recall is
   not proof of absence — retry with the shortest distinctive term. The subject
   decides the project, so harness friction found mid-project lands on the harness's `friction`
   running list instead of the project's.
-- `_shared/artifact-convention.md` — how any skill records tracked work in three kinds (the map
+- `_yun-shared/artifact-convention.md` — how any skill records tracked work in three kinds (the map
   an effort is charted onto, the spec a plan is written into, the tickets it is sliced into)
   without naming a tracker: declare intent, degrade from an available capability → per-project
   files under `.yun/artifacts/<project>/<feature>/` (the floor — publishing never skips), and
@@ -122,16 +122,16 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   name. A ticket's **framing** is the original ask and its **log** is the current state, on its
   own ladder (a per-ticket channel → a `## Log` section), so `fetch` returns the two as distinct
   parts.
-- `_shared/domain-convention.md` — how any skill captures or consults a project's domain
+- `_yun-shared/domain-convention.md` — how any skill captures or consults a project's domain
   model (glossary + ADRs) without naming a tool: committed in the target repo, with an
   `.yun/domain/<project>/` fallback for repo-less work; capture never skips, consult degrades
   silently.
-- `_shared/flow-convention.md` — how any skill walks a charted map without naming a tracker:
+- `_yun-shared/flow-convention.md` — how any skill walks a charted map without naming a tracker:
   the frontier (takeable tickets), claim/release (concurrency), and the walk rules (cadence,
   autonomy, research auto-dispatch, push-right, empty-frontier). The plan in motion, over the store
   `artifact-convention` holds at rest; native tracker → single-writer file floor. Scoped to the
   decision walk — `yun-build-plan` computes its own frontier over implementation tickets.
-- `_shared/execution-convention.md` — how any skill runs one ticket to completion without naming a
+- `_yun-shared/execution-convention.md` — how any skill runs one ticket to completion without naming a
   runtime: isolate (always a named branch, cut from an optional `base` a caller passes when it
   holds one, degrading a per-ticket sandbox → worktree → single-writer inline floor, every rung
   leaving that branch as a ref in the host repo) and converge
@@ -139,7 +139,7 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   decision, checkpoints when told, or fail-fasts). The run of one — selection-agnostic, never
   counts (flow's) nor integrates the branch it leaves (`yun-build-plan`'s, which does that by
   cutting each run from the last one's branch). Grounded in Matt Pocock's `sandcastle`.
-- `_shared/practice-convention.md` — how any skill writes code the way the target repo already
+- `_yun-shared/practice-convention.md` — how any skill writes code the way the target repo already
   writes it: one intent, conform — the **declared** half (a conventions doc, the linter and
   formatter config, the repo's own agent instructions read as evidence about form) outranking the
   **inferred** half (naming, layering, error handling, test style, taken as a by-product of the
@@ -150,7 +150,7 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   No upstream counterpart: Matt's `implement` reads no repo conventions and his
   `codebase-design` is a portable vocabulary rather than reconnaissance, so this one is written from
   scratch.
-- `_shared/control-convention.md` — how any skill tells a session-observing capability who the
+- `_yun-shared/control-convention.md` — how any skill tells a session-observing capability who the
   running session is, without naming it: one intent, announce. A capability that declared an
   announce command to the session → run it, labeling the session that issues it; none declared →
   skip, with no file floor, since the capability is the record. No upstream counterpart.

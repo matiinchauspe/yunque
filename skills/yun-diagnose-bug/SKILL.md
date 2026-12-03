@@ -10,12 +10,12 @@ that goes **red** on this bug before you theorise about it. Skip a step only wit
 reason, and never step 1.
 
 Before you start, read what the project already knows. **Recall** prior diagnoses of this
-symptom through `skills/_shared/memory-convention.md` — a past cause and the loop that caught
+symptom through `../_yun-shared/memory-convention.md` — a past cause and the loop that caught
 it is a head start on step 3's ranking, never a licence to skip building the loop. And
-**consult** the project's domain model through `skills/_shared/domain-convention.md` so you
+**consult** the project's domain model through `../_yun-shared/domain-convention.md` so you
 name modules and behaviour in its **ubiquitous language**, and respect the ADRs in the area
 you're touching. And **conform** to the repo's practice through
-`skills/_shared/practice-convention.md` so the failing test you write and the fix you land are
+`../_yun-shared/practice-convention.md` so the failing test you write and the fix you land are
 shaped the way this repo already shapes them. All three degrade silently when there is nothing
 to read.
 
@@ -176,7 +176,7 @@ Done when one of:
       inherits the loop instead of rebuilding it.
 - [ ] Every captured artifact is deleted from scratch.
 - [ ] The hypothesis that proved correct — or, when step 4 aborted, the ones it ruled out — is
-      `persist`ed through `skills/_shared/memory-convention.md` with the symptom and the loop
+      `persist`ed through `../_yun-shared/memory-convention.md` with the symptom and the loop
       that caught it, so the next run's recall starts where this one ended.
 
 The fix lands where an attended run lands anywhere in this harness: commit it only when the
@@ -189,8 +189,8 @@ Done when every box is checked.
 Adapted for this workspace from **Matt Pocock's `diagnosing-bugs`**
 (github.com/mattpocock/skills, MIT). Changes: renamed to the `yun-<verb>-<noun>` convention; the
 phases become numbered steps, each closing on a **Done when** criterion; reading `GLOSSARY.md` and
-ADRs becomes a `consult` through `skills/_shared/domain-convention.md`, and the correct hypothesis
-a `persist` through `skills/_shared/memory-convention.md`, with a `recall` at the head to read it
+ADRs becomes a `consult` through `../_yun-shared/domain-convention.md`, and the correct hypothesis
+a `persist` through `../_yun-shared/memory-convention.md`, with a `recall` at the head to read it
 back. The write-test-watch-it-fail-apply-fix loop is handed to `yun-tdd`, the single source of
 truth for seams and test quality. A measurement route is added to give the performance branch a
 path through step 1, and the routes are disclosed to [`LOOPS.md`](LOOPS.md). Named tools, the

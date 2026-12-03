@@ -185,7 +185,7 @@ git config core.hooksPath .githooks
 
 **Promotion rule.** The assertion lives in `yun-write-agent-docs` and nowhere else,
 because that is its only measured consumer. `yun-review-work` is the likely second.
-**When a THIRD skill needs it, move it to a contract under `skills/_shared/` and
+**When a THIRD skill needs it, move it to a contract under `skills/_yun-shared/` and
 have all three reference that** — the existing contracts each resolve a
 capability to a mechanism, and this is a verification step, a different
 shape. Two consumers do not justify one; promote on the third, measured, not before.

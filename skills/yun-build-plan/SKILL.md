@@ -59,7 +59,7 @@ A human types this skill, plausibly bare. Ask for whichever of the first three y
 
 Two reads, from scratch, **every pass** — nothing below is carried from the last one:
 
-- `list` the **implementation** namespace through `skills/_shared/artifact-convention.md` for every
+- `list` the **implementation** namespace through `../_yun-shared/artifact-convention.md` for every
   ticket's number, blocking edges and status. What that set means for a walk is this walk's to say;
   the contract hands over tickets, never a frontier.
 - `git -C repos/<repo> branch --list 'aw/<slug>/*'` — never a bare `git`, never a `cd`. Every branch

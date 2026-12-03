@@ -8,7 +8,7 @@ description: Build and sharpen a project's domain model — its ubiquitous langu
 Domain modeling is the **active** discipline: challenging terms, probing edge cases, and
 writing the ubiquitous language and the decisions down the moment they crystallise. Merely
 reading the model for vocabulary is not this skill — that is a one-line habit any skill does
-through `skills/_shared/domain-convention.md`. **This skill is for when you are changing the
+through `../_yun-shared/domain-convention.md`. **This skill is for when you are changing the
 model, not consuming it.**
 
 The model has two kinds, and only two — a **glossary** of terms and a log of **decisions**
@@ -84,7 +84,7 @@ Adapted for this workspace from **Matt Pocock's `domain-modeling`**
 (github.com/mattpocock/skills, MIT). Changes: the producer/consumer split is
 externalised — this skill is the producer, while the rules for *reading* the model (which
 Matt keeps in a per-repo `docs/agents/domain.md` plus an inline `tdd` rule) live once in
-`skills/_shared/domain-convention.md`; the glossary and ADR formats are inlined rather than
+`../_yun-shared/domain-convention.md`; the glossary and ADR formats are inlined rather than
 shipped as separate `GLOSSARY-FORMAT.md` / `ADR-FORMAT.md` reference files (self-contained,
 matching `yun-tdd`); multi-context (`GLOSSARY-MAP.md`) is deferred to a documented extension;
 renamed to the `yun-<verb>-<noun>` family. The active-modeling reflexes, the glossary format,

@@ -23,7 +23,7 @@ who lost the thread.
    sentences, one idea each, active voice, one word per meaning. Name domain things by their
    canonical term — kept as the glossary spells it, whatever language the prose around it is in:
    `consult` the project's
-   domain model through `skills/_shared/domain-convention.md` and use the glossary's word, never
+   domain model through `../_yun-shared/domain-convention.md` and use the glossary's word, never
    a synonym for it. Where there is no model, the plain word wins over the clever one.
 
 4. **Show it.** Pick the smallest view from [`VISUALS.md`](VISUALS.md) that carries the point
@@ -46,5 +46,5 @@ Adapted for this workspace from **Matt Pocock's `wait-what`** (github.com/mattpo
 and **Dex Horthy's `show-me`** (github.com/humanlayer/skills, MIT), merged into one skill: the
 re-pitch in Simplified Technical English and the domain's language comes from the first, the
 visual vocabulary — disclosed to `VISUALS.md` so `yun-write-pr` reads the same menu — from the
-second. Changes: the glossary is reached through `skills/_shared/domain-convention.md` instead of
+second. Changes: the glossary is reached through `../_yun-shared/domain-convention.md` instead of
 a fixed `GLOSSARY.md`; added the hole rule and the closing sentence.

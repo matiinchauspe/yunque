@@ -115,4 +115,4 @@ Good interfaces make testing natural:
 
 ## Attribution
 
-Adapted for this workspace from **Matt Pocock's `codebase-design`** (github.com/mattpocock/skills, MIT, at `4ae2317d`). Changes: renamed to the `yun-<verb>-<noun>` harness convention; `DESIGN-IT-TWICE.md` reads the project's domain glossary through `skills/_shared/domain-convention.md` instead of naming `GLOSSARY.md`; the OpenAI agent wiring dropped. The glossary, principles, `DEEPENING.md` and the design-it-twice pattern are preserved.
+Adapted for this workspace from **Matt Pocock's `codebase-design`** (github.com/mattpocock/skills, MIT, at `4ae2317d`). Changes: renamed to the `yun-<verb>-<noun>` harness convention; `DESIGN-IT-TWICE.md` reads the project's domain glossary through `../_yun-shared/domain-convention.md` instead of naming `GLOSSARY.md`; the OpenAI agent wiring dropped. The glossary, principles, `DEEPENING.md` and the design-it-twice pattern are preserved.

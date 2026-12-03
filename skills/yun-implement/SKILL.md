@@ -74,17 +74,17 @@ you isolated on your own waits as a ref for a human.
 ### 1. Gather the work
 
 If a spec or tickets were produced, `fetch` them through
-`skills/_shared/artifact-convention.md` — the full spec body, or the one ticket you'll run. If
+`../_yun-shared/artifact-convention.md` — the full spec body, or the one ticket you'll run. If
 the task was described directly, the conversation is the brief. Any fact you can find by
 exploring the codebase, look up rather than ask. `consult` the project's domain model
-(`skills/_shared/domain-convention.md`) so the code you write names things in the **ubiquitous
+(`../_yun-shared/domain-convention.md`) so the code you write names things in the **ubiquitous
 language** and respects the ADRs covering the area you touch, and **conform** to the repo's
-practice through `skills/_shared/practice-convention.md` so it also reads like the code already
+practice through `../_yun-shared/practice-convention.md` so it also reads like the code already
 there. Done when what to build is in front of you, with the test seams for it where any exist.
 
 ### 2. Choose where the run happens
 
-`skills/_shared/execution-convention.md` governs the isolated run of a handed ticket — takeable,
+`../_yun-shared/execution-convention.md` governs the isolated run of a handed ticket — takeable,
 unattended, branch-producing. What picks the mode is that provenance: a task you build directly
 and attend yourself is none of those, so it stays outside the contract
 and builds on the current branch, single-writer — its commit a local landing the human driving it
@@ -101,7 +101,7 @@ the name your caller will look for.
 
 A build that stays outside the contract — the current-branch case — announces itself, since the
 contract's announce never reaches it: once the workspace is chosen, announce `project` and, when
-you build a ticket, `ticket` through `skills/_shared/control-convention.md`, then `verdict=done`
+you build a ticket, `ticket` through `../_yun-shared/control-convention.md`, then `verdict=done`
 or `verdict=fail-fast` each time step 3 ends.
 
 ### 3. Converge on done
@@ -117,7 +117,7 @@ was possible. Where the harness is in reach, the signal also needs
 commit you started from — to print only lines a comment policy the repo declares asks for: cut
 or rewrite every other one. Its exit 2 is a check that did not run, never a pass. What
 bounds the loop depends on the run: an isolated run converges through
-`skills/_shared/execution-convention.md`, held to an iteration ceiling (the dispatcher's, else
+`../_yun-shared/execution-convention.md`, held to an iteration ceiling (the dispatcher's, else
 the contract's conservative default) whose fail-fast exit is never a pass; an attended build is
 bounded by the human driving it. A dispatched run with no human to ask **parks** on a WHAT
 decision, by that contract's rule, reporting the question and its recommendation; told to

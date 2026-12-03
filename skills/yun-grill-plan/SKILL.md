@@ -11,7 +11,7 @@ Ask the questions **one at a time**, waiting for feedback on each before continu
 
 ## Facts vs decisions
 
-If a *fact* can be found by exploring the environment, **look it up rather than asking** — the filesystem, tools, the codebase, and prior decisions from past sessions are all fair game. Before putting any decision to the user, **recall** prior work on the decision's keywords (follow `skills/_shared/memory-convention.md`): if it was already settled in a prior session, surface it ("you decided X before — still holds?") instead of asking fresh. Nothing relevant found → ask. Any recommended answer you attach is grounded in what the lookup turned up, not a lazy default. A decision about **where something lives** is grounded in a listing of the whole tree it joins, and every convention line that already places things there, quoted beside the recommendation.
+If a *fact* can be found by exploring the environment, **look it up rather than asking** — the filesystem, tools, the codebase, and prior decisions from past sessions are all fair game. Before putting any decision to the user, **recall** prior work on the decision's keywords (follow `../_yun-shared/memory-convention.md`): if it was already settled in a prior session, surface it ("you decided X before — still holds?") instead of asking fresh. Nothing relevant found → ask. Any recommended answer you attach is grounded in what the lookup turned up, not a lazy default. A decision about **where something lives** is grounded in a listing of the whole tree it joins, and every convention line that already places things there, quoted beside the recommendation.
 
 Surface only decisions an implementer couldn't safely default on their own; skip trivia they'd just pick. That bound is what keeps the interview relentless without turning endless.
 
@@ -19,14 +19,14 @@ The *decisions* themselves are the user's. Put each one to them and wait for the
 
 ## The language
 
-A plan that lives in a project's domain is grilled in that domain's **ubiquitous language**. Before the first question, invoke `yun-model-domain` and **consult** the model (follow `skills/_shared/domain-convention.md`). Then open with the **terms at stake**: every domain term the plan uses, each beside the glossary's definition — or marked *missing* from it, or *colliding* with it. That list is where the grilling starts: a missing or colliding term is a question like any other, put before the decisions that lean on it.
+A plan that lives in a project's domain is grilled in that domain's **ubiquitous language**. Before the first question, invoke `yun-model-domain` and **consult** the model (follow `../_yun-shared/domain-convention.md`). Then open with the **terms at stake**: every domain term the plan uses, each beside the glossary's definition — or marked *missing* from it, or *colliding* with it. That list is where the grilling starts: a missing or colliding term is a question like any other, put before the decisions that lean on it.
 
 From there, keep `yun-model-domain`'s session reflexes running alongside every question — challenge, sharpen, probe with a scenario, cross-check the code — and the moment a term resolves, hand it to `yun-model-domain` to
 **capture**: it owns the glossary write, as it owns the ADR's. A plan about tooling or the harness itself has no domain to sharpen — grill it on decisions alone.
 
 ## As decisions resolve
 
-**Persist** each settled decision as it lands — not at the end — following `skills/_shared/memory-convention.md`. The grilling front-loads the questions so the work afterwards runs autonomously; the record is what makes a later session (or a fresh agent) able to pick it up without re-asking.
+**Persist** each settled decision as it lands — not at the end — following `../_yun-shared/memory-convention.md`. The grilling front-loads the questions so the work afterwards runs autonomously; the record is what makes a later session (or a fresh agent) able to pick it up without re-asking.
 
 A decision that changed the system's **architecture** — how it is built, not just what it does — has earned an ADR: hand it to `yun-model-domain`, which owns whether it qualifies and writes it. In doubt, hand it over. Entered carrying a map's decision ticket, you were dispatched by a walk: the walk records the resolution and owns that hand-off, so grill on.
 
@@ -38,4 +38,4 @@ Do not act on the plan until the user confirms you have reached a shared underst
 
 ## Attribution
 
-Adapted for this workspace from **Matt Pocock's `grilling`** (github.com/mattpocock/skills, MIT). Change: facts-lookup extended to recall prior decisions, and settled decisions are persisted as they resolve — both via `skills/_shared/memory-convention.md`. The domain-language pass composes `yun-model-domain` into the grill the way Matt's `grill-with-docs` composes `grilling` with `domain-modeling`, but conditionally and model-invoked rather than as a separate hand-typed skill.
+Adapted for this workspace from **Matt Pocock's `grilling`** (github.com/mattpocock/skills, MIT). Change: facts-lookup extended to recall prior decisions, and settled decisions are persisted as they resolve — both via `../_yun-shared/memory-convention.md`. The domain-language pass composes `yun-model-domain` into the grill the way Matt's `grill-with-docs` composes `grilling` with `domain-modeling`, but conditionally and model-invoked rather than as a separate hand-typed skill.
