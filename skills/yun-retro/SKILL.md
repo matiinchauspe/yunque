@@ -9,7 +9,7 @@ argument-hint: "Which session? (default: this one)"
 
 The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's
 **environment** to improve future runs. Here the environment has two **layers**: the **harness**
-(`skills/`, the `_yun-shared/` contracts, `AGENTS.md`, `lenses/`) and the **target repo** the
+(`skills/`, the `skills/_yun-shared/` contracts, `AGENTS.md`, `lenses/`) and the **target repo** the
 session worked (its checks, its agent instructions, its conventions doc).
 
 ## Steps
@@ -100,7 +100,7 @@ In the target repo:
 In the harness:
 
 - `AGENTS.md`: pushed to every agent opened from the workspace root. The same sparing rule holds.
-- Skills and `_yun-shared/` contracts: a model-invoked skill's description goes into the agent's
+- Skills and `skills/_yun-shared/` contracts: a model-invoked skill's description goes into the agent's
   context window; a contract is read by the skills that name it. Follow the advice in
   `yun-write-agent-docs`.
 - `lenses/`: the harness's mechanical checks — where a mechanical harness candidate lands.

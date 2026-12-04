@@ -87,9 +87,12 @@ do not fix, do not re-review.
   findings.
 
 A caller may pre-answer three points: consent to fix (round 1's ask), where a human call goes
-(Contradictions, and Suspect findings you cannot resolve), and what to do on ESCALATED. When it
-does, follow its answers instead of asking; a point it left unanswered is still the user's to
-call.
+(a finding only a person can decide, such as a Contradiction or a Suspect finding you cannot
+resolve), and what to do on ESCALATED (the ask after 2 fix iterations). When it does, follow
+its answers instead of asking. A finding it routes away from a human stays open; when nothing
+else is left to fix, the review ends ESCALATED with it at once, without waiting for 2 fix
+iterations. A point it left unanswered is still the user's to call; with no user to ask, end
+ESCALATED and name that point.
 
 ## Blocking rules (do not skip)
 
