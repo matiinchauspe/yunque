@@ -9,7 +9,7 @@ argument-hint: "Which session? (default: this one)"
 
 The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's
 **environment** to improve future runs. Here the environment has two **layers**: the **harness**
-(`skills/`, the `skills/_shared/` contracts, `AGENTS.md`, `lenses/`) and the **target repo** the
+(`skills/`, the `skills/_yun-shared/` contracts, `AGENTS.md`, `lenses/`) and the **target repo** the
 session worked (its checks, its agent instructions, its conventions doc).
 
 ## Steps
@@ -63,9 +63,9 @@ session worked (its checks, its agent instructions, its conventions doc).
    — or, where step 3 found none, the categories it weighed are, with what each one read.
 
 5. File only what the user accepts. A harness candidate goes to the `friction` running list through
-   `skills/_shared/memory-convention.md` — a new entry, or a sighting on the entry it repeats. A repo
+   `../_yun-shared/memory-convention.md` — a new entry, or a sighting on the entry it repeats. A repo
    candidate is handed back as the change a person would make; recording it in
-   the repo is that person's deliberate act, per `skills/_shared/practice-convention.md`, rule 4.
+   the repo is that person's deliberate act, per `../_yun-shared/practice-convention.md`, rule 4.
    Done when every accepted candidate is filed or handed back, one that memory cannot file handed to
    the user verbatim, and you have stated which went where.
 
@@ -100,7 +100,7 @@ In the target repo:
 In the harness:
 
 - `AGENTS.md`: pushed to every agent opened from the workspace root. The same sparing rule holds.
-- Skills and `skills/_shared/` contracts: a model-invoked skill's description goes into the agent's
+- Skills and `skills/_yun-shared/` contracts: a model-invoked skill's description goes into the agent's
   context window; a contract is read by the skills that name it. Follow the advice in
   `yun-write-agent-docs`.
 - `lenses/`: the harness's mechanical checks — where a mechanical harness candidate lands.

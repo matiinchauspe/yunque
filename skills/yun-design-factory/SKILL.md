@@ -29,14 +29,14 @@ _Avoid_: session
 **Runner**:
 The disposable machine a run executes on. Nothing on it survives the run, even when the machine itself is long-lived: a run's only memory of earlier runs is the ticket tracker, the git host and the orchestrator.
 _Avoid_: server, host, box, compute, sandbox
-Here, `skills/_shared/execution-convention.md`'s isolation tiers provide one; its sandbox tier is one such way, not another name for the runner.
+Here, `../_yun-shared/execution-convention.md`'s isolation tiers provide one; its sandbox tier is one such way, not another name for the runner.
 
 ## Services
 
 **Ticket tracker**:
 Where tickets live, and the factory's human interface: humans schedule work by filing tickets, talk to agents in their comments, and their changes to tickets trigger runs.
 _Avoid_: issue tracker, ticket manager, project board
-Here, it is whatever `skills/_shared/artifact-convention.md` resolves for the project.
+Here, it is whatever `../_yun-shared/artifact-convention.md` resolves for the project.
 
 **Ticket source**:
 Anything outside the factory that creates tickets in the ticket tracker: a feedback button, a monitor, an error tracker, an inbox.

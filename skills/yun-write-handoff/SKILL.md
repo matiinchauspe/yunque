@@ -18,7 +18,7 @@ Write a handoff document that lets a fresh agent continue this work without re-d
 
 ## Persist the durable part first
 
-Before writing the baton, **persist** anything durable following `skills/_shared/memory-convention.md` — including a full end-of-session summary when the session warrants one. That persistent memory is the long-term store; the baton is the short-lived transfer. Once the durable facts are persisted, the baton shrinks to a pointer plus the live delta — which is the whole point.
+Before writing the baton, **persist** anything durable following `../_yun-shared/memory-convention.md` — including a full end-of-session summary when the session warrants one. That persistent memory is the long-term store; the baton is the short-lived transfer. Once the durable facts are persisted, the baton shrinks to a pointer plus the live delta — which is the whole point.
 
 ## Retire the superseded baton
 

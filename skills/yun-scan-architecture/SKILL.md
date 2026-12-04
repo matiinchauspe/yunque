@@ -11,7 +11,7 @@ Surface architectural friction and propose **deepening opportunities**: refactor
 This command is _informed_ by the project's domain model and built on a shared design vocabulary:
 
 - Reach for `yun-design-modules` for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion, and don't drift into "component," "service," "API," or "boundary."
-- The project's domain model, consulted through `skills/_shared/domain-convention.md`: its glossary gives names to good seams; its ADRs record decisions this command should not re-litigate.
+- The project's domain model, consulted through `../_yun-shared/domain-convention.md`: its glossary gives names to good seams; its ADRs record decisions this command should not re-litigate.
 
 ## Process
 
@@ -72,4 +72,4 @@ Side effects happen inline as decisions crystallize; hand them to `yun-model-dom
 
 ## Attribution
 
-Adapted for this workspace from **Matt Pocock's `improve-codebase-architecture`** (github.com/mattpocock/skills, MIT, at `4ae2317d`). Changes: renamed to the `yun-<verb>-<noun>` harness convention; the sibling skills it calls map to their harness ports — `codebase-design` → `yun-design-modules`, `grilling` → `yun-grill-plan`, `domain-modeling` → `yun-model-domain`; the domain model is consulted through `skills/_shared/domain-convention.md` instead of naming `GLOSSARY.md` and `docs/adr/`, so a repo's own glossary and decision log are respected; the OpenAI agent wiring dropped. The hot-spot scope, the deletion test, the HTML report and the stop before proposing interfaces are preserved.
+Adapted for this workspace from **Matt Pocock's `improve-codebase-architecture`** (github.com/mattpocock/skills, MIT, at `4ae2317d`). Changes: renamed to the `yun-<verb>-<noun>` harness convention; the sibling skills it calls map to their harness ports — `codebase-design` → `yun-design-modules`, `grilling` → `yun-grill-plan`, `domain-modeling` → `yun-model-domain`; the domain model is consulted through `../_yun-shared/domain-convention.md` instead of naming `GLOSSARY.md` and `docs/adr/`, so a repo's own glossary and decision log are respected; the OpenAI agent wiring dropped. The hot-spot scope, the deletion test, the HTML report and the stop before proposing interfaces are preserved.

@@ -80,7 +80,7 @@ por qué falla`, `está lento`) and the command phrase `diagnose this bug`, none
 global carries — and those fire it directly, at any point, through the `auto` path it is
 registered for. When the global is retired, the whole surface moves to `yun-diagnose-bug`.
 
-Skills lean on shared, tool-agnostic contracts under `skills/_shared/`. A skill declares
+Skills lean on shared, tool-agnostic contracts under `skills/_yun-shared/`. A skill declares
 intent and never binds a specific tool; each contract resolves that intent to a concrete home
 and degrades by its own rules, spelled out below:
 
@@ -151,7 +151,7 @@ yunque/
 ├─ assets/                   ← the Yunque mark (light/dark SVG for the README)
 ├─ .gitignore                ← ignores /repos, /.worktrees and /.yun
 ├─ skills/yun-*/SKILL.md      ← THE HARNESS. Canonical. Versioned. Always active.
-├─ skills/_shared/           ← cross-skill contracts (memory-, artifact-, domain-, flow-, execution-, practice-, control-convention)
+├─ skills/_yun-shared/       ← cross-skill contracts (memory-, artifact-, domain-, flow-, execution-, practice-, control-convention)
 ├─ lenses/                   ← a linter for the harness TEXT; `lenses/run` calibrates then measures
 ├─ evals/                    ← measures BEHAVIOUR — does the skill that should fire, fire? On demand only
 ├─ .githooks/pre-commit      ← runs the suite and every skill's `*-test` over the staged tree (`git config core.hooksPath .githooks`)
@@ -187,7 +187,7 @@ directory name must match the skill name (Agent Skills spec).
 
 ## What this repo versions
 
-Only the harness: `skills/` (including `skills/_shared/`), `lenses/`, `evals/`, `.githooks/`,
+Only the harness: `skills/` (including `skills/_yun-shared/`), `lenses/`, `evals/`, `.githooks/`,
 `AGENTS.md`, the `CLAUDE.md` symlink, the `.claude/skills` and `.cursor/skills` symlinks,
 `hooks/` with `.claude/settings.json` and `.cursor/hooks.json`, `README.md`, `LICENSE`,
 `assets/`, `.github/CODEOWNERS` and `.gitignore`. Research notes under `docs/` stay local and are gitignored.

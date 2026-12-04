@@ -28,7 +28,7 @@ destination.
 ## The map
 
 One live artifact per effort, `publish`ed as the `map` kind through
-`skills/_shared/artifact-convention.md`. It is an **index, not a store**: a decision lives in
+`../_yun-shared/artifact-convention.md`. It is an **index, not a store**: a decision lives in
 exactly one place — its ticket — and the map only gists it and links. Refer to every ticket
 by its title, never a bare id. The body is the whole course at low resolution, read once at
 the start of every session.
@@ -71,7 +71,7 @@ a human is in the loop:
   mode on the `Type:` (`task (AFK)` when the agent can drive it alone, `task (HITL)` when it
   needs a human) — the walk reads that to decide how to drive it.
 
-**HITL** / **AFK** marks whether a human is in the loop; `skills/_shared/flow-convention.md`
+**HITL** / **AFK** marks whether a human is in the loop; `../_yun-shared/flow-convention.md`
 governs what that means for the walk — cadence, auto-dispatch, and how the human is asked.
 
 ### Fog or ticket?
@@ -100,9 +100,9 @@ beyond it is **Out of scope**, and never graduates.
 
 ## Work through the map
 
-1. **Orient.** `fetch` the `map` kind through `skills/_shared/artifact-convention.md` and load
+1. **Orient.** `fetch` the `map` kind through `../_yun-shared/artifact-convention.md` and load
    it at low resolution — but the map indexes only closed tickets, so compute the **frontier**
-   through `skills/_shared/flow-convention.md` to see the takeable ones, and print it (a backend
+   through `../_yun-shared/flow-convention.md` to see the takeable ones, and print it (a backend
    that renders its own frontier makes this a harmless echo). Done when you know which tickets
    are takeable.
 2. **Take one ticket.** The user's choice, or the first frontier ticket; **claim it first**
@@ -133,10 +133,10 @@ into `yun-implement`.
 Adapted for this workspace from **Matt Pocock's `wayfinder`** (github.com/mattpocock/skills,
 MIT). Changes: renamed to the `yun-<verb>-<noun>` convention; the map is published as a
 new `map` artifact kind and all tracker mechanics (native dependencies, `gh` API, sub-issues)
-are pushed behind `skills/_shared/artifact-convention.md`, so the skill never names a tracker;
+are pushed behind `../_yun-shared/artifact-convention.md`, so the skill never names a tracker;
 the four ticket types dispatch to the harness siblings `yun-research` / `yun-build-prototype` /
 `yun-grill-plan` + `yun-model-domain`, and the cleared map hands off to `yun-write-spec`. The
 plan-don't-do spine, fog-of-war, decision-ticket typing, and HITL/AFK axis are preserved from
 the source; the walk mechanics the source carries inline — frontier, one-ticket-per-session
 cadence, ticket claiming, parallel research subagents, and push-right question batching — live
-in `skills/_shared/flow-convention.md`, which this skill's walk defers to.
+in `../_yun-shared/flow-convention.md`, which this skill's walk defers to.

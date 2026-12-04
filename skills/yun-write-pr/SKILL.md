@@ -18,7 +18,7 @@ dig for.
    its merge base with the mainline. Uncommitted changes are not in the PR: leave them out of the
    body. Read too the spec or ticket the work closes, where
    the branch or the conversation references one, `fetch`ed through
-   `skills/_shared/artifact-convention.md`; one that cannot be fetched is noted for the hand-over,
+   `../_yun-shared/artifact-convention.md`; one that cannot be fetched is noted for the hand-over,
    never a reason to stop — the commits are enough to write from. Done when you can say in one
    sentence why the change exists, and which changed files the Summary will show and which are
    noise.
@@ -28,7 +28,7 @@ dig for.
    PR-title check in its CI, or its agent instructions or conventions doc asking for one. A
    declared template wins: the sections below fill it — they never replace it. A declared title
    convention or language wins over **The title** below. Domain things go by their canonical
-   term: `consult` the domain model through `skills/_shared/domain-convention.md`.
+   term: `consult` the domain model through `../_yun-shared/domain-convention.md`.
 
 3. **Write the title and the body.** Both forms and their rules are below. No preamble.
 
@@ -124,5 +124,5 @@ repo). Changes: the visual menu is read from `yun-show-me`'s `VISUALS.md` instea
 the repo's own PR template is honoured; the title has its own rule — a tracker ID first when one
 exists, no conventional prefix, English unless the repo declares otherwise — where Matt's says
 nothing of titles; the glossary is reached through
-`skills/_shared/domain-convention.md`; Evidence gained a third rung that says plainly when nothing
+`../_yun-shared/domain-convention.md`; Evidence gained a third rung that says plainly when nothing
 was run; and the skill can open the PR, not only draft its body.

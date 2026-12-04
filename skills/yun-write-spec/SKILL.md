@@ -19,7 +19,7 @@ A spec is a commitment artifact. Pass both gates before writing a line.
   — one bug, a change to a single component within a single session — does not: say so and
   stop, the work goes straight to implementation.
 - **Ripeness.** Are the decisions settled? `recall` prior decisions on the task's keywords
-  (`skills/_shared/memory-convention.md`). A blocking decision still open means the
+  (`../_yun-shared/memory-convention.md`). A blocking decision still open means the
   conversation is not **ripe** — surface those decisions and hand back to `yun-grill-plan`
   rather than write a half-spec. Where recall is unavailable or returns nothing, judge
   ripeness from the conversation alone — an empty recall is not proof of ripeness, so don't
@@ -32,12 +32,12 @@ Done when the task is confirmed large **and** every blocking decision is settled
 ### 1. Gather context — no interview
 
 Pull the whole picture together: the conversation, plus the decisions `yun-grill-plan`
-persisted (`recall` via `skills/_shared/memory-convention.md`). When the task was charted by
-`yun-chart-course`, also `fetch` the `map` kind (`skills/_shared/artifact-convention.md`) and
+persisted (`recall` via `../_yun-shared/memory-convention.md`). When the task was charted by
+`yun-chart-course`, also `fetch` the `map` kind (`../_yun-shared/artifact-convention.md`) and
 follow its **Decisions so far** links to the resolved decision tickets — the map is an index,
 so the decisions themselves live in the tickets, not the one-line gists. Any fact you can find
 by exploring the codebase, look up rather than ask. `consult` the project's domain model
-(`skills/_shared/domain-convention.md`): the spec is where every downstream ticket, branch and
+(`../_yun-shared/domain-convention.md`): the spec is where every downstream ticket, branch and
 commit inherits its names, so write it in the **ubiquitous language**, and surface a solution
 that contradicts an ADR rather than writing past it. Synthesis only — the user answers nothing.
 Done when every settled decision, and the domain model where there is one, is in front of you.
@@ -82,7 +82,7 @@ Done when every section traces to something already decided — no invention.
 
 ### 4. Publish the spec
 
-`publish` the spec as the `spec` kind through `skills/_shared/artifact-convention.md`; the
+`publish` the spec as the `spec` kind through `../_yun-shared/artifact-convention.md`; the
 convention decides where it lands and under which key. `yun-slice-plan` will `fetch` it from
 there. Done when the spec is published and its location is known.
 

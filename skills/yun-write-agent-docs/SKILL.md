@@ -1,11 +1,11 @@
 ---
 name: yun-write-agent-docs
-description: Use when authoring or editing a document an agent reads in this workspace — a skill, a `skills/_shared/` contract, `AGENTS.md` or `skills/README.md` — deciding how it is invoked, what lives in it versus a linked file, naming it, or diagnosing why a skill misfires, bloats, or fires unreliably.
+description: Use when authoring or editing a document an agent reads in this workspace — a skill, a `skills/_yun-shared/` contract, `AGENTS.md` or `skills/README.md` — deciding how it is invoked, what lives in it versus a linked file, naming it, or diagnosing why a skill misfires, bloats, or fires unreliably.
 ---
 
 # yun-write-agent-docs
 
-A document an agent reads exists to wrangle determinism out of a stochastic system. **Predictability** — the agent taking the same _process_ every run, not producing the same output — is the root virtue; every lever below serves it. The document can be a skill, a `skills/_shared/` contract, `AGENTS.md`, `skills/README.md`, or a file a skill links to. The packaging differs; the writing does not.
+A document an agent reads exists to wrangle determinism out of a stochastic system. **Predictability** — the agent taking the same _process_ every run, not producing the same output — is the root virtue; every lever below serves it. The document can be a skill, a `skills/_yun-shared/` contract, `AGENTS.md`, `skills/README.md`, or a file a skill links to. The packaging differs; the writing does not.
 
 **Bold terms** are defined in [`GLOSSARY.md`](GLOSSARY.md); look them up there for the full meaning.
 
@@ -13,9 +13,9 @@ A document an agent reads exists to wrangle determinism out of a stochastic syst
 
 ## In this workspace
 
-**Before authoring, editing, or diagnosing, `recall` the harness's `friction` topic** (through `skills/_shared/memory-convention.md`) — sessions working *other* projects file there what the harness got wrong. It is the harness's only supply of measured pain.
+**Before authoring, editing, or diagnosing, `recall` the harness's `friction` topic** (through `../_yun-shared/memory-convention.md`) — sessions working *other* projects file there what the harness got wrong. It is the harness's only supply of measured pain.
 
-**Close an edit by syncing the index.** `AGENTS.md`'s skill table and its `skills/_shared/` list, and `skills/README.md`, are a derived view of `skills/`. Sync them as the **last** edit, once the **traversal** has converged — a traversal keeps editing what the index describes. **The view is derived, so derive it: do not declare the index synced until `lenses/run` has read `CLEAN`, and quote its last line.** An assertion you can satisfy by saying you ran it is a precondition in disguise. Mid-edit the suite is *expected* to report — an index that does not yet list the skill you are adding is correct — so this is a closing assertion and never a gate on the work.
+**Close an edit by syncing the index.** `AGENTS.md`'s skill table and its `skills/_yun-shared/` list, and `skills/README.md`, are a derived view of `skills/`. Sync them as the **last** edit, once the **traversal** has converged — a traversal keeps editing what the index describes. **The view is derived, so derive it: do not declare the index synced until `lenses/run` has read `CLEAN`, and quote its last line.** An assertion you can satisfy by saying you ran it is a precondition in disguise. Mid-edit the suite is *expected* to report — an index that does not yet list the skill you are adding is correct — so this is a closing assertion and never a gate on the work.
 
 ## Context pointers
 
@@ -50,7 +50,7 @@ Where the ladder decides _how far down_ a piece sits, **co-location** decides _w
 
 ## Pruning
 
-Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. In this harness the contracts are the sharpest case: each `skills/_shared/` file is the source of truth for itself, so `AGENTS.md` and `skills/README.md` point at it rather than restate it.
+Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. In this harness the contracts are the sharpest case: each `skills/_yun-shared/` file is the source of truth for itself, so `AGENTS.md` and `skills/README.md` point at it rather than restate it.
 
 The environment is a source of truth too — `package.json` scripts, config files, the directory layout, `--help` output — and a document that restates it is a **cache**. A cache earns its load only when the lookup is expensive: write down what the agent cannot find by looking (the unwritten convention, the reason behind a choice, the gotcha no config confesses), and leave the one-file, one-command lookups to the environment, where they cannot go stale.
 

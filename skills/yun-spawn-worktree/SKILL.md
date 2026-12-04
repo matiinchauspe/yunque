@@ -26,7 +26,7 @@ pure git, local, no sandbox — the seam a heavier execution substrate plugs in 
   can group them under one branch namespace it can list and prune later; git takes the slashes in
   a branch name, and the worktree simply nests to match.
 - `<base>` — the ref to branch from. A base the user or caller names is the base. Absent one,
-  it is the repo's **mainline**, resolved by the rule in `skills/_shared/execution-convention.md`
+  it is the repo's **mainline**, resolved by the rule in `../_yun-shared/execution-convention.md`
   (a live `develop`, else `main` or `master`, never `origin/HEAD`); none of them → STOP and ask
   for a base.
 

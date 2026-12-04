@@ -52,7 +52,7 @@ discard the scaffold.
   branch, off the mainline, so the losing variants and the throwaway shell can't rot into the
   real code. The branch is the archive — it outlives any worktree it was built in.
 - **Persist the answer.** Persist a short digest — the verdict and the question it settled —
-  through `skills/_shared/memory-convention.md`, scoped to the project, so a later session
+  through `../_yun-shared/memory-convention.md`, scoped to the project, so a later session
   recalls what this prototype decided without re-deriving it.
 - **Hand over an architectural verdict.** When the verdict changed the system's
   **architecture** — how it is built, not just what it does — it has earned an ADR: hand it to

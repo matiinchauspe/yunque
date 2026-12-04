@@ -32,7 +32,7 @@ report to know it.
 
 ## Why nothing is filtered before dispatch
 
-Of the three fitness criteria `skills/_shared/execution-convention.md` names, two are settled by
+Of the three fitness criteria `../_yun-shared/execution-convention.md` names, two are settled by
 construction — takeable is the frontier the walk just computed, branch-producing is what a tracer
 bullet is.
 

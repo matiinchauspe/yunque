@@ -10,7 +10,7 @@ does the reading, you keep working, and you get back a cited document to react t
 
 ## Steps
 
-1. **Recall first.** Follow `skills/_shared/memory-convention.md` to recall prior
+1. **Recall first.** Follow `../_yun-shared/memory-convention.md` to recall prior
    research on this question, scoped to the target project. If an existing digest
    already answers it, surface that and stop — no agent needed.
 
@@ -28,7 +28,7 @@ does the reading, you keep working, and you get back a cited document to react t
    Done when the agent has returned and the file exists with a source on every claim.
 
 3. **Persist the digest.** Once the file lands, follow
-   `skills/_shared/memory-convention.md` to persist a short digest — the question and
+   `../_yun-shared/memory-convention.md` to persist a short digest — the question and
    its findings in a few lines — scoped to the target project. The full file stays in
    the repo; the digest is what downstream skills recall without re-reading it.
 
@@ -39,5 +39,5 @@ does the reading, you keep working, and you get back a cited document to react t
 
 Adapted for this workspace from **Matt Pocock's `research`** (github.com/mattpocock/skills,
 MIT). Changes: renamed to the `yun-<verb>-<noun>` harness convention; added a
-recall-first step and a project-scoped digest via `skills/_shared/memory-convention.md`
+recall-first step and a project-scoped digest via `../_yun-shared/memory-convention.md`
 (the full cited file still lives in the repo); dropped the OpenAI agent wiring.

@@ -15,14 +15,14 @@ edges**, is what turns an airtight spec into executable work.
 
 Work from the plan or spec already in the conversation. If the spec was published out of
 conversation — a fresh agent, a prior session — `fetch` the `spec` kind by its feature slug
-through `skills/_shared/artifact-convention.md` first. Done when the full plan or spec is in
+through `../_yun-shared/artifact-convention.md` first. Done when the full plan or spec is in
 front of you.
 
 ### 2. Explore the codebase, if you haven't
 
 Read enough of the code to slice against its real shape — so slices respect the seams already
 there. **Vocabulary comes from the domain model, not the code**: `consult` it through
-`skills/_shared/domain-convention.md`, since the glossary knows which synonyms it rejects and
+`../_yun-shared/domain-convention.md`, since the glossary knows which synonyms it rejects and
 the code only carries whichever name won last. Look for **prefactoring** that makes the work
 easier: *make the change easy, then make the easy change* — any prefactoring becomes the first
 slice. Done when you can name tickets in the project's **ubiquitous language** and have decided
@@ -76,7 +76,7 @@ Iterate until the user approves; publish only once they do.
 
 ### 5. Publish the tickets
 
-`publish` each approved ticket through `skills/_shared/artifact-convention.md`, in
+`publish` each approved ticket through `../_yun-shared/artifact-convention.md`, in
 dependency order (blockers first) so each ticket's edges can name real ones. Work the
 **frontier** — any ticket whose blockers are all done; for a linear chain that is top to
 bottom. Fill the template per ticket; the convention decides where it lands and how its
@@ -142,7 +142,7 @@ prototype.
 
 Adapted for this workspace from **Matt Pocock's `to-tickets`** (github.com/mattpocock/skills,
 MIT). Changes: renamed to the `yun-<verb>-<noun>` convention; `publish` and `fetch`
-route through `skills/_shared/artifact-convention.md` instead of a `setup`-bound tracker
+route through `../_yun-shared/artifact-convention.md` instead of a `setup`-bound tracker
 config, so the skill never names a tracker; Matt's two ticket templates (local vs. issue)
 collapse into one, since the convention — not the skill — maps a ticket's edges onto the
 backend; dropped the triage-label vocabulary and the OpenAI agent wiring. The vertical-slice

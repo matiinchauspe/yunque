@@ -68,7 +68,7 @@ yun-write-agent-docs	derived	I want to author a new skill in this workspace
 yun-write-agent-docs	derived	this skill misfires — help me diagnose why
 yun-write-agent-docs	derived	should this live in SKILL.md or a linked file?
 yun-write-agent-docs	derived	tighten AGENTS.md, it restates every contract at length
-yun-write-agent-docs	derived	I want to edit one of the skills/_shared contracts
+yun-write-agent-docs	derived	I want to edit one of the skills/_yun-shared contracts
 yun-write-spec	quoted	escribí el spec
 yun-write-spec	quoted	write the spec
 yun-write-spec	derived	the decisions are settled, consolidate them into one document
