@@ -55,14 +55,15 @@ none fits, use `decision`.
    (CRITICAL / WARNING real / WARNING theoretical / SUGGESTION), location, what is wrong
    and why, and the fix intent.
 3. **Synthesize** — you, not a reviewer:
-   - Confirmed — found by BOTH → high confidence. Graded differently, it takes the higher
-     grade as given: CRITICAL > WARNING real > WARNING theoretical > SUGGESTION.
+   - Confirmed — found by BOTH → high confidence. Graded differently, it stays Confirmed
+     and keeps the higher grade: CRITICAL > WARNING real > WARNING theoretical > SUGGESTION.
    - Suspect — found by ONE → triage.
    - Contradiction — they disagree → flag for a human call.
 
 ## Classifying warnings
 
-Per warning, ask whether it is real or theoretical:
+A Confirmed warning the reviewers graded differently keeps its Synthesize grade. Ask every
+other warning whether it is real or theoretical:
 - **code** → "can a normal user, using it as intended, trigger this?"
 - **non-code** → "would an implementer building from this hit a wrong or blocked outcome?"
 
@@ -99,8 +100,9 @@ user to ask, end ESCALATED and name that point.
 ## Blocking rules (do not skip)
 
 - Do NOT declare APPROVED until the convergence criteria above are met.
-- Do NOT push or move on after applying fixes until re-review completes, nor commit them
-  before then unless the caller answered when to commit.
+- Do NOT push or move on after applying fixes until re-review completes.
+- Do NOT commit fixes until re-review completes, unless the caller answered when to commit —
+  then commit when its answer says.
 - Do NOT say "done" until the verdict is terminal.
 - YOU never review the target yourself — you only launch, gather, and synthesize.
 
