@@ -55,13 +55,15 @@ none fits, use `decision`.
    (CRITICAL / WARNING real / WARNING theoretical / SUGGESTION), location, what is wrong
    and why, and the fix intent.
 3. **Synthesize** — you, not a reviewer:
-   - Confirmed — found by BOTH → high confidence.
+   - Confirmed — found by BOTH → high confidence. Graded differently, it stays Confirmed
+     and keeps the higher grade: CRITICAL > WARNING real > WARNING theoretical > SUGGESTION.
    - Suspect — found by ONE → triage.
    - Contradiction — they disagree → flag for a human call.
 
 ## Classifying warnings
 
-Per warning, ask whether it is real or theoretical:
+A Confirmed warning the reviewers graded differently keeps its Synthesize grade. Ask every
+other warning whether it is real or theoretical:
 - **code** → "can a normal user, using it as intended, trigger this?"
 - **non-code** → "would an implementer building from this hit a wrong or blocked outcome?"
 
@@ -86,18 +88,21 @@ do not fix, do not re-review.
 - **ESCALATED** = issues remain after 2 fix iterations; hand them to the user with the open
   findings.
 
-A caller may pre-answer three points: consent to fix (round 1's ask), where a human call goes
+A caller may pre-answer four points: consent to fix (round 1's ask), where a human call goes
 (a finding only a person can decide, such as a Contradiction or a Suspect finding you cannot
-resolve), and what to do on ESCALATED (the ask after 2 fix iterations). When it does, follow
-its answers instead of asking. A finding it routes away from a human stays open; when nothing
-else is left to fix, the review ends ESCALATED with it at once, without waiting for 2 fix
-iterations. A point it left unanswered is still the user's to call; with no user to ask, end
-ESCALATED and name that point.
+resolve), what to do on ESCALATED (the ask after 2 fix iterations), and when to commit
+fixes. When it does, follow its answers instead of asking. A finding it routes away from a
+human stays open; when nothing else is left to fix, the review ends ESCALATED with it at
+once, without waiting for 2 fix iterations. Commit timing left unanswered keeps the blocking
+rule below in force. Any other point left unanswered is still the user's to call; with no
+user to ask, end ESCALATED and name that point.
 
 ## Blocking rules (do not skip)
 
 - Do NOT declare APPROVED until the convergence criteria above are met.
-- Do NOT commit, push, or move on after applying fixes until re-review completes.
+- Do NOT push or move on after applying fixes until re-review completes.
+- Do NOT commit fixes until re-review completes, unless the caller answered when to commit —
+  then commit when its answer says.
 - Do NOT say "done" until the verdict is terminal.
 - YOU never review the target yourself — you only launch, gather, and synthesize.
 
