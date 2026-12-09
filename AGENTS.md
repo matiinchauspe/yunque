@@ -59,6 +59,7 @@ Index of the current harness (name — when to reach for it):
 | `yun-scan-architecture` | Scan a codebase's hot spots for deepening opportunities — an HTML report, then grill the pick | user |
 | `yun-design-factory` | Design a software factory — the tasks it runs and the services it plugs into — alongside a grill | user |
 | `yun-write-wizard` | Hit a step only a human can do — credentials, CI secrets, an unfamiliar dashboard, a one-off migration | auto |
+| `yun-write-readme` | Write or revise a README by project type — the front door, claiming only what the repo backs | auto |
 
 *Invocation* maps across tools: **auto** = model-invoked (Claude) / agent-requested (Cursor);
 **user** = typed by name (Claude) / slash-command menu (Cursor).
