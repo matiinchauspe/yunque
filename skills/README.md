@@ -106,7 +106,8 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   project type from repo evidence, fills a fixed spine of jobs (identity, pitch, status, first
   result, routing, contributing, license), keeps each section inside its Diátaxis cell, and
   claims only what the repo backs — no license without a `LICENSE`, no link its reader cannot
-  open, one dated status alert instead of a label.
+  open, one dated status alert instead of a label. `TYPES.md` holds the slots each type earns,
+  and `REVISING.md` the audit-then-edit path for a README already there.
 
 ## Shared contracts
 
