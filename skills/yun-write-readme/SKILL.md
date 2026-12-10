@@ -33,13 +33,12 @@ file are the owner's.
 
 Find, in the repo and its git remote:
 
-- **A root README** — any `README*`, in any case. One already there takes
-  [`REVISING.md`](REVISING.md) after step 2.
+- **A root README** — any `README*`, in any case.
 - **A README under `.github/` or `docs/`.** One under `.github/` outranks the root one on
   GitHub's repo page; one under `docs/` shows only while the root has none
   ([About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes)).
-  Where one of them is what GitHub shows, ask (**The grill**) whether to write the root README
-  anyway or stop, recommending the root one. "Stop" ends the run on a report of which README
+  Where one of them is what GitHub shows, ask (**The grill**) whether to write or revise the root
+  README anyway or stop, recommending the root one. "Stop" ends the run on a report of which README
   GitHub shows.
 - **The license**: a `LICENSE*` or `COPYING*` file, its SPDX id (`gh repo view <owner/repo>
   --json licenseInfo`, else the license text itself), and any license field in the manifest.
@@ -88,7 +87,8 @@ the type line is shown, any question answered, and that section read — or the 
 
 ### 3. Write the spine, grilling as you go
 
-A README already there takes [`REVISING.md`](REVISING.md) in place of this step. Write the root
+A README already there takes [`REVISING.md`](REVISING.md) in place of this step, until it
+picks a rewrite. Write the root
 `README.md` on **The spine** below, jobs in its order with the type's slots where
 `TYPES.md` places them, headings free, and put each job's questions (**The grill**) as you reach
 it. Done when every job and slot is present, or absent for the reason the spine, `TYPES.md` or
@@ -116,7 +116,9 @@ Close with:
 - a fitness clause left out of the status alert;
 - each link left as plain text, and why;
 - each diagram, and whether it rendered clean or why it was not rendered;
-- every decision taken alone, and the recommendation it took.
+- every decision taken alone, and the recommendation it took;
+- on a revision, each fact the README lost with its destination (`REVISING.md`), and a replaced
+  `README.rst` or `README.adoc` for the owner to delete.
 
 Done when every item has its line, or the line says "none".
 
