@@ -102,6 +102,13 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   committed to the repo's `scripts/` only when the user asks; a dispatched run with no human
   stops and reports the manual step instead of authoring one left waiting. `template.sh` holds
   the stage library. Adapted from Matt Pocock's `wizard`.
+- `yun-write-readme/` — writes or revises a README as the project's front door: it reads the
+  project type from repo evidence, fills a fixed spine of jobs (identity, pitch, status, first
+  result, routing, contributing, license), keeps each section inside its Diátaxis cell, and
+  claims only what the repo backs — no license without a license file, no link its reader cannot
+  open, one dated status alert instead of a label. `TYPES.md` holds the slots each type earns,
+  `REVISING.md` the audit-then-edit path for a README already there, and `VERIFYING.md` the run
+  of the first-result commands in a temp copy, reporting what it cannot run as unverified.
 
 ## Shared contracts
 

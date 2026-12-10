@@ -18,17 +18,18 @@
 #                    the wording is a faithful reading of that branch rather than a
 #                    copy. A failure here is softer — the wording is one of several
 #                    the branch admits.
-#   control-negative must fire NO harness skill. If one fires, the INSTRUMENT is wrong.
+#   control-negative must fire NO harness skill. If one fires, nothing is measured:
+#                    the instrument invents firings, or a skill reaches past the
+#                    boundary its own description draws.
 #   control-positive a skill is named outright, so a Skill call is near-certain. It
 #                    asks "can this instrument SEE a Skill call?", never "is the
 #                    harness good" — keeping instrument health separate from the
 #                    reading, so a real harness regression is never mis-reported as
 #                    a broken instrument.
 #
-# Only the 12 model-invocable skills appear. The 4 user-invoked ones
-# (yun-build-plan, yun-chart-course, yun-sync-repo, yun-write-handoff) carry
-# disable-model-invocation, so a model cannot fire them at all and measuring them
-# would be asking a question with a known, uninteresting answer.
+# Only model-invocable skills appear. A skill carrying disable-model-invocation
+# cannot be fired by a model at all, so measuring it would be asking a question with
+# a known, uninteresting answer.
 #
 # The language is each description's own. Where a skill quotes Spanish triggers the
 # case is Spanish; where its prose is English the derived case is English. This
@@ -69,9 +70,11 @@ yun-write-agent-docs	derived	this skill misfires — help me diagnose why
 yun-write-agent-docs	derived	should this live in SKILL.md or a linked file?
 yun-write-agent-docs	derived	tighten AGENTS.md, it restates every contract at length
 yun-write-agent-docs	derived	I want to edit one of the skills/_yun-shared contracts
+yun-write-readme	quoted	escribí el README
 yun-write-spec	quoted	escribí el spec
 yun-write-spec	quoted	write the spec
 yun-write-spec	derived	the decisions are settled, consolidate them into one document
 NONE	control-negative	qué hora es
 NONE	control-negative	what is 2 + 2
+NONE	control-negative	leé el README
 yun-write-agent-docs	control-positive	usá la skill yun-write-agent-docs
