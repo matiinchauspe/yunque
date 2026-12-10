@@ -83,8 +83,8 @@ verbatim in its own description.
 The harder corpus — how a person actually asks — is worth writing **only once this one stops
 discriminating**, and not before.
 
-Only the **12 model-invocable** skills appear. The four carrying `disable-model-invocation`
-cannot be fired by a model at all.
+Only **model-invocable** skills appear. One carrying `disable-model-invocation` cannot be
+fired by a model at all.
 
 ## Calibration — four gates, and nothing is reported if one fails
 
@@ -94,7 +94,7 @@ A reading nobody calibrated is not a reading. Gate 0 costs no API calls at all.
 | ---- | ---- | ---------- |
 | **0 · the reader** | does the transcript reader read planted transcripts correctly? | any fixture disagrees, **or there are none** |
 | **1 · can it see a firing?** | a prompt naming a skill outright must be read as a firing | the reader or the runner changed |
-| **2 · did the corpus load?** | the runner's `init` event must list all 12 skills | the corpus measured is not the corpus on disk |
+| **2 · did the corpus load?** | the runner's `init` event must list every skill the corpus names | the corpus measured is not the corpus on disk |
 | **3 · does it invent firings?** | a prompt with no business firing anything must fire nothing — **and the scorer, asked a question whose answer must be 0, must answer 0** | the instrument reports firings that did not happen |
 
 **Gate 1 asks nothing about harness quality** — the prompt names the skill outright. Keeping
