@@ -53,8 +53,8 @@ Find, in the repo and its git remote:
   exposes, marked built, stubbed or absent.
 - **The first-result commands**: install and run, from the manifest's scripts, a `Makefile`, the
   toolchain's own conventions, and a README already there — and, for each, whether the files it
-  needs are on the default branch (`git ls-tree` after `git fetch origin <default branch>`), only on the current one,
-  landing with this README, or on neither.
+  needs are on the default branch (`git ls-tree`, after `git fetch origin <default branch>` where
+  a remote exists), only on the current one, landing with this README, or on neither.
 - **What the other jobs link or show**: images (a logo, dark and light variants), CI workflows,
   whether and where the package is published, a docs site or `docs/`, and where planning lives.
 
@@ -91,12 +91,11 @@ passed, failed or unverified — or the run has ended.
 ### 3. Write the spine, grilling as you go
 
 A README already there takes [`REVISING.md`](REVISING.md) in place of this step, until it
-picks a rewrite. Write the root
-`README.md` on **The spine** below, jobs in its order with the type's slots where
-`TYPES.md` places them, headings free, and put each job's questions (**The grill**) as you reach
-it. Done when every job and slot is present, or absent for the reason the spine, `TYPES.md` or
-**The grill** gives it, every section sits inside its cell or is flagged as debt, and every
-question put is answered.
+picks a rewrite. Write the root `README.md` on **The spine** below, jobs in its order with the
+type's slots where `TYPES.md` places them, headings free, and put each job's questions
+(**The grill**) as you reach it. Done when every job and slot is present, or absent for the
+reason the spine, `TYPES.md` or **The grill** gives it, every section sits inside its cell or is
+flagged as debt, and every question put is answered.
 
 ### 4. Check every claim
 
@@ -113,8 +112,8 @@ Close with:
 - the default branch the commands were checked against, and why, where a stand-in served;
 - each section flagged as debt, and each contributing gap;
 - each monorepo package without a README;
-- each first-result command — passed, failed with its error, or `unverified: <reason>` — with the
-  branch it ran on, and each one missing from the default branch or landing with this README;
+- each first-result command — passed, failed with its error, or `unverified: <reason>` — with
+  the branch it ran on, and each one missing from the default branch or landing with this README;
 - a License section left out, and why; a manifest license that disagrees with the README's;
 - a fitness clause left out of the status alert;
 - each link left as plain text, and why;
@@ -130,7 +129,7 @@ Done when every item has its line, or the line says "none".
 Ask only what changes the README **and** the repo cannot answer — the owner's intent, their taste,
 a file that does not exist; what the repo backs (the type, the commands, the features, the links)
 you decide alone. One question at a time, each with your recommendation, drawn from the repo and
-the type's reader — for a CLI that prints output, the output sample. The questions, by job:
+the type's reader. The questions, by job:
 
 - **Identity**, with no logo: offer a logo or banner.
 - **Status**, where the project gets the alert and no unbuilt core piece decides fitness: whether
@@ -151,10 +150,9 @@ it (**Images**).
 
 "Seguí solo", at any point, takes your recommendation for every question left; a run with nobody
 to answer — dispatched, headless, or a subagent's — starts there, and on a revision edits
-nothing (`REVISING.md`). With no owner to supply a file
-or state their intent, a recommendation that needs one gives way to what claims least: no logo,
-banner or screenshot, no fitness clause, no slot the repo cannot back, and
-Contributing or License left out with its gap reported.
+nothing (`REVISING.md`). With no owner to supply a file or state their intent, a recommendation
+that needs one gives way to what claims least: no logo, banner or screenshot, no fitness clause,
+no slot the repo cannot back, and Contributing or License left out with its gap reported.
 
 ## The spine
 
@@ -181,9 +179,9 @@ Contributing or License left out with its gap reported.
 4. **First result** — the happy path: the install, and the one task the type's reader comes for,
    with the commands from step 1. With no runnable entry point found, one line says so. An
    install that fetches from a private repo — `go install …@latest` on a private Go module —
-   names the access it needs ([private modules](https://go.dev/ref/mod#private-modules)). Setup
-   past the install — a secret, a config file, a label — is a step in order, naming what it needs
-   and where that comes from, never a secret's value.
+   names the access it needs ([private modules](https://go.dev/ref/mod#private-modules)).
+   Setup past the install — a secret, a config file, a label — is a step in order, naming what
+   it needs and where that comes from, never a secret's value.
 5. **Features** — the Reference cell: the features as a short list, and one sample.
 6. **Routing** — links out to the docs, the API, the longer explanation; with nothing to route
    to, no section. A roadmap appears only as a link to where planning lives; with no tracker,
@@ -219,7 +217,7 @@ Only a debt README, standing in for the manual, gets a table of contents.
   version once it is published, packaging for a CLI shipped to many platforms. Those are the
   only ones; a license badge repeats the License section. With no badge that qualifies, there is
   no badge row.
-- **Images** — repo images by path, as **Links** has it, with alt text. Dark and light variants, only when
-  both exist, go in a `<picture>`: a `prefers-color-scheme: dark` `<source>` with the light image
-  as the `<img>` fallback
+- **Images** — repo images by path, as **Links** has it, with alt text. Dark and light variants,
+  only when both exist, go in a `<picture>`: a `prefers-color-scheme: dark` `<source>` with the
+  light image as the `<img>` fallback
   ([changelog](https://github.blog/changelog/2022-05-19-specify-theme-context-for-images-in-markdown-beta/)).

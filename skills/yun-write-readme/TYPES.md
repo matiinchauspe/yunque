@@ -35,10 +35,10 @@ or at least two exemplar READMEs of the type carry it, cited after it.
 The reader is whoever runs the code: contributors and operators where the product can be
 self-hosted, contributors only for a closed one
 ([Write the Docs](https://www.writethedocs.org/guide/writing/beginners-guide-to-docs/#what-to-include-in-software-documentation)).
-So the pitch is the product in one line, linking its site where one exists, and the first result is the local
-base case: the install, the dev command, and each env var it needs with where its value comes
-from, never the value. Deploy, integrations and per-provider credentials are links to repo docs,
-or debt.
+So the pitch is the product in one line, linking its site where one exists, and the first result
+is the local base case: the install, the dev command, and each env var it needs with where its
+value comes from, never the value. Deploy, integrations and per-provider credentials are links
+to repo docs, or debt.
 
 - **Scope** — the pitch's next sentence, as prose, says which edition or part of the product this
   repo is.
@@ -76,6 +76,6 @@ cannot be told in a few lines of prose. Every node and edge traces to the code. 
 default; a README published to a package registry, which will not render Mermaid, gets an SVG in
 the repo. Render the diagram with a Mermaid renderer (such as `mmdc`) into a scratch directory
 outside the repo: it is checked when it renders without error and shows every node and edge you
-wrote. The registry case then copies that SVG into the repo and links it as **Backed claims** says. With
-no renderer, a Mermaid diagram ships unrendered and step 5 says so; the registry case, with no
-SVG to copy, leaves the diagram out.
+wrote. The registry case then copies that SVG into the repo and links it as **Backed claims**
+says. With no renderer, a Mermaid diagram ships unrendered and step 5 says so; the registry case,
+with no SVG to copy, leaves the diagram out.
