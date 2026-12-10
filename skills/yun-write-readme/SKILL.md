@@ -24,8 +24,8 @@ Every **claim** — each feature, command, link, badge, image, status fact, cont
 instruction and license line — is **backed** by a file you read or the owner's answer. Commands
 are read, never run: a command is backed by the file that defines it.
 
-The skill writes `README.md` and a diagram's SVG; `LICENSE`, `CONTRIBUTING.md` and every other
-file are the owner's.
+The skill writes `README.md` and a diagram's SVG; the license file, `CONTRIBUTING.md` and every
+other file are the owner's.
 
 ## Steps
 
@@ -40,7 +40,7 @@ Find, in the repo and its git remote:
   Where one of them is what GitHub shows, ask (**The grill**) whether to write or revise the root
   README anyway or stop, recommending the root one. "Stop" ends the run on a report of which README
   GitHub shows.
-- **The license**: a `LICENSE*` or `COPYING*` file, its SPDX id (`gh repo view <owner/repo>
+- **The license file**: a `LICENSE*` or `COPYING*` file, its SPDX id (`gh repo view <owner/repo>
   --json licenseInfo`, else the license text itself), and any license field in the manifest.
 - **`CONTRIBUTING.md`**, at the root, in `.github/` or in `docs/`.
 - **The repo's visibility**: `gh repo view <owner/repo> --json visibility`. A repo whose
@@ -52,8 +52,8 @@ Find, in the repo and its git remote:
   exposes, marked built, stubbed or absent.
 - **The first-result commands**: install and run, from the manifest's scripts, a `Makefile`, or
   the toolchain's own conventions — and, for each, whether the files it needs are on the default
-  branch (`git ls-tree` on the fetched branch) or only on the current one, landing with this
-  README.
+  branch (`git ls-tree` on the fetched branch), only on the current one, landing with this
+  README, or on neither.
 - **What the other jobs link or show**: images (a logo, dark and light variants), CI workflows,
   whether and where the package is published, a docs site or `docs/`, and where planning lives.
 
@@ -138,8 +138,8 @@ the type's reader — for a CLI that prints output, the output sample. The quest
 - A slot whose content the repo cannot back, such as a CLI's "when not to use it": ask for it.
 - **Contributing**, with no `CONTRIBUTING.md` and nothing saying whether contributions are
   accepted: which case holds.
-- **License**, with no `LICENSE` or a manifest that disagrees with it: which case of the License
-  job holds.
+- **License**, with no license file or a manifest that disagrees with it: which case of the
+  License job holds.
 
 Make only what you can back: a Mermaid diagram from the code. A logo, banner, output sample or
 screenshot the owner supplies by a path in the repo, and you place it (**Images**).
@@ -156,11 +156,11 @@ Contributing or License left out with its gap reported.
 1. **Identity** — the name, and the logo where the repo has one (**Images** below).
 2. **Pitch** — what the project is and who it is for, in a sentence or two.
 3. **Status** — only for a project that is not stable: core pieces unbuilt, or, for a CLI,
-   library, system or monorepo, no release yet or a `0.x` version. A first-result command whose files are on neither
-   the default branch nor the current one counts as a core piece unbuilt, and the alert names the
-   branch that holds them, if any does. One alert right after the pitch, stating as facts what
-   works, what is not built, whether it is fit for production, and the date it was written. An
-   unbuilt core piece backs "Not fit for production"; otherwise the owner's answer decides fitness:
+   library, system or monorepo, no release yet or a `0.x` version. A first-result command whose
+   files are on neither the default branch nor the current one counts as a core piece unbuilt.
+   One alert right after the pitch, stating as facts what works, what is not built, whether it
+   is fit for production, and the date it was written. An unbuilt core piece backs "Not fit
+   for production"; otherwise the owner's answer decides fitness:
 
    ```markdown
    > [!IMPORTANT]
@@ -188,13 +188,13 @@ Contributing or License left out with its gap reported.
    - No file, contributions accepted: inline if a few sentences cover it, else flag the gap.
    - Contributions not accepted: say so.
    - No file and nothing says which: **The grill** decides.
-8. **License** — always last. It repeats only the `LICENSE` file: its SPDX id and a relative
+8. **License** — always last. It repeats only the license file: its SPDX id and a relative
    link. Where the grill asked, its answer decides:
-   - No `LICENSE`, kept unlicensed: "No license has been chosen yet; default copyright applies."
+   - No license file, kept unlicensed: "No license has been chosen yet; default copyright applies."
      The README claims no license — not from the manifest, not from the owner's other repos.
-   - No `LICENSE`, a license picked; or a disagreeing manifest named as right: the section is
+   - No license file, a license picked; or a disagreeing manifest named as right: the section is
      left out, and step 5 reports the file it waits on.
-   - A disagreeing `LICENSE` named as right: its SPDX id and link, and step 5 reports the
+   - A disagreeing license file named as right: its SPDX id and link, and step 5 reports the
      manifest mismatch.
 
 Only a debt README, standing in for the manual, gets a table of contents.
