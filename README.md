@@ -9,21 +9,21 @@
 
 **The harness rules. Projects are interchangeable work material.**
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-0D9488?style=flat-square)](LICENSE)
-![Skills](https://img.shields.io/badge/skills-25-20252B?style=flat-square)
-![Agents](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Cursor-20252B?style=flat-square)
-
 </div>
 
 A **project-agnostic workspace**: an umbrella directory, with its own repo, that hosts
 your agent harness (skills, rules, flows) decoupled from any single project. You bring
 whatever repo you want inside and work it with YOUR harness — not the other way around.
 
+> [!IMPORTANT]
+> As of 2026-12-10: 25 skills over seven shared contracts work, and the planning-to-build chain
+> closes end to end. Not built yet: an unattended path for `yun-review-work`, so a dispatched run
+> is reviewed before the next one is chained onto it. Fit for daily use on real projects.
+
 ## Core idea
 
-The harness rules. Projects are interchangeable work material that comes and goes.
-This is dependency inversion: the project depends on the workspace, never the workspace
-on a project.
+This is dependency inversion: the project depends on the workspace, never the workspace on a
+project. Projects come and go; the harness stays.
 
 ## Install
 
@@ -102,27 +102,24 @@ calls for them.
 | `/yun-design-factory` | Design a software factory: the tasks it runs and the services it plugs into |
 | `/yun-clean-worktree` | Sweep the worktrees: remove the merged ones, ask about the rest |
 
-## Current state
+## What it does
 
-The harness is operational — 25 skills over seven shared contracts: bring-in
-(`yun-sync-repo`), charting (`yun-chart-course`), planning (`yun-grill-plan` → `yun-write-spec` →
-`yun-slice-plan`), build (`yun-build-plan` orchestrating, `yun-implement`, `yun-tdd`), repair
-(`yun-diagnose-bug`), architecture (`yun-scan-architecture` over `yun-design-modules`), knowledge (`yun-research`, `yun-model-domain`), factory design (`yun-design-factory`), prototyping
-(`yun-build-prototype`), isolation (`yun-spawn-worktree`, torn down by `yun-clean-worktree`), adversarial review (`yun-review-work`),
-explanation (`yun-show-me`), PR writing (`yun-write-pr`), README writing (`yun-write-readme`), handoff (`yun-write-handoff`), manual
-steps (`yun-write-wizard`), and authoring (`yun-write-agent-docs`). Contracts: `memory-`, `artifact-`
-(map/spec/ticket kinds, the plan at rest), `domain-`, `flow-convention` (walking a charted map —
-the plan in motion), `execution-convention` (running one ticket, isolated, to done — the run of
-one), `practice-convention` (writing code the way the target repo already writes it), and
-`control-convention` (telling a session observer which ticket a session is working).
+- **Plan to build, end to end** — charted → specced → sliced → built, each run cut from the
+  branch the last one produced, leaving one branch for a human to review and merge.
+- **Parallel work that never collides** — one worktree per task under `.worktrees/`.
+- **Two blind reviewers** — `yun-review-work` stress-tests a plan, a spec or a diff before it
+  lands.
+- **Memory and tickets that outlive the session** — shared contracts under `skills/_yun-shared/`,
+  falling back to files under `.yun/`.
+- **One harness, two agents** — Claude Code and Cursor read the same `SKILL.md` files.
+- **A harness that checks itself** — `lenses/` lints its text; `evals/` measures whether each
+  skill fires when it should.
 
-The planning-to-build chain now closes end to end: charted → specced → sliced → built, with the
-walk cutting each run from the branch the last one produced and leaving that final branch for a
-human to review and merge.
+## Where to go next
 
-What comes next is listed in `skills/README.md` under **Next stage**.
-
-The harness brain is `AGENTS.md`; the skill index is `skills/README.md`.
+- [`AGENTS.md`](AGENTS.md) — the harness brain: the workspace rules and every shared contract.
+- [`skills/README.md`](skills/README.md) — every skill, what it does and where it came from.
+- [Next stage](skills/README.md#next-stage) — what comes next.
 
 ## Credits
 
