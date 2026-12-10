@@ -21,8 +21,9 @@ Where an existing doc holds that content, link it; where none does, the cell gro
 and the report flags it as **debt**. Length has no limit of its own: the cells are the control.
 
 Every **claim** — each feature, command, link, badge, image, status fact, contribution
-instruction and license line — is **backed** by a file you read or the owner's answer. Commands
-are read, never run: a command is backed by the file that defines it.
+instruction and license line — is **backed** by a file you read or the owner's answer. A
+first-result command is backed by its pass in step 2's run, or, when that run left it
+unverified, by the file that defines it; any other command, by that file.
 
 The skill writes `README.md` and a diagram's SVG; the license file, `CONTRIBUTING.md` and every
 other file are the owner's.
@@ -50,10 +51,10 @@ Find, in the repo and its git remote:
   branch stands in, and step 5 says so; with no remote, the install has no clone line.
 - **Status evidence**: tags and releases, the manifest version, and each feature the code
   exposes, marked built, stubbed or absent.
-- **The first-result commands**: install and run, from the manifest's scripts, a `Makefile`, or
-  the toolchain's own conventions — and, for each, whether the files it needs are on the default
-  branch (`git ls-tree` on the fetched branch), only on the current one, landing with this
-  README, or on neither.
+- **The first-result commands**: install and run, from the manifest's scripts, a `Makefile`, the
+  toolchain's own conventions, and a README already there — and, for each, whether the files it
+  needs are on the default branch (`git ls-tree` after `git fetch origin <default branch>`), only on the current one,
+  landing with this README, or on neither.
 - **What the other jobs link or show**: images (a logo, dark and light variants), CI workflows,
   whether and where the package is published, a docs site or `docs/`, and where planning lives.
 
@@ -82,8 +83,10 @@ secondary gets one routing line. Ask (**The grill**) only when signals tie, the 
 mixed repo is unclear, or the repo gives no signal (a repo with no commits gives none),
 recommending the type the most evidence names, else the one the repo's name and files suggest.
 With no signal and nobody to answer, write nothing: step 5 reports the repo as too empty to back
-a README. Then read the type's section of [`TYPES.md`](TYPES.md), the slots it earns. Done when
-the type line is shown, any question answered, and that section read — or the run has ended.
+a README. Then read the type's section of [`TYPES.md`](TYPES.md), the slots it earns, and run
+the first-result commands for its reader through [`VERIFYING.md`](VERIFYING.md). Done when the
+type line is shown, any question answered, that section read and every first-result command
+passed, failed or unverified — or the run has ended.
 
 ### 3. Write the spine, grilling as you go
 
@@ -110,8 +113,8 @@ Close with:
 - the default branch the commands were checked against, and why, where a stand-in served;
 - each section flagged as debt, and each contributing gap;
 - each monorepo package without a README;
-- each first-result command, as not run, and each one missing from the default branch or landing
-  with this README;
+- each first-result command — passed, failed with its error, or `unverified: <reason>` — with the
+  branch it ran on, and each one missing from the default branch or landing with this README;
 - a License section left out, and why; a manifest license that disagrees with the README's;
 - a fitness clause left out of the status alert;
 - each link left as plain text, and why;
@@ -132,7 +135,8 @@ the type's reader — for a CLI that prints output, the output sample. The quest
 - **Identity**, with no logo: offer a logo or banner.
 - **Status**, where the project gets the alert and no unbuilt core piece decides fitness: whether
   it is fit for production.
-- **First result**, or a CLI's output-sample slot: offer an output sample or a screenshot.
+- **First result**, or a CLI's output-sample slot: offer an output sample cut from a command that
+  passed, or a screenshot.
 - A system's model or a monorepo's map, where `TYPES.md`'s **Diagrams** admits one: offer the
   diagram.
 - A slot whose content the repo cannot back, such as a CLI's "when not to use it": ask for it.
@@ -141,14 +145,15 @@ the type's reader — for a CLI that prints output, the output sample. The quest
 - **License**, with no license file or a manifest that disagrees with it: which case of the
   License job holds.
 
-Make only what you can back: a Mermaid diagram from the code. A logo, banner, output sample or
-screenshot the owner supplies by a path in the repo, and you place it (**Images**).
+Make only what you can back: a Mermaid diagram from the code, an output sample from a command
+that passed. A logo, banner or screenshot the owner supplies by a path in the repo, and you place
+it (**Images**).
 
 "Seguí solo", at any point, takes your recommendation for every question left; a run with nobody
 to answer — dispatched, headless, or a subagent's — starts there, and on a revision edits
 nothing (`REVISING.md`). With no owner to supply a file
 or state their intent, a recommendation that needs one gives way to what claims least: no logo,
-banner, output sample or screenshot, no fitness clause, no slot the repo cannot back, and
+banner or screenshot, no fitness clause, no slot the repo cannot back, and
 Contributing or License left out with its gap reported.
 
 ## The spine

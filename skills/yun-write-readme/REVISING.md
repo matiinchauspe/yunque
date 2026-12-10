@@ -25,8 +25,8 @@ A root README already there is revised, never rewritten unasked. After step 2 of
 Every fact the README loses gets a destination in step 5's report:
 
 - **moved** — with the link, added in the same edit, to the doc that holds it;
-- **stale** — false or out of date, with the evidence: the file, commit, or `git` or `gh` output
-  that contradicts it;
+- **stale** — false or out of date, with the evidence: the file, commit, failed run, or `git` or
+  `gh` output that contradicts it;
 - **unbacked** — no file backs it, with where you looked;
 - **duplicate** — said twice in the README, with the anchor of the passage kept.
 

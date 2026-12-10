@@ -107,7 +107,8 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   result, routing, contributing, license), keeps each section inside its Diátaxis cell, and
   claims only what the repo backs — no license without a license file, no link its reader cannot
   open, one dated status alert instead of a label. `TYPES.md` holds the slots each type earns,
-  and `REVISING.md` the audit-then-edit path for a README already there.
+  `REVISING.md` the audit-then-edit path for a README already there, and `VERIFYING.md` the run
+  of the first-result commands in a temp copy, reporting what it cannot run as unverified.
 
 ## Shared contracts
 
