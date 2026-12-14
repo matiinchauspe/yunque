@@ -53,6 +53,15 @@ A human types this skill, plausibly bare. Ask for whichever of the first three y
   branch is the deliverable. Lower down the collision is coarser: the inline floor
   `execution-convention` degrades to is single-writer **per repo**, whatever feature it builds.
 
+## Checkpoint signal
+
+Before the first dispatch, ask `../_yun-shared/control-convention.md`'s `checkpoint-signal` of
+**this session's own context** — a run's context is a different one, and its silence proves
+nothing. Declared → say nothing. Not declared → tell the human once, in a sentence or two, that no
+run will checkpoint: each ends only at done, parked or fail-fast, however deep its context gets.
+Then go on — the warning never blocks or parks the walk. A re-entered pass in the same session
+does not repeat it.
+
 ## Steps
 
 ### 1. Read the chain, then compute the frontier
