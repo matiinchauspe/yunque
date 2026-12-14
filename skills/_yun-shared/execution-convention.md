@@ -118,8 +118,9 @@ converge(ticket):  loop the run — drive the work, evaluate the done-signal, an
   merges that branch, and loose edits do not travel — and reports the question with its
   recommendation; its dispatching skill records them. A HOW decision never parks: the run takes
   the default, names it in its completion report, and goes on.
-  A dispatched run **checkpoints** when its context tells it to — an instruction to write its
-  checkpoint and end, from whatever measures how deep the run has gone. It ends there without
+  A dispatched run **checkpoints** only when its context tells it to — an instruction to write its
+  checkpoint and end, from the `checkpoint-signal` capability of `control-convention.md`. With no
+  such capability the run never checkpoints, and that is not an error. It ends there without
   asking anyone, its work committed as a parking run's is, and reports the baton below, filled
   in, under a `## Handoff` heading closing its final message, or in the report its tier hands up
   instead, and never into the ticket's log: its dispatching skill records it there and counts the
