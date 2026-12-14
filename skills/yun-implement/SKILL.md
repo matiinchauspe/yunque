@@ -100,8 +100,8 @@ ticket — is passed on too.
 **Announce before any other work**, through `../_yun-shared/control-convention.md`, as its own
 shell command, nothing chained or piped. A dispatched run, a resume included, announces the
 `ticket`, `project`, `branch` and `base` its package carries. A build on the current branch
-announces `project`, and `ticket` when it builds one, then `verdict=done` or `verdict=fail-fast`
-each time step 3 ends.
+announces `project`, and `ticket` when it builds one. Either announces its verdict — `done`,
+`parked`, `checkpoint` or `fail-fast` — each time step 3 ends, before the final report.
 
 Done when the workspace is chosen and announced: the current branch for a task you build in place,
 or an isolated workspace on its own named branch, cut from the right base and carrying the name
