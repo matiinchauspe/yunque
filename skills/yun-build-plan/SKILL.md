@@ -182,20 +182,28 @@ quote the recipe this walk knows **where the body carries no `Run the app:` line
 In an attended walk, also
 tell it to leave its work **uncommitted** on its branch, in its workspace: the human reviews it there.
 
-An **answered** or checkpointed ticket is a **resume**: the same package under a fresh `name`,
-plus as `prior` the branch under that number holding its others — where several stand and none
-holds the others, decline it, since a pick would leave one outside the chain; where none stands, it
-goes without a `prior`. **A ticket past step 3's
-ceiling is not dispatched**: append the `parked` entry step 3 owes it and return to step 1. Quote
-into the package every `answered` entry, oldest first, binding over the framing, and the newest
+An **answered** or checkpointed ticket is a **resume**, and **uncommitted work in a workspace still
+standing resumes in place**: `git -C <workspace> status --porcelain` there decides, since an
+entry's line may have gone stale. The package names that workspace and its branch, `name` and
+`prior` both that branch, and the run confirms `HEAD` and `git status` match the baton's
+World-state before trusting it — a fresh branch would start without the work, and a merge cannot
+carry it. Any other resume is the same package under a fresh `name`, plus as `prior` the branch
+under that number holding its others — where several stand and none holds the others, decline it,
+since a pick would leave one outside the chain; where none stands, it goes without a `prior`, and
+so does a checkpoint that committed nothing and whose workspace is gone or clean: that work is
+lost, the level branch carries nothing, and the run starts from the baton alone. **A ticket past
+step 3's ceiling is not dispatched**: append the `parked` entry step 3 owes it and return to
+step 1. Quote into the package every `answered` entry, oldest first, binding over the framing, and the newest
 `checkpoint` entry where no `resumed` entry follows it, the baton the run starts from — each where
 the log holds one, since a run in a cloned workspace cannot read the log — and, in an attended
-walk, say that the merge is committed and only the ticket's new work stays uncommitted.
+walk, say that the merge, where there is one, is committed and only the ticket's new work stays
+uncommitted.
 Where the answer moves criteria to a new ticket, and no ticket blocked by this one carries them
 yet, `publish` them first through `artifact-convention.md` as an implementation ticket blocked by
 this one. **Before dispatching, append a `resumed` entry** naming the
-`name` and `prior`, or `none`: the answer or baton is spent there, so short of chaining, parking or
-checkpointing again the ticket reads failed like any other instead of re-offered each pass.
+`name` and `prior`, or `none` — and, for lost work, saying it was lost and why: the answer or baton
+is spent there, so short of chaining, parking or checkpointing again the ticket reads failed like
+any other instead of re-offered each pass.
 
 `yun-implement`'s dispatched-run rules then apply, and one of them is this walk's whole review
 posture: **it stops before review and before landing**, because review is pushed right, to the
@@ -235,11 +243,11 @@ and go to step 4 with what stopped it.
   before any other work.
 - **Every other stopped run gets a fresh one**, and the old run is never messaged: it ended at a
   `checkpoint`, reports a nudge, fail-fasted, is gone with a past session, or no checkpoint signal
-  was declared, so no report could show a nudge. Dispatch it as step 2's resume — a fresh `name`,
-  `prior` the branch under that number, the run's last report quoted (its `## Handoff` where it
-  checkpointed, else its completion report) and the instruction beside it — and append the
-  `resumed` entry first. Where the old run's work is uncommitted in a workspace still standing,
-  hand that workspace over, `name` and `prior` both that branch: a new branch would start without it.
+  was declared, so no report could show a nudge. Dispatch it as step 2's resume — in place where
+  the old run's work is uncommitted in a workspace still standing, else a fresh `name` with `prior`
+  the branch under that number — the run's last report quoted (its `## Handoff` where it
+  checkpointed, else its completion report) and the instruction beside it, and append the
+  `resumed` entry first.
 
 Either way, hand it the **symptom** and the evidence — the failing check, its output, the human's
 ruling — leave the fix to the run, and take what it hands back through this same step. The run
@@ -255,8 +263,11 @@ the human below, who is at hand, and whose uncommitted work a later resume could
 
 **A run that checkpointed** is handled before anything below but *nothing came back*. It closes its
 report with a `## Handoff` section; append what sits below that heading, verbatim, as a `checkpoint`
-entry, then **skip**: step 1 reads the entry as takeable and the next dispatch resumes it. **The
-ceiling is 3**: a 4th or later `checkpoint` since the ticket's last `answered` entry, or since its
+entry, then one line beneath it: the branch, its workspace path, whether `git status` there shows
+changes, and — where the Commits veto below finds the branch level with its base — that the
+checkpoint committed nothing. Then **skip**: step 1 reads the entry as takeable and the next
+dispatch resumes it. **The ceiling is 3**, an in-place resume counting like any other: a 4th or
+later `checkpoint` since the ticket's last `answered` entry, or since its
 log began, also appends a `parked` entry. Its question is whether to keep going or which remaining
 criteria move to a new ticket, and it lists the criteria done and remaining by the newest baton, how
 many each baton closed, and every ticket blocked by this one. Recommend moving the remaining
