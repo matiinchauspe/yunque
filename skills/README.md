@@ -160,7 +160,8 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
 - `_yun-shared/control-convention.md` — how any skill tells a session-observing capability who the
   running session is, without naming it: one intent, announce. A capability that declared an
   announce command to the session → run it, labeling the session that issues it; none declared →
-  skip, with no file floor, since the capability is the record. No upstream counterpart.
+  skip. A second, separate shape, checkpoint-signal, is its declaration that it will tell a run when
+  to checkpoint and end. No file floor, since the capability is the record. No upstream counterpart.
 
 ## Next stage
 

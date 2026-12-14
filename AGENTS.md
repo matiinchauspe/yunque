@@ -137,8 +137,9 @@ and degrades by its own rules, spelled out below:
   capture or the repo's own conventions doc.
 - `control-convention.md` — tell a session-observing capability who the running session is
   (announce): its ticket, its project. A capability that declared an announce command to the
-  session → run it, and it labels the session that issues it; none declared → skip. Found by shape,
-  never by name. There is no file floor: the capability is the record.
+  session → run it, and it labels the session that issues it; none declared → skip. A separate
+  shape, checkpoint-signal, is its declaration that it will tell a run when to checkpoint. Found
+  by shape, never by name. There is no file floor: the capability is the record.
 
 ## Structure
 
