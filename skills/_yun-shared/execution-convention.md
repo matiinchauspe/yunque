@@ -62,7 +62,9 @@ isolate(ticket, project, base?, name?, prior?):  the workspace the run happens i
      host repo: a workspace cloned from the host reads it as its remote-tracking form. A conflict
      is the ticket's own work, and what `base` carries is settled: keep it and re-apply the
      ticket's intent on top. An intent that cannot stand beside it, as the ticket's log now reads,
-     is a WHAT decision, and the run parks. A tier that cannot take `prior` reports so, as it does
+     is a WHAT decision, and the run parks. **Where `name` and `prior` are the same branch and its
+     workspace stands, the run enters that workspace**: nothing is cut or merged, and the
+     uncommitted work in it stays. A tier that cannot take `prior` reports so, as it does
      a base. Resolve to the first available:
   1. A sandbox capability — an isolated container or VM, either one the agent has loaded or one
          the TARGET REPO declares to agents beside its own instructions. A repo that brings its
@@ -118,9 +120,11 @@ converge(ticket):  loop the run — drive the work, evaluate the done-signal, an
   merges that branch, and loose edits do not travel — and reports the question with its
   recommendation; its dispatching skill records them. A HOW decision never parks: the run takes
   the default, names it in its completion report, and goes on.
-  A dispatched run **checkpoints** when its context tells it to — an instruction to write its
-  checkpoint and end, from whatever measures how deep the run has gone. It ends there without
-  asking anyone, its work committed as a parking run's is, and reports the baton below, filled
+  A dispatched run **checkpoints** only when its context tells it to — an instruction to write its
+  checkpoint and end, from the `checkpoint-signal` capability of `control-convention.md`. With no
+  such capability the run never checkpoints, and that is not an error. It ends there without
+  asking anyone, its work committed as a parking run's is — where that commit fails, the work stays
+  uncommitted in its workspace and the baton says so — and reports the baton below, filled
   in, under a `## Handoff` heading closing its final message, or in the report its tier hands up
   instead, and never into the ticket's log: its dispatching skill records it there and counts the
   entries, so a second copy counts twice.
@@ -141,8 +145,9 @@ converge(ticket):  loop the run — drive the work, evaluate the done-signal, an
   ```
   ## Handoff
   - World-state: branch `<name>` at `<commit>` in workspace `<path>`, cut from `<base>`, merging
-    `<prior>` where one was handed. Verify that commit is in your branch before trusting anything
-    below.
+    `<prior>` where one was handed; `uncommitted` beside the commit where the commit failed.
+    Verify that commit is in your branch, and `git status` matches this line, before trusting
+    anything below.
   - Criteria: every acceptance criterion of the ticket, each marked done with the gate or file
     that shows it, or remaining.
   - Approach: the one chosen, why, and the files or seam it shapes.
