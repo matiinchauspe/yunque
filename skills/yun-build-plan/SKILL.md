@@ -173,9 +173,9 @@ quote the recipe this walk knows **where the body carries no `Run the app:` line
 In an attended walk, also
 tell it to leave its work **uncommitted** on its branch, in its workspace: the human reviews it there.
 
-An **answered** or checkpointed ticket is a **resume**: the same package, those four values
-included, under a fresh `name`, plus as `prior` the branch under that number holding its others —
-where several stand and none holds the others, decline it, since a pick would leave one outside the chain; where none stands, it
+An **answered** or checkpointed ticket is a **resume**: the same package under a fresh `name`,
+plus as `prior` the branch under that number holding its others — where several stand and none
+holds the others, decline it, since a pick would leave one outside the chain; where none stands, it
 goes without a `prior`. **A ticket past step 3's
 ceiling is not dispatched**: append the `parked` entry step 3 owes it and return to step 1. Quote
 into the package every `answered` entry, oldest first, binding over the framing, and the newest
@@ -221,7 +221,7 @@ and go to step 4 with what stopped it.
 
 **When a human sends a stopped run back to work**, hand it the **symptom** and the evidence — the
 failing check, its output, the human's ruling — leave the fix to the run, and take what it hands back
-through this same step, in a package carrying those four values. The run holds the
+through this same step. The run holds the
 workspace and the evidence; the walk holds only its report, so a "don't touch X" the run has not
 itself ruled out fences off exactly where the defect may sit.
 

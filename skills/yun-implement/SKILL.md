@@ -95,16 +95,17 @@ every tier on its own named branch. **Pass on the base and the name you were han
 is the ref carrying this ticket's dependencies, the name is how your caller will address the
 branch afterwards; a run you entered on your own has neither, so the contract cuts from the
 mainline and the run names itself. A `prior` — an earlier run's unfinished branch for this
-ticket — is passed on too. Done when the workspace is chosen: the current branch for a task you build
-in place, or an isolated workspace on its own named branch, cut from the right base and carrying
-the name your caller will look for.
+ticket — is passed on too.
 
 **Announce before any other work**, through `../_yun-shared/control-convention.md`, as its own
-shell command — nothing chained or piped, no `cd` prefix. A dispatched run, a resume included,
-announces `ticket`, `project`, `branch` and `base`, the values its package carries. A build that
-stays outside the contract — the current-branch case — announces `project` and, when you build a
-ticket, `ticket`, since the contract's announce never reaches it, then `verdict=done` or
-`verdict=fail-fast` each time step 3 ends.
+shell command, nothing chained or piped. A dispatched run, a resume included, announces the
+`ticket`, `project`, `branch` and `base` its package carries. A build on the current branch
+announces `project`, and `ticket` when it builds one, then `verdict=done` or `verdict=fail-fast`
+each time step 3 ends.
+
+Done when the workspace is chosen and announced: the current branch for a task you build in place,
+or an isolated workspace on its own named branch, cut from the right base and carrying the name
+your caller will look for.
 
 ### 3. Converge on done
 
