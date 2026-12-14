@@ -228,11 +228,23 @@ tried, and its workspace is a human's to inspect. Only a *converged* run owes yo
 so for a skip, report the name you handed out. **Stop the walk**: leave every branch where it is,
 and go to step 4 with what stopped it.
 
-**When a human sends a stopped run back to work**, hand it the **symptom** and the evidence — the
-failing check, its output, the human's ruling — leave the fix to the run, and take what it hands back
-through this same step. The run holds the
-workspace and the evidence; the walk holds only its report, so a "don't touch X" the run has not
-itself ruled out fences off exactly where the defect may sit.
+**When a human sends a stopped run back to work**, the run's own report decides who takes it:
+
+- **The same run goes on** only if it ended `done`, the Checkpoint signal above was declared, and
+  its report carries no threshold nudge. Message it, the first line telling it to announce `verdict=pending`
+  before any other work.
+- **Every other stopped run gets a fresh one**, and the old run is never messaged: it ended at a
+  `checkpoint`, reports a nudge, fail-fasted, is gone with a past session, or no checkpoint signal
+  was declared, so no report could show a nudge. Dispatch it as step 2's resume — a fresh `name`,
+  `prior` the branch under that number, the run's last report quoted (its `## Handoff` where it
+  checkpointed, else its completion report) and the instruction beside it — and append the
+  `resumed` entry first. Where the old run's work is uncommitted in a workspace still standing,
+  hand that workspace over, `name` and `prior` both that branch: a new branch would start without it.
+
+Either way, hand it the **symptom** and the evidence — the failing check, its output, the human's
+ruling — leave the fix to the run, and take what it hands back through this same step. The run
+holds the workspace and the evidence; the walk holds only its report, so a "don't touch X" the run
+has not itself ruled out fences off exactly where the defect may sit.
 
 **A run that parked, or one that reports done while its completion report leaves an acceptance
 criterion unaccounted for, parks the ticket** — before anything below. Append a `parked` entry to
@@ -309,9 +321,9 @@ vetoes, which have no commits to read yet. Append an *awaiting review* entry to 
 through `artifact-convention.md` — the only record that this branch waits on a person, since in git
 it reads as a failed run — and hand the human the workspace path, the files changed, your review
 with the judge's comment table, and the commits you would split the change into. **Their ruling picks the
-move:** changes go back to the run by the rule above — or, where that run is gone with a past session,
-the human chooses between the walk making them in that workspace, then this stop again, and
-deleting the branch to retry the ticket; an ok has the walk commit on the run's branch,
+move:** changes go back by the rule above — or, where that run is gone with a past session, the human
+may instead choose the walk making them in that workspace, then this stop again, or deleting the
+branch to retry the ticket; an ok has the walk commit on the run's branch,
 in that workspace — conventional commits, no attribution — and only then run the two vetoes.
 
 Chaining `resolve`s the ticket through `artifact-convention.md`. **Resolved means integrated, not
