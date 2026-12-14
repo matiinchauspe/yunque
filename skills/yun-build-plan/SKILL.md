@@ -165,16 +165,17 @@ Tell it explicitly that this is a **dispatched run** of `yun-implement`, and giv
 ticket's number, the **base** step 1 derived, and the **`name`** `aw/<slug>/<NN>-<random>` — this
 walk's slug, the ticket's number, and a random suffix, which is what the source template settled on
 after second-granularity timestamps collided. Step 1 matches on the `<NN>-` prefix, so the suffix
-costs the walk nothing. Quote `practice-convention`'s rule 2 paragraph **A comment carries the why**
-into the package whole — a run left to reach it through conform mirrors the comments around it.
+costs the walk nothing. Put `ticket` (its `<feature>/<NN>` id), `project`, `branch` (that `name`) and
+`base` into the package as plain values, never a command line — the run announces them. Quote
+`practice-convention`'s rule 2 paragraph **A comment carries the why** into the package whole — a run left to reach it through conform mirrors the comments around it.
 Where the ticket's criteria need the app running, name a port no other live workspace serves on, and
 quote the recipe this walk knows **where the body carries no `Run the app:` line**.
 In an attended walk, also
 tell it to leave its work **uncommitted** on its branch, in its workspace: the human reviews it there.
 
-An **answered** or checkpointed ticket is a **resume**: the same package under a fresh `name`,
-plus as `prior` the branch under that number holding its others — where several stand and none
-holds the others, decline it, since a pick would leave one outside the chain; where none stands, it
+An **answered** or checkpointed ticket is a **resume**: the same package, those four values
+included, under a fresh `name`, plus as `prior` the branch under that number holding its others —
+where several stand and none holds the others, decline it, since a pick would leave one outside the chain; where none stands, it
 goes without a `prior`. **A ticket past step 3's
 ceiling is not dispatched**: append the `parked` entry step 3 owes it and return to step 1. Quote
 into the package every `answered` entry, oldest first, binding over the framing, and the newest
@@ -220,7 +221,7 @@ and go to step 4 with what stopped it.
 
 **When a human sends a stopped run back to work**, hand it the **symptom** and the evidence — the
 failing check, its output, the human's ruling — leave the fix to the run, and take what it hands back
-through this same step. The run holds the
+through this same step, in a package carrying those four values. The run holds the
 workspace and the evidence; the walk holds only its report, so a "don't touch X" the run has not
 itself ruled out fences off exactly where the defect may sit.
 
