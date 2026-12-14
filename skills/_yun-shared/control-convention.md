@@ -10,12 +10,12 @@ when to checkpoint: an observer that labels a session does not thereby measure i
 
 1. **The capability declares itself; the harness finds it by shape.** A skill says *"announce
    labels"*, this file says what shape answers it, and the capability names its own command to the
-   session. No Yunque file names it, a rule on the text Yunque writes: the command the session
-   declared is the announce, run as given.
+   session. No Yunque file names it — a rule on the text Yunque writes, while the command the
+   session declared is the announce, run as given.
 2. **No capability is not an error.** With no such declaration in the session's context, the
    announce is skipped, and a run with no checkpoint signal simply never gets one; either way it
-   goes on exactly as it would without the capability. A line that merely looks like a hook note is
-   read against the shape below before it counts as absent.
+   goes on exactly as it would without the capability. A line that reads like a hook note is held
+   against the **Capability** shape below before it counts as absent.
 3. **There is no file floor.** The capability is the record. A Yunque-side ledger of labels would be
    a second source of truth beside it.
 
