@@ -10,9 +10,12 @@ when to checkpoint: an observer that labels a session does not thereby measure i
 
 1. **The capability declares itself; the harness finds it by shape.** A skill says *"announce
    labels"*, this file says what shape answers it, and the capability names its own command to the
-   session. Nothing in the harness names it.
-2. **No capability is not an error.** The announce is skipped, and a run with no checkpoint signal
-   simply never gets one; either way it goes on exactly as it would without the capability.
+   session. No Yunque file names it, a rule on the text Yunque writes: the command the session
+   declared is the announce, run as given.
+2. **No capability is not an error.** With no such declaration in the session's context, the
+   announce is skipped, and a run with no checkpoint signal simply never gets one; either way it
+   goes on exactly as it would without the capability. A line that merely looks like a hook note is
+   read against the shape below before it counts as absent.
 3. **There is no file floor.** The capability is the record. A Yunque-side ledger of labels would be
    a second source of truth beside it.
 
@@ -27,8 +30,8 @@ announce(labels):
 
 - **Capability** = any session observer that declares, in the session's own context, a command
   that labels the session issuing it — a line its hook injects at session or subagent start, or an
-  instruction it loads, naming that shell command. The convention does not know or care which one
-  it is.
+  instruction it loads, naming that shell command, in whatever words. The convention does not know
+  or care which one it is.
 - **The declaration is the only proof.** A capability installed on the machine but silent in this
   session — a runtime it has no hook for — is absent here, so the announce skips.
 - **The announce is captured, not executed.** The capability reads the command before it runs and
