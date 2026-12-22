@@ -59,6 +59,9 @@ a letter or digit, so `_workspace` files as `workspace`.
 `buril --help` lists the flags. Give every entry its Spanish search words (`keywords_es`): the
 person asks in Spanish and entries are in English.
 
+**A session summary is not an entry**: save it with `--summary` (by hand, under
+`<project>/sessions/`). It is found by search and never reaches a page.
+
 **A correction is a new entry** that names the older one by relation: `extends` when the older still
 holds, `corrects` when one claim changed, `supersedes` when this replaces it, `retracts` when it was
 wrong. On recall, an entry another one supersedes or retracts is history.
