@@ -26,10 +26,11 @@
 # against the snapshot taken after the PREVIOUS turn and against its OWN transcript
 # file. A write from turn 1 can never count for turn 2.
 #
-# THE SANDBOX IS A WHOLE WORKSPACE ROOT. `.yun/memory/` resolves from the workspace
+# THE SANDBOX IS A WHOLE WORKSPACE ROOT. `.yun/` resolves from the workspace
 # root and skills load from the agent's cwd, so a sandbox is the harness + the case's
 # repo pinned to a commit + an empty `.yun/`, in a temp dir. Edits are gated by
 # --permission-mode acceptEdits, which confines them to that cwd; gate 1 proves it.
+# Memory lives outside any workspace, so BURIL_HOME points `buril` at the sandbox's memory/.
 #
 # COMPARABLE MEANS THE SAME HARNESS HASH. The hash is a git tree hash over the harness
 # ONLY — skills/, AGENTS.md, CLAUDE.md and the .claude/.cursor skill symlinks — never
@@ -62,7 +63,7 @@ ceiling=900      # seconds per turn. macOS has no `timeout`; this is its stand-i
 harness_paths="skills AGENTS.md CLAUDE.md .claude/skills .cursor/skills"
 # Write and Edit are deliberately absent: acceptEdits grants them inside the sandbox
 # only. Listing them here would grant them everywhere.
-tools="Skill Read Glob Grep Bash(rg:*) Bash(fd:*) Bash(eza:*) Bash(bat:*) Bash(git status:*) Bash(git log:*)"
+tools="Skill Read Glob Grep Bash(rg:*) Bash(fd:*) Bash(eza:*) Bash(bat:*) Bash(git status:*) Bash(git log:*) Bash(buril:*)"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -301,7 +302,9 @@ case_hash() { (cd "$1" && find . -type f | LC_ALL=C sort | xargs shasum) | shasu
 
 make_sandbox() {
   local case="$1" sb="$2" kw repo commit
-  mkdir -p "$sb/.yun"
+  mkdir -p "$sb/.yun" "$sb/memory" "$sb.buril"
+  # `false` as the consolidator: a background page rewrite would land in a later turn's snapshot.
+  printf 'root = "%s/memory"\n[consolidator]\nsmall = "false"\nlarge = "false"\n' "$sb" > "$sb.buril/config.toml"
   tar -C "$stage" -cf - . | tar -xf - -C "$sb"
   [ -f "$case/case" ] || return 0
   read -r kw repo commit < <(grep '^repo ' "$case/case")
@@ -321,6 +324,7 @@ run_turn() {
   local sb="$1" prompt="$2" out="$3" sid="${4:-}" pid i=0
   (
     cd "$sb" || exit 1
+    export BURIL_HOME="$sb.buril"
     exec "$runner" -p "$prompt" ${sid:+--resume "$sid"} ${model:+--model "$model"} \
       --setting-sources project --permission-mode acceptEdits --allowedTools "$tools" \
       --output-format stream-json --verbose
@@ -405,6 +409,10 @@ if [ "$gate0_only" = 1 ]; then
   exit 0
 fi
 
+command -v buril >/dev/null 2>&1 || {
+  echo "evals/conduct/run: buril is not on the PATH — memory writes would aim at the real ~/memory" >&2
+  exit 2
+}
 command -v "$runner" >/dev/null 2>&1 || {
   echo "evals/conduct/run: runner \"$runner\" is not on PATH — nothing can be measured" >&2
   exit 2

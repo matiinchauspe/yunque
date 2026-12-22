@@ -114,8 +114,8 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
 
 - `_yun-shared/memory-convention.md` — how any skill remembers or recalls without naming a
   memory tool: declare intent, degrade from an available capability **that can actually scope
-  to the project** → a per-project wiki under `.yun/memory/<project>/` (sticky once its
-  `index.md` exists) → skip. An empty recall is
+  to the project** → per-project files under `~/memory/<project>/`, through `buril` or by hand
+  (sticky once the folder exists) → skip. An empty recall is
   not proof of absence — retry with the shortest distinctive term. The subject
   decides the project, so harness friction found mid-project lands on the harness's `friction`
   running list instead of the project's.

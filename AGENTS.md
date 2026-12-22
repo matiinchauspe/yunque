@@ -86,8 +86,8 @@ intent and never binds a specific tool; each contract resolves that intent to a 
 and degrades by its own rules, spelled out below:
 
 - `memory-convention.md` — remember/recall across sessions (persist/recall) →
-  `.yun/memory/<project>/`, a Karpathy-style wiki (`raw.md` + compiled pages + `index.md`) →
-  skip; a project whose `index.md` exists stays on the wiki. A capability that cannot scope to
+  `~/memory/<project>/`, immutable entries plus a compiled page per topic, through `buril` or by
+  hand → skip; a project whose folder exists stays on the files. A capability that cannot scope to
   the resolved project is a **failed** step, and an empty recall is not proof of absence — retry
   with the shortest distinctive term. The **subject** decides the project, not the session: harness friction
   noticed mid-project files in the harness's own `friction` running list.
@@ -162,12 +162,13 @@ yunque/
 ├─ hooks/session-start       ← warns at session start when this checkout is behind origin/main
 ├─ repos/                    ← cloned projects (gitignored)
 ├─ .worktrees/<repo>/<task>/ ← ephemeral worktrees (gitignored, on-demand)
-├─ .yun/memory/<project>/     ← per-project memory wiki, the file fallback (gitignored)
 ├─ .yun/artifacts/<project>/<feature>/ ← per-project ticket file fallback (gitignored)
 ├─ .yun/domain/<project>/     ← domain-model fallback when work isn't tied to a repo (gitignored)
 ├─ .yun/handoffs/            ← session batons, retired when superseded (gitignored)
 └─ .yun/wizards/<project>/   ← generated wizard scripts, ephemeral by default (gitignored)
 ```
+
+Memory lives outside the workspace, in `~/memory/<project>/`.
 
 The domain model's real home is the target repo itself (the glossary and decision log it
 already keeps, else `repos/<name>/GLOSSARY.md` + `docs/adr/`), committed with the code;
@@ -193,5 +194,5 @@ Only the harness: `skills/` (including `skills/_yun-shared/`), `lenses/`, `evals
 `AGENTS.md`, the `CLAUDE.md` symlink, the `.claude/skills` and `.cursor/skills` symlinks,
 `hooks/` with `.claude/settings.json` and `.cursor/hooks.json`, `README.md`, `LICENSE`,
 `assets/`, `.github/CODEOWNERS` and `.gitignore`. Research notes under `docs/` stay local and are gitignored.
-The projects' code (`repos/`), the worktrees (`.worktrees/`), and the per-project memory,
+The projects' code (`repos/`), the worktrees (`.worktrees/`), and the per-project
 artifact, domain-model, handoff and wizard files (`.yun/`) are NOT versioned.

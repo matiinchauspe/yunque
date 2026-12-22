@@ -18,7 +18,7 @@ repo already keeps, an entry says the same things in that file's format. Create 
 actually resolves. Never scaffold an empty model upfront, and never nag that one is missing.
 
 **Handed a decision another skill already settled**, go straight to **The decisions (ADRs)**:
-apply the gate, write the ADR, done. **Handed a term it already resolved**, go straight to
+apply the gate, write the ADR, leave its pointer, done. **Handed a term it already resolved**, go straight to
 **The glossary**: write the entry, done. The reflexes below reach terms and decisions; these
 are reached.
 
@@ -78,6 +78,10 @@ filling out sections. Add a `Status` (`proposed | accepted | deprecated | supers
 ADR-NNNN`), `Considered Options`, or `Consequences` section only when it earns its place;
 most won't.
 
+**Leave the pointer.** Once the ADR is written, `recall` its topic and `persist` one short entry
+through `../_yun-shared/memory-convention.md`: the decision in a sentence, `see` naming the ADR's
+path, superseding the working entries the ADR now replaces.
+
 ## Attribution
 
 Adapted for this workspace from **Matt Pocock's `domain-modeling`**
@@ -87,5 +91,5 @@ Matt keeps in a per-repo `docs/agents/domain.md` plus an inline `tdd` rule) live
 `../_yun-shared/domain-convention.md`; the glossary and ADR formats are inlined rather than
 shipped as separate `GLOSSARY-FORMAT.md` / `ADR-FORMAT.md` reference files (self-contained,
 matching `yun-tdd`); multi-context (`GLOSSARY-MAP.md`) is deferred to a documented extension;
-renamed to the `yun-<verb>-<noun>` family. The active-modeling reflexes, the glossary format,
+an ADR leaves a pointer in memory; renamed to the `yun-<verb>-<noun>` family. The active-modeling reflexes, the glossary format,
 and the three-part ADR gate are preserved.

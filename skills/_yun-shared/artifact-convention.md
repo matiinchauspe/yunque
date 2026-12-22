@@ -152,9 +152,8 @@ resolve(reference, project, state, resolution):  move ONE ticket to a terminal s
 - **Capability** = any issue-tracker tool the agent has loaded (an MCP tracker server, a
   CLI, a native store, whatever). It carries its own project scoping — use its project field.
   The convention does not know or care which one it is.
-- **File fallback** scopes by path: `.yun/artifacts/<project>/<feature>/`, sharing the
-  `.yun/<kind>/<project>/` namespace with `.yun/memory/` and nesting a numbered ticket file
-  beneath the feature.
+- **File fallback** scopes by path: `.yun/artifacts/<project>/<feature>/`, nesting a
+  numbered ticket file beneath the feature.
 
 ## Scope resolution
 
