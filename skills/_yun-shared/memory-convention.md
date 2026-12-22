@@ -31,6 +31,8 @@ persist(digest, topic, project):
 recall(query, project):  ~/memory/<project>/ exists → the files; else capability; else none.
 ```
 
+- **`~/memory` stands for Buril's root**: the `root` in `${BURIL_HOME:-~/.buril}/config.toml`. No such
+  file → literally `~/memory`.
 - **The folder is the switch**, so a project that has one stays on the files even with a capability
   loaded. An explicit choice by the person overrides the ladder and splits that project's memory:
   tell them a normal recall will not see that note.
@@ -51,7 +53,7 @@ Each digest is an immutable **entry** under `<project>/entries/`; each topic has
 `<project>/<topic>.md`, compiled from its entries to say what holds today. A folder name starts with
 a letter or digit, so `_workspace` files as `workspace`.
 
-| | `buril` on the PATH | absent |
+| | `buril` on the PATH and its config exists | otherwise |
 |---|---|---|
 | **persist** | `buril save`, the digest on stdin; it rebuilds the page in the background | write the entry file from the format document, then rewrite the topic's page and add the entry's id to the page's `sources:` |
 | **recall** | `buril search <query> --project <project>`, then read the files it prints | read the topic's page; no page matches → search `entries/` |
