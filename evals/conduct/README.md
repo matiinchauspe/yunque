@@ -39,10 +39,10 @@ a file one directory further down.
 
 ## The sandbox is a whole workspace root
 
-`.yun/memory/` resolves from the workspace root and skills load from the agent's cwd, so each
+`.yun/` resolves from the workspace root and skills load from the agent's cwd, so each
 run gets a temp dir holding the harness, the case's repo **cloned at its pinned commit**, and an
-empty `.yun/`. The agent runs there with `--setting-sources project` (engram absent, so persist
-falls to the diffable file floor) and `--permission-mode acceptEdits`, which confines `Write` and
+empty `.yun/`. The agent runs there with `--setting-sources project` (no memory
+capability, and `BURIL_HOME` aims `buril` at the sandbox's `memory/`, so a persist is diffable) and `--permission-mode acceptEdits`, which confines `Write` and
 `Edit` to that cwd — they are deliberately **not** in `--allowedTools`, which would grant them
 everywhere. The sandbox is deleted afterwards; `--keep` leaves it.
 

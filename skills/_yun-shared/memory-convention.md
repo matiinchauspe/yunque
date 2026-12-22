@@ -6,13 +6,15 @@ maps that intent to whatever mechanism the running agent actually has.
 
 ## Rules
 
-1. **A skill NEVER names a memory tool.** Not in its prose, not in an example.
-   Naming one couples the harness to a product; the harness is tool-agnostic by
-   design. Skills say *"persist this digest"* / *"recall prior work on X"* — nothing more.
+1. **A skill NEVER names a memory tool.** Not in its prose, not in an example. Skills say
+   *"persist this digest"* / *"recall prior work on X"* — nothing more. Only this file knows the
+   files are Buril's.
 2. **Memory is ALWAYS scoped to a project.** Never global, never cross-repo. One
    rule, whatever the backend implements it with.
 3. **Graceful degradation.** No memory available is not an error — the skill still
    does its job, it just skips the remember/recall step.
+4. **Project knowledge goes to the repo.** A rule, a term or a decision the repo should carry is
+   written there; memory keeps at most an entry whose `see` names the path.
 
 ## Mechanism
 
@@ -20,62 +22,54 @@ The agent resolves intent to the first mechanism it has, in order:
 
 ```
 persist(digest, topic, project):
-  1. .yun/memory/<project>/index.md exists → the wiki.
+  1. ~/memory/<project>/ exists → the files.
   2. A persistent-memory capability is available in the session AND can scope to
      `project` → use it, scoped to `project`.
-  3. Else → the wiki, creating it.   (.yun/memory/<project>/, workspace root, gitignored)
+  3. Else → the files, creating the folder.
   4. Else → skip.
 
-recall(query, project):  index.md exists → the wiki; else capability; else the project's
-                         flat .md notes, if any; else none.
+recall(query, project):  ~/memory/<project>/ exists → the files; else capability; else none.
 ```
 
+- **The folder is the switch**, so a project that has one stays on the files even with a capability
+  loaded. An explicit choice by the person overrides the ladder and splits that project's memory:
+  tell them a normal recall will not see that note.
 - **Capability** = any persistent-memory tool the agent has loaded (an MCP memory
-  server, a native store, whatever). It carries its own project scoping — use its
-  project field, and **confirm the scope it lands on is `project`** — one that infers its
-  scope from the working directory resolves to the *workspace*, since AGENTS.md rule 1
-  keeps every session at the root. A scope you cannot set to `project` is a **failed
-  step 2**: fall through to the wiki, which scopes by path. The convention does not know
-  or care which capability it is.
-- **An empty `recall` is not proof of absence.** A capability can miss what it holds: a long,
-  specific query returns nothing where one short distinctive term returns the answer. Retry
-  with the shortest distinctive term before concluding nothing is stored.
+  server, a native store, whatever). Use its project field, and **confirm the scope it lands on is
+  `project`** — one that infers its scope from the working directory resolves to the *workspace*,
+  since AGENTS.md rule 1 keeps every session at the root. A scope you cannot set to `project` is a
+  **failed step 2**: fall through to the files, which scope by path.
+- **An empty `recall` is not proof of absence.** A long, specific query returns nothing where one
+  short distinctive term returns the answer. Retry with the shortest distinctive term before
+  concluding nothing is stored.
 
-## The wiki
+## The files
 
-The file rung is a small **wiki**, after Karpathy's LLM wiki: raw digests in, compiled pages out.
-Flat, in `.yun/memory/<project>/`:
+`~/memory` is one folder for every checkout and every agent, in
+[Buril's entry format](https://github.com/matiinchauspe/buril/blob/main/docs/entry-format.md).
+Each digest is an immutable **entry** under `<project>/entries/`; each topic has a **page**,
+`<project>/<topic>.md`, compiled from its entries to say what holds today. A folder name starts with
+a letter or digit, so `_workspace` files as `workspace`.
 
-- `raw.md` — every persisted digest, whole, under `## [YYYY-MM-DD] <topic> | <title>`.
-  Append-only: never edited, never read whole on recall.
-- `<topic>.md` — one page per topic: what holds today, compiled from `raw.md`. A claim that leans
-  on another page links it at the claim, `[<topic>](<topic>.md)`, and only to a page that exists.
-  `raw.md` links to no page.
-- `index.md` — one line per page: `- [<topic>](<topic>.md) — <summary> · <YYYY-MM-DD>`.
+| | `buril` on the PATH | absent |
+|---|---|---|
+| **persist** | `buril save`, the digest on stdin; it rebuilds the page in the background | write the entry file from the format document, then rewrite the topic's page and add the entry's id to the page's `sources:` |
+| **recall** | `buril search <query> --project <project>`, then read the files it prints | read the topic's page; no page matches → search `entries/` |
 
-**persist** is one step: append to `raw.md`, rewrite the topic's page to what holds now, fix its
-`index.md` line. A superseded claim leaves the page; it stays in `raw.md`.
-**recall** reads `index.md`, then the matching page; no page matches → search `raw.md`.
+`buril --help` lists the flags. Give every entry its Spanish search words (`keywords_es`): the
+person asks in Spanish and entries are in English.
 
-`index.md` is the switch, and it **sticks**: a project that has one stays on the wiki even with a
-capability loaded — one home per project, so nothing filed while the capability was missing turns
-orphan when it returns. A persist that reaches step 3 creates it, and so does the user asking to
-switch a project on. Creating a new `index.md` first ingests into `raw.md` what the project already
-holds: its flat `.md` notes, dated by file mtime — one entry per dated `##` section when a note has
-them — and the capability's records scoped to `project`, dated by creation. A `handoff-*.md` is a
-baton, not memory: it stays out. Then compile their pages and tell the user in one line that the
-project switched to wiki memory. Deleting `index.md` switches it back; when the user asks for that,
-confirm first, naming what it costs: the pages stop being read, new notes go to the capability —
-and with none, the next persist switches the wiki back on — and switching on again later brings in
-nothing filed meanwhile. A project that already holds `raw.md` is switching on again, so rebuild
-`index.md` from its pages and ingest nothing.
+**A correction is a new entry** that names the older one by relation: `extends` when the older still
+holds, `corrects` when one claim changed, `supersedes` when this replaces it, `retracts` when it was
+wrong. On recall, an entry another one supersedes or retracts is history.
 
-**lint** runs only when the user asks. A persist touches one page, so only lint sees across pages.
-It fixes the mechanical — every page has its `index.md` line and every line its page; a referenced
-path that no longer exists gets marked; another page's name gets linked at its first mention in
-prose, outside code spans — and reports, without fixing, the judgment calls: pages that contradict
-each other, a page claim `raw.md` does not back, a claim that leans on another page without naming
-it, a topic several pages mention that has no page.
+**A document kept under one topic** — the `friction` index, the `repo-practice` digest — is written
+back whole as a new entry that `supersedes` the one you recalled. Its newest entry is the document;
+the page only paraphrases it, and search does not rank by date. Read it with:
+
+```
+rg -l '^topic: <topic>$' ~/memory/<project>/entries | sort | tail -1
+```
 
 ## Project resolution
 
@@ -109,5 +103,5 @@ with the shortest distinctive term; if it is still missing and no `friction-<n>`
 
 The **digest**, not the artifact. A skill that produces a full document (e.g.
 `yun-research` writes `research.md` into the repo) keeps that file in the repo and
-persists only a short, searchable digest through this convention — so downstream
-skills can recall the gist without re-reading the whole file.
+persists only a short, searchable digest through this convention, its `see` naming the
+file — so downstream skills can recall the gist without re-reading the whole file.
