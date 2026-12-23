@@ -98,7 +98,7 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   Adapted from Matt Pocock's `software-factory`.
 - `yun-write-wizard/` — generates a bash wizard for a manual procedure only a human can do: it
   opens each URL, says what to click and copy, captures the value, and writes it to `.env` or
-  the CI's secret store. Written to `.yun/wizards/<project>/<slug>.sh`, ephemeral by default,
+  the CI's secret store. Written to `$YUN_HOME/wizards/<project>/<slug>.sh`, ephemeral by default,
   committed to the repo's `scripts/` only when the user asks; a dispatched run with no human
   stops and reports the manual step instead of authoring one left waiting. `template.sh` holds
   the stage library. Adapted from Matt Pocock's `wizard`.
@@ -122,16 +122,18 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
 - `_yun-shared/artifact-convention.md` — how any skill records tracked work in three kinds (the map
   an effort is charted onto, the spec a plan is written into, the tickets it is sliced into)
   without naming a tracker: declare intent, degrade from an available capability → per-project
-  files under `.yun/artifacts/<project>/<feature>/` (the floor — publishing never skips), and
+  files under `$YUN_HOME/artifacts/<project>/<feature>/` (the floor — publishing never skips), and
   `resolve` moves one ticket to a terminal state, first appending the resolution that earned it.
   `list` takes a ticket **namespace** — decision or implementation — since the two are separate
   sets on independent counters, and the ticket **number** is the join key its blocking edges
   name. A ticket's **framing** is the original ask and its **log** is the current state, on its
   own ladder (a per-ticket channel → a `## Log` section), so `fetch` returns the two as distinct
   parts.
+- `_yun-shared/state-convention.md` — which folder `$YUN_HOME` is: the one home of working state
+  (artifacts, batons, wizards, repo-less domain files), shared by every checkout.
 - `_yun-shared/domain-convention.md` — how any skill captures or consults a project's domain
   model (glossary + ADRs) without naming a tool: committed in the target repo, with an
-  `.yun/domain/<project>/` fallback for repo-less work; capture never skips, consult degrades
+  `$YUN_HOME/domain/<project>/` fallback for repo-less work; capture never skips, consult degrades
   silently.
 - `_yun-shared/flow-convention.md` — how any skill walks a charted map without naming a tracker:
   the frontier (takeable tickets), claim/release (concurrency), and the walk rules (cadence,

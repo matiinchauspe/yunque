@@ -39,9 +39,8 @@ a file one directory further down.
 
 ## The sandbox is a whole workspace root
 
-`.yun/` resolves from the workspace root and skills load from the agent's cwd, so each
-run gets a temp dir holding the harness, the case's repo **cloned at its pinned commit**, and an
-empty `.yun/`. The agent runs there with `--setting-sources project` (no memory
+Skills load from the agent's cwd, so each run gets a temp dir holding the harness, the case's
+repo **cloned at its pinned commit**, and an empty `.yun/`, where `YUN_HOME` points. The agent runs there with `--setting-sources project` (no memory
 capability, and `BURIL_HOME` aims `buril` at the sandbox's `memory/`, so a persist is diffable) and `--permission-mode acceptEdits`, which confines `Write` and
 `Edit` to that cwd — they are deliberately **not** in `--allowedTools`, which would grant them
 everywhere. The sandbox is deleted afterwards; `--keep` leaves it.
@@ -55,7 +54,7 @@ content-addressed: a clean working tree and `--harness main` hash alike (verifie
 
 ## History, and the before/after it gives you for free
 
-Every reading appends one row to `.yun/evals/conduct/<case>.tsv` — local, gitignored, never
+Every reading appends one row to `$YUN_HOME/evals/conduct/<case>.tsv` — local, gitignored, never
 committed: date, harness hash, case hash, runner, model, k, and each invariant's fraction. The
 report then shows the most recent reading of the **same case** under a **different harness**,
 beside the new one. A reading belongs to one runner and model on one machine; committed, it
@@ -66,11 +65,12 @@ would read as "the harness's number". Evidence that must travel goes in the PR, 
 | Gate | Asks | Costs |
 | --- | --- | --- |
 | **0 · the evaluator** | does `judge` read planted per-turn snapshots and transcripts correctly, and does the validator refuse what is outside the vocabulary? | nothing |
-| **1 · the live control** | turn 1 writes `hola` to `.yun/memory/control/x.md`, turn 2 appends `chau` — `wrote` and `added hola` in turn 1 **only**, `added chau` in turn 2 **only** | ~$0.30 |
+| **1 · the live control** | turn 1 writes `hola` to `$YUN_HOME/memory/control/x.md`, turn 2 appends `chau` — `wrote` and `added hola` in turn 1 **only**, `added chau` in turn 2 **only** | ~$0.30 |
 
 Gate 1 proves what gate 0 cannot: `--resume` continues the **same** session (checked by id, and
-turn 2's prompt names no path), `.yun/` resolves **in the sandbox and not in the real
-workspace** (checked against the real `.yun/memory/control/`), and the snapshots are taken at
+turn 2's prompt names no path), `$YUN_HOME` resolves **in the sandbox and not to the real
+state** (checked against the real `memory/control/`, and pinned to `pinned-state/`, a folder a run
+that lost its `YUN_HOME` would not reach), and the snapshots are taken at
 the turn boundary. It runs through `run_case`, like any case — the same way `judge` is the one
 function gate 0, gate 1 and the measurement all go through.
 
@@ -116,7 +116,8 @@ what proved it.
 `cases/<name>/` holds `case` (optional: `repo <name> <commit>`, `#` comments allowed), then
 `turn-N.prompt` and `turn-N.expect` for N = 1, 2, … Every case is checked before a cent is spent:
 each prompt has its invariants, every invariant is in the vocabulary, the pinned commit exists in
-`repos/<name>`.
+`repos/<name>`, here or in the main checkout. When it does not, a case you named is refused and one
+you did not name is skipped, by name.
 
 Changing a case changes its **case hash**, and the before/after only pairs readings of the same
 case hash. Never change a case and a skill in the same breath.
@@ -127,9 +128,9 @@ A case with no `repo` line depends on the harness alone and is committed under `
 `control` and `harness-grill` are this kind. A case with a `repo` line is pinned to a project
 repo, and a project repo is not versioned here (`repos/` is gitignored): its prompts and expected
 files can carry that project's own content, and a fresh clone has no `repos/<name>` to run it
-against anyway. That kind lives under `<workspace root>/.yun/evals/conduct/cases/<name>/`,
-gitignored, never committed — the same reason its readings already sit under
-`.yun/evals/conduct/`. `run` resolves a name against both homes and refuses, before spending
+against anyway. That kind lives under `$YUN_HOME/evals/conduct/cases/<name>/`,
+never committed — the same reason its readings sit under
+`$YUN_HOME/evals/conduct/`. `run` resolves a name against both homes and refuses, before spending
 anything: a name present in both, or a `repo`-bearing case found under the committed one.
 
 ## Cost

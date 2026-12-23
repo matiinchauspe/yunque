@@ -44,7 +44,7 @@ capture(entry, project):        # entry is a resolved term, or a decision
      convention's former default, included) — wins over the default path, and an entry written
      there takes that file's existing format. Two glossaries in one repo is a split language.
   2. project is not tied to a repo (project = _workspace) → write the SAME layout under
-       .yun/domain/<project>/ (workspace root, gitignored): GLOSSARY.md + docs/adr/<NNNN>-<slug>.md.
+       $YUN_HOME/domain/<project>/ (resolved by `state-convention.md`): GLOSSARY.md + docs/adr/<NNNN>-<slug>.md.
 
   In both homes, at the default path: a decision is a new file, numbered by scanning the active home's docs/adr/
   for the highest existing NNNN-prefixed file and incrementing by one — starting at 0001 when

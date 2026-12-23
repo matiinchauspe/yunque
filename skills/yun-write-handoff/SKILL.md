@@ -7,7 +7,7 @@ argument-hint: "What will the next session focus on?"
 
 # yun-write-handoff
 
-Write a handoff document that lets a fresh agent continue this work without re-deriving it. Save it as one markdown file at `.yun/handoffs/handoff-<slug>.md`. The directory is conventional, so the slug alone points the next session at the baton. **The slug names the effort, not the session** — one effort, one file, however many sessions it takes. It is a disposable **baton**, not a versioned artifact.
+Write a handoff document that lets a fresh agent continue this work without re-deriving it. Save it as one markdown file at `$YUN_HOME/handoffs/handoff-<slug>.md`, resolving `$YUN_HOME` through `../_yun-shared/state-convention.md`. The directory is conventional, so the slug alone points the next session at the baton. **The slug names the effort, not the session** — one effort, one file, however many sessions it takes. It is a disposable **baton**, not a versioned artifact.
 
 ## What goes in the baton
 
@@ -22,7 +22,7 @@ Before writing the baton, **persist** anything durable following `../_yun-shared
 
 ## Retire the superseded baton
 
-`.yun/handoffs/` holds live work only. **List it before you name anything and default to a path already there** — writing over that path is what retires the old baton; a fresh name silently keeps both. Invent a slug only when nothing in the list covers this work.
+`$YUN_HOME/handoffs/` holds live work only. **List it before you name anything and default to a path already there** — writing over that path is what retires the old baton; a fresh name silently keeps both. Invent a slug only when nothing in the list covers this work.
 
 **Name the baton after the effort, not the session.** The next ticket, question, or phase of the same map is the same effort — it takes that baton's path. A second file for one effort is the defect.
 
@@ -32,7 +32,7 @@ A stale baton beside a fresh one is the expensive failure: the next session read
 
 State each of these in a form the user can refute at a glance:
 
-- **the slug you wrote, and whether it replaced an existing baton** — if you invented a new one, what in the listing you ruled out
+- **the absolute path you wrote, and whether it replaced an existing baton** — if you invented a new slug, what in the listing you ruled out
 - **the ids the baton points at** — where nothing was persisted there is nothing to point at, and the baton carries it in full.
 - **what the baton you replaced left open** — each thread carried into this one, or closed; where you replaced none there is nothing to carry.
 
@@ -46,4 +46,4 @@ If the user passed an argument, treat it as the next session's focus and shape t
 
 ## Attribution
 
-Adapted for this workspace from Matt Pocock's `handoff` (github.com/mattpocock/skills, MIT). Changes: durable content is persisted to and referenced from the workspace memory convention rather than restated, so the baton stays a thin pointer-plus-delta; the baton opens with the world-state it describes; and the write closes by stating the slug it wrote, the ids it points at, and what the baton it replaced left open.
+Adapted for this workspace from Matt Pocock's `handoff` (github.com/mattpocock/skills, MIT). Changes: durable content is persisted to and referenced from the workspace memory convention rather than restated, so the baton stays a thin pointer-plus-delta; the baton opens with the world-state it describes; and the write closes by stating the path it wrote, the ids it points at, and what the baton it replaced left open.
