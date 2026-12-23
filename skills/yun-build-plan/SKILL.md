@@ -25,9 +25,11 @@ less than they appear to.
 
 ## Inputs
 
-A human types this skill, plausibly bare. Ask for whichever of the first three you were not given:
+A human types this skill, plausibly bare. Ask for the feature key and the slug when you were not given
+them, and for the repo when the session is open in none:
 
-- `<repo>` — the synced repo under `repos/<repo>/` that every ticket builds in.
+- `<repo>` — the repo every ticket builds in, as an absolute path: the root of the checkout the
+  session is open in, unless the human names another.
 - `<feature key>` — the key scoping the ticket set, as `artifact-convention.md` resolves it.
 - `<slug>` — kebab-case, prefixing every run's workspace and branch so the whole chain shares one
   `aw/<slug>/…` namespace. Not decoration: it is **what step 1 reads the chain back out of**. Derive
@@ -45,9 +47,9 @@ A human types this skill, plausibly bare. Ask for whichever of the first three y
 
 - **The work is already sliced.** Implementation tickets published with their blocking edges drawn.
   If it isn't, hand back to `yun-slice-plan` — there is nothing here to walk.
-- **`repos/<repo>/` is synced and a full clone.** `yun-spawn-worktree` requires both and answers
-  either one missing by stopping to ask a human who is not there. Hand back to `yun-sync-repo`,
-  rather than discovering it one failed dispatch at a time.
+- **`yun-spawn-worktree`'s Preconditions hold for `<repo>`.** Check them now: inside a run it answers
+  a failed one by stopping to ask a human who is not there. On a failure, stop and put its question
+  to the human, rather than discovering it one failed dispatch at a time.
 - **One walk per feature — and at the contract's bottom tier, one walk per repo.** It holds no lock.
   Two walks on one feature build two divergent chains, and since neither contains the other, no
   branch is the deliverable. Lower down the collision is coarser: the inline floor
@@ -71,8 +73,8 @@ Two reads, from scratch, **every pass** — nothing below is carried from the la
 - `list` the **implementation** namespace through `../_yun-shared/artifact-convention.md` for every
   ticket's number, blocking edges and status. What that set means for a walk is this walk's to say;
   the contract hands over tickets, never a frontier.
-- `git -C repos/<repo> branch --list 'aw/<slug>/*'` — never a bare `git`, never a `cd`. Every branch
-  this walk ever left stands here, one per dispatch, under the ticket number it ran for.
+- `git -C <repo> branch --list 'aw/<slug>/*'`. Every branch this walk ever left stands here, one per
+  dispatch, under the ticket number it ran for.
 
 Cross them, and two facts fall out:
 
@@ -151,7 +153,7 @@ reading you are in, or stopped because neither the chain nor a `<base>` resolved
 
 ### 2. Dispatch the frontier's first ticket to a run
 
-**Read the host working tree first — `git -C repos/<repo> status --porcelain` — and stop the walk
+**Read the host working tree first — `git -C <repo> status --porcelain` — and stop the walk
 when anything is loose there.** A run that fail-fasts at the contract's bottom tier leaves its edits
 in that tree, and the next run commits them under **its own** ticket, past ancestry, commits and a
 green gate alike. Nothing tells you in advance which tier a run resolves to, so the read is
@@ -297,7 +299,7 @@ where the project's environment stands up:
 **Then the two vetoes, neither of which asks the run** — in an attended walk, only once the human's
 ok has been committed, below:
 
-- **Ancestry** — is the base you handed out an ancestor of the branch? `execution-convention:168-177`
+- **Ancestry** — is the base you handed out an ancestor of the branch? `execution-convention`
   requires this of any caller that supplied one, and spells out what a lost base returns and why
   nothing downstream catches it. A resume asks the same of the `prior` its `resumed` entry names:
   a run that skipped that merge leaves the prior branch outside the chain, and step 1 then finds
@@ -316,7 +318,7 @@ only on a `<base>` a human supplies.
 this thread, which has read the run's rationale; with no subagent to hand it to, judge here and
 let step 4 say the judgment was not blind. Hand it rule 2's paragraph and any comment policy the
 repo declares; what [`comment-check`](../yun-implement/comment-check) prints for the run's change —
-`<base> repos/<repo> <branch>`, or `<base> <workspace>` while an attended run's work is
+`<base> <repo> <branch>`, or `<base> <workspace>` while an attended run's work is
 uncommitted; every comment line that change adds, which `comment-check --list` over the same
 arguments prints, with the code beside it; and, only to spot a why written twice, the comment
 lines the earlier runs of this chain added, the same command over each of their ranges. An empty
@@ -412,9 +414,9 @@ nothing independent stalls behind it. Ask each one at a time, with its recommend
 each answer as an `answered` entry through `artifact-convention.md`, written out as what it
 settles — an accepted recommendation in full, never a bare yes. A question left unanswered stays
 parked, and is not asked again this session. After the round, if any answer came, return to step 1
-in this session. With none, the walk ends: relaunching the same
-`/yun-build-plan <repo> <feature> <slug>` asks again, or takes an `answered` entry a human appended
-to the log since.
+in this session. With none, the walk ends: relaunching
+`/yun-build-plan` with the same feature and slug asks again, or takes an `answered` entry a human
+appended to the log since.
 
 Done when the human knows what to review, which comments to prune, which questions wait on them,
 what was skipped, what was declined, what was stranded, what went unchecked, and what a retry
