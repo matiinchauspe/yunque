@@ -59,7 +59,7 @@ claim(ticket, project) / release(ticket, project):  the concurrency lock.
   `artifact-convention.md` resolves against. It carries its own project scoping and, often,
   its own frontier view and assignee model; use them.
 - **File fallback** reads the tickets `artifact-convention.md` wrote under
-  `.yun/artifacts/<project>/<feature>/` — flow computes over that store, it does not keep one
+  `$YUN_HOME/artifacts/<project>/<feature>/` — flow computes over that store, it does not keep one
   of its own.
 
 ## Walk rules

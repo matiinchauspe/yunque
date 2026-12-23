@@ -53,7 +53,7 @@ publish(artifact, project, feature):        # artifact is a map, a spec, or a ti
          **The publishing skill assigns that number** — the next free one in that namespace
          under this feature, read from `list` — because a tracker's own id is the tracker's,
          and edges drawn on it would not survive a move to another backend.
-  2. Else → write under  .yun/artifacts/<project>/<feature>/   (workspace root, gitignored):
+  2. Else → write under  $YUN_HOME/artifacts/<project>/<feature>/ :
        - a map    → map.md                 (one per feature; a live index, edited in place
                                            across sessions — appended to, never regenerated
                                            from scratch. Its links to decision tickets are
@@ -97,7 +97,7 @@ log(ticket):  where a ticket's LOG lives — NOT an intent a skill declares, but
 fetch(reference, project):  try each mechanism until one YIELDS the artifact — a present but
      empty capability falls through, it does not short-circuit:
        1. capability → address a map or spec by the feature key, a ticket by feature + number.
-       2. files      → read a map at .yun/artifacts/<project>/<feature>/map.md, a spec at
+       2. files      → read a map at $YUN_HOME/artifacts/<project>/<feature>/map.md, a spec at
                        spec.md; a decision ticket at decisions/<NN>-<slug>.md, an
                        implementation ticket at the numbered file the reference names.
        3. neither yields it → if the artifact is in the conversation, use that; otherwise
@@ -119,8 +119,8 @@ list(project, feature, namespace):  enumerate a feature's tickets in ONE namespa
                        found. Read each result's number, blocking edges, terminal state, and —
                        for decision tickets — its type, the tracker's own way.
        2. files      → scan the namespace's own path: decision tickets under
-                       .yun/artifacts/<project>/<feature>/decisions/ , implementation tickets at
-                       .yun/artifacts/<project>/<feature>/<NN>-<slug>.md . Read each ticket
+                       $YUN_HOME/artifacts/<project>/<feature>/decisions/ , implementation tickets at
+                       $YUN_HOME/artifacts/<project>/<feature>/<NN>-<slug>.md . Read each ticket
                        file's `Blocked by:` and `Status:` lines, plus `Type:` where the
                        namespace carries one.
      Returns every ticket in that namespace with its NUMBER, edges, status, and — where the
@@ -152,8 +152,9 @@ resolve(reference, project, state, resolution):  move ONE ticket to a terminal s
 - **Capability** = any issue-tracker tool the agent has loaded (an MCP tracker server, a
   CLI, a native store, whatever). It carries its own project scoping — use its project field.
   The convention does not know or care which one it is.
-- **File fallback** scopes by path: `.yun/artifacts/<project>/<feature>/`, nesting a
-  numbered ticket file beneath the feature.
+- **File fallback** scopes by path: `$YUN_HOME/artifacts/<project>/<feature>/`, nesting a
+  numbered ticket file beneath the feature. Every verb resolves `$YUN_HOME` through
+  `state-convention.md`.
 
 ## Scope resolution
 

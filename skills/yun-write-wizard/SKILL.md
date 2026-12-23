@@ -9,7 +9,7 @@ A **wizard** is a bash script that walks a human, step by step, through a manual
 
 The delightful UX is already solved by [template.sh](template.sh): stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the `STAGES` marker is identical in every wizard; that consistency is the point: never hand-edit it.
 
-A wizard is ephemeral by default: built for one run, saved to `.yun/wizards/<project>/<slug>.sh` in the workspace (gitignored), deleted when the job's done. Only when the user asks for a repeatable setup path that should live in the repo: copy it into the repo's `scripts/`, commit it there, and link it from the README.
+A wizard is ephemeral by default: built for one run, saved to `$YUN_HOME/wizards/<project>/<slug>.sh` (`$YUN_HOME` resolves through `../_yun-shared/state-convention.md`), deleted when the job's done. Only when the user asks for a repeatable setup path that should live in the repo: copy it into the repo's `scripts/`, commit it there, and link it from the README.
 
 **No human in the session — a dispatched run (`skills/yun-implement/SKILL.md` "Dispatched runs")** — stop and report the manual step instead of authoring a wizard. A wizard waits on someone to click and paste; one left waiting is worse than naming the blocker.
 
@@ -34,7 +34,7 @@ For each stage, write the precise path a human follows: which URL to open, what 
 
 ### 3. Author the wizard
 
-Copy [template.sh](template.sh) to `.yun/wizards/<project>/<slug>.sh` (gitignored; create the directory if it doesn't exist). Replace the example stage with one `stage` per step, in dependency order. Use the library helpers: `stage`, `say`/`step`, `open_url`, `ask`/`ask_secret`, `write_env`, `set_secret`/`set_var`, `pause`/`confirm`. `set_secret`/`set_var` write GitHub Actions only: for any other CI, `open_url` its secret settings and `step` the human through setting each value there. Set `TOTAL_STAGES` to the number of stages you wrote.
+Copy [template.sh](template.sh) to `$YUN_HOME/wizards/<project>/<slug>.sh` (create the directory if it doesn't exist). Replace the example stage with one `stage` per step, in dependency order. Use the library helpers: `stage`, `say`/`step`, `open_url`, `ask`/`ask_secret`, `write_env`, `set_secret`/`set_var`, `pause`/`confirm`. `set_secret`/`set_var` write GitHub Actions only: for any other CI, `open_url` its secret settings and `step` the human through setting each value there. Set `TOTAL_STAGES` to the number of stages you wrote.
 
 Hold the bar the template sets: open the URL before asking for its value, use `ask_secret` for anything secret, `write_env` every persisted value, `set_secret` only the values CI actually needs, and `confirm` before any irreversible action. Each `stage` clears the screen so only the current step is visible: keep a stage to one focused task so nothing the human needs scrolls away. Don't touch the library above the marker.
 
@@ -43,13 +43,13 @@ Hold the bar the template sets: open the URL before asking for its value, use `a
 - `bash -n <script>`; run `shellcheck` if available.
 - `chmod +x <script>`.
 - Don't run it end-to-end yourself: it opens browsers and blocks on human input. Trace it statically instead: every value from step 1 is captured and lands where step 1 said, and every `set_secret` name exactly matches a `secrets.*` reference in CI.
-- Tell the user to run it from the root of the checkout the work runs in (`repos/<project>`, or its worktree under `.worktrees/<project>/<task>/`), since `ENV_FILE="${ENV_FILE:-.env}"` is relative to the working directory, and to call the script by its absolute path so one command works from either: `cd <checkout> && bash <workspace>/.yun/wizards/<project>/<slug>.sh` (in Claude Code, with the `!` prefix). If it's a repeatable setup path the user asks for, copy it into the repo's `scripts/`, commit it there, and link it from the README so the next person runs the script instead of asking an AI.
+- Tell the user to run it from the root of the checkout the work runs in (`repos/<project>`, or its worktree under `.worktrees/<project>/<task>/`), since `ENV_FILE="${ENV_FILE:-.env}"` is relative to the working directory, and to call the script by its absolute path so one command works from either: `cd <checkout> && bash <absolute path of the script>` (in Claude Code, with the `!` prefix). If it's a repeatable setup path the user asks for, copy it into the repo's `scripts/`, commit it there, and link it from the README so the next person runs the script instead of asking an AI.
 
 ## Attribution
 
 Adapted for this workspace from **Matt Pocock's `wizard`** (github.com/mattpocock/skills, MIT).
 Changes: renamed to the `yun-<verb>-<noun>` harness convention; a wizard is written to
-`.yun/wizards/<project>/<slug>.sh` in the workspace rather than the target repo's scratch or
+`$YUN_HOME/wizards/<project>/<slug>.sh` rather than the target repo's scratch or
 `scripts/`, so the hand-off runs it by absolute path from the checkout the work runs in (the
 repo or its worktree), where its relative `ENV_FILE` must resolve; the skill text names "the CI's secret store" rather than GitHub
 by default, since the `gh secret`/`gh variable` helpers apply only where the repo's CI is

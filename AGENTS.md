@@ -95,16 +95,19 @@ and degrades by its own rules, spelled out below:
   onto, the spec a plan is written into, and the tickets it breaks into (publish/fetch/resolve;
   list one ticket **namespace** — decision or implementation, never both, since they are separate
   sets on independent counters, joined by the ticket **number**) →
-  `.yun/artifacts/<project>/<feature>/` (`map.md` + `spec.md` + decision tickets under
+  `$YUN_HOME/artifacts/<project>/<feature>/` (`map.md` + `spec.md` + decision tickets under
   `decisions/` + numbered implementation ticket files; the floor — publishing is a deliverable,
   so it never skips). A ticket's **framing** is the original ask and its **log** is the current
   state — append-only, on its own ladder (a per-ticket channel → a `## Log` section in the
   ticket). `resolve` appends the resolution before setting the state; `fetch` returns the two as
   distinct parts. WHETHER there is a resolution is the walking skill's call.
+- `state-convention.md` — which folder `$YUN_HOME` is: the one home of working state (artifacts,
+  batons, wizards, repo-less domain files), shared by every checkout and worktree of this workspace.
+  Resolve it there before the first read or write under it, and when someone names a relative `.yun/…` path.
 - `domain-convention.md` — capture/consult a project's domain model: its ubiquitous-language
   glossary and the ADRs behind its shape (capture/consult) → committed in the target repo
   (the glossary and decision log it already keeps, else `GLOSSARY.md` + `docs/adr/`) →
-  `.yun/domain/<project>/` (default layout) when there is no repo. It
+  `$YUN_HOME/domain/<project>/` (default layout) when there is no repo. It
   is a project deliverable, so capture never skips; consulting an absent model proceeds silently.
 - `flow-convention.md` — walk a charted map: which ticket is takeable now, who holds it, at what
   pace, what runs unattended (frontier/claim/release + cadence, autonomy, auto-dispatch,
@@ -151,9 +154,9 @@ yunque/
 ├─ LICENSE                   ← MIT
 ├─ .github/CODEOWNERS        ← every path is the owner's; a collaborator's PR needs their approval
 ├─ assets/                   ← the Yunque mark (light/dark SVG for the README)
-├─ .gitignore                ← ignores /repos, /.worktrees and /.yun
+├─ .gitignore                ← ignores /repos, /.worktrees and .yun
 ├─ skills/yun-*/SKILL.md      ← THE HARNESS. Canonical. Versioned. Always active.
-├─ skills/_yun-shared/       ← cross-skill contracts (memory-, artifact-, domain-, flow-, execution-, practice-, control-convention)
+├─ skills/_yun-shared/       ← cross-skill contracts (memory-, artifact-, state-, domain-, flow-, execution-, practice-, control-convention)
 ├─ lenses/                   ← a linter for the harness TEXT; `lenses/run` calibrates then measures
 ├─ evals/                    ← measures BEHAVIOUR — does the skill that should fire, fire? On demand only
 ├─ .githooks/pre-commit      ← runs the suite and every skill's `*-test` over the staged tree (`git config core.hooksPath .githooks`)
@@ -162,17 +165,18 @@ yunque/
 ├─ hooks/session-start       ← warns at session start when this checkout is behind origin/main
 ├─ repos/                    ← cloned projects (gitignored)
 ├─ .worktrees/<repo>/<task>/ ← ephemeral worktrees (gitignored, on-demand)
-├─ .yun/artifacts/<project>/<feature>/ ← per-project ticket file fallback (gitignored)
-├─ .yun/domain/<project>/     ← domain-model fallback when work isn't tied to a repo (gitignored)
-├─ .yun/handoffs/            ← session batons, retired when superseded (gitignored)
-└─ .yun/wizards/<project>/   ← generated wizard scripts, ephemeral by default (gitignored)
+└─ .yun/                     ← working state, at `$YUN_HOME` (gitignored)
+   ├─ artifacts/<project>/<feature>/ ← per-project ticket file fallback (gitignored)
+   ├─ domain/<project>/      ← domain-model fallback when work isn't tied to a repo (gitignored)
+   ├─ handoffs/              ← session batons, retired when superseded (gitignored)
+   └─ wizards/<project>/     ← generated wizard scripts, ephemeral by default (gitignored)
 ```
 
 Memory lives outside the workspace, in `~/memory/<project>/`.
 
 The domain model's real home is the target repo itself (the glossary and decision log it
 already keeps, else `repos/<name>/GLOSSARY.md` + `docs/adr/`), committed with the code;
-`.yun/domain/` only catches work not tied to a repo.
+`$YUN_HOME/domain/` only catches work not tied to a repo.
 
 ## Skill naming convention
 
@@ -195,4 +199,4 @@ Only the harness: `skills/` (including `skills/_yun-shared/`), `lenses/`, `evals
 `hooks/` with `.claude/settings.json` and `.cursor/hooks.json`, `README.md`, `LICENSE`,
 `assets/`, `.github/CODEOWNERS` and `.gitignore`. Research notes under `docs/` stay local and are gitignored.
 The projects' code (`repos/`), the worktrees (`.worktrees/`), and the per-project
-artifact, domain-model, handoff and wizard files (`.yun/`) are NOT versioned.
+artifact, domain-model, handoff and wizard files (`$YUN_HOME`) are NOT versioned.

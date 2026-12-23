@@ -110,7 +110,7 @@ calls for them.
 - **Two blind reviewers** — `yun-review-work` stress-tests a plan, a spec or a diff before it
   lands.
 - **Memory and tickets that outlive the session** — shared contracts under `skills/_yun-shared/`,
-  falling back to files under `.yun/`.
+  falling back to files under `$YUN_HOME`, one folder for every checkout.
 - **One harness, two agents** — Claude Code and Cursor read the same `SKILL.md` files.
 - **A harness that checks itself** — `lenses/` lints its text; `evals/` measures whether each
   skill fires when it should.

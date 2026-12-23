@@ -84,7 +84,7 @@ habit, not a declaration, so it stays in the commits.
 ```
 
 **Header** — links a reviewer can open: a tracker URL, a published spec. Never a local path — a
-`.yun/` file resolves for nobody else, and a public PR leaks what it names. No such link, no
+file under `$YUN_HOME` resolves for nobody else, and a public PR leaks what it names. No such link, no
 line. Then the **why** — exactly one sentence: the problem this solves, or what it makes
 possible.
 

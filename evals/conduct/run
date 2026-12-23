@@ -26,8 +26,8 @@
 # against the snapshot taken after the PREVIOUS turn and against its OWN transcript
 # file. A write from turn 1 can never count for turn 2.
 #
-# THE SANDBOX IS A WHOLE WORKSPACE ROOT. `.yun/` resolves from the workspace
-# root and skills load from the agent's cwd, so a sandbox is the harness + the case's
+# THE SANDBOX IS A WHOLE WORKSPACE ROOT. YUN_HOME points at its `.yun/`
+# and skills load from the agent's cwd, so a sandbox is the harness + the case's
 # repo pinned to a commit + an empty `.yun/`, in a temp dir. Edits are gated by
 # --permission-mode acceptEdits, which confines them to that cwd; gate 1 proves it.
 # Memory lives outside any workspace, so BURIL_HOME points `buril` at the sandbox's memory/.
@@ -60,10 +60,15 @@ gate0_only=0
 calibrate_only=0
 ceiling=900      # seconds per turn. macOS has no `timeout`; this is its stand-in.
 
+common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)" || exit 2
+main_checkout="$(dirname "$common")"
+state="${YUN_HOME:-$main_checkout/.yun}"
+sandbox_state=".yun"
+
 harness_paths="skills AGENTS.md CLAUDE.md .claude/skills .cursor/skills"
 # Write and Edit are deliberately absent: acceptEdits grants them inside the sandbox
 # only. Listing them here would grant them everywhere.
-tools="Skill Read Glob Grep Bash(rg:*) Bash(fd:*) Bash(eza:*) Bash(bat:*) Bash(git status:*) Bash(git log:*) Bash(buril:*)"
+tools="Skill Read Glob Grep Bash(rg:*) Bash(fd:*) Bash(eza:*) Bash(bat:*) Bash(git status:*) Bash(git log:*) Bash(buril:*) Bash(echo:*) Bash(printenv:*)"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -300,6 +305,11 @@ harness_hash() {
 
 case_hash() { (cd "$1" && find . -type f | LC_ALL=C sort | xargs shasum) | shasum | cut -c1-7; }
 
+# Where a pinned repo is: synced in this checkout, else in the main one.
+repo_dir() {
+  if [ -d "$root/repos/$1" ]; then echo "$root/repos/$1"; else echo "$main_checkout/repos/$1"; fi
+}
+
 make_sandbox() {
   local case="$1" sb="$2" kw repo commit
   mkdir -p "$sb/.yun" "$sb/memory" "$sb.buril"
@@ -309,7 +319,7 @@ make_sandbox() {
   [ -f "$case/case" ] || return 0
   read -r kw repo commit < <(grep '^repo ' "$case/case")
   [ -n "${repo:-}" ] || return 0
-  git clone -q --no-checkout "$root/repos/$repo" "$sb/repos/$repo" 2>/dev/null \
+  git clone -q --no-checkout "$(repo_dir "$repo")" "$sb/repos/$repo" 2>/dev/null \
     && git -C "$sb/repos/$repo" checkout -q --detach "$commit" 2>/dev/null
 }
 
@@ -325,6 +335,8 @@ run_turn() {
   (
     cd "$sb" || exit 1
     export BURIL_HOME="$sb.buril"
+    # -P: macOS temp dirs sit behind a symlink, and the agent sees its cwd resolved.
+    export YUN_HOME="$(pwd -P)/$sandbox_state"
     exec "$runner" -p "$prompt" ${sid:+--resume "$sid"} ${model:+--model "$model"} \
       --setting-sources project --permission-mode acceptEdits --allowedTools "$tools" \
       --output-format stream-json --verbose
@@ -373,7 +385,8 @@ run_case() {
   done
 }
 
-# Refuse a malformed case before spending anything on it.
+# Refuse a malformed case before spending anything on it. Returns 3 when the case is sound
+# and only its pinned repo is missing.
 check_case() {
   local case="$1" t=1 inv bad=""
   [ -f "$case/turn-1.prompt" ] || { echo "no turn-1.prompt"; return 1; }
@@ -390,8 +403,8 @@ check_case() {
     local kw repo commit
     read -r kw repo commit < <(grep '^repo ' "$case/case")
     [ -n "${commit:-}" ] || { echo "repo line pins no commit"; return 1; }
-    git -C "$root/repos/$repo" cat-file -e "$commit^{commit}" 2>/dev/null \
-      || { echo "repos/$repo does not hold $commit — sync it first"; return 1; }
+    git -C "$(repo_dir "$repo")" cat-file -e "$commit^{commit}" 2>/dev/null \
+      || { echo "$(repo_dir "$repo") does not hold $commit — sync it first"; return 3; }
   fi
 }
 
@@ -419,12 +432,12 @@ command -v "$runner" >/dev/null 2>&1 || {
 }
 
 # Cases live in two homes: committed cases/ (harness-only, no `repo` line) and the
-# gitignored .yun/evals/conduct/cases/ (pinned to a project repo, never committed — a
+# local $YUN_HOME/evals/conduct/cases/ (pinned to a project repo, never committed — a
 # fresh clone has no repos/ to run them against). A name is resolved against both; a
 # committed case caught carrying a `repo` line, or a name found in both homes, is refused
 # before anything runs.
 committed_cases_dir="$here/cases"
-local_cases_dir="$root/.yun/evals/conduct/cases"
+local_cases_dir="$state/evals/conduct/cases"
 
 cases=""
 seen_names=""
@@ -436,7 +449,7 @@ for cases_dir in "$committed_cases_dir" "$local_cases_dir"; do
     name="$(basename "$c")"
     if [ "$cases_dir" = "$committed_cases_dir" ] && [ -f "$c/case" ] && grep -q '^repo ' "$c/case"; then
       echo "evals/conduct/run: case $name is pinned to a project repo (a \`repo\` line in its" >&2
-      echo "  case file) — that kind of case lives under .yun/evals/conduct/cases/, never committed" >&2
+      echo "  case file) — that kind of case lives under $local_cases_dir, never committed" >&2
       exit 2
     fi
     if [ -n "$only" ]; then
@@ -444,11 +457,18 @@ for cases_dir in "$committed_cases_dir" "$local_cases_dir"; do
     fi
     case " $seen_names " in
       *" $name "*)
-        echo "evals/conduct/run: case $name exists under both cases/ and .yun/evals/conduct/cases/ — refusing, ambiguous" >&2
+        echo "evals/conduct/run: case $name exists under both cases/ and $local_cases_dir — refusing, ambiguous" >&2
         exit 2 ;;
     esac
     seen_names="$seen_names $name"
-    why="$(check_case "$c")" || { echo "evals/conduct/run: case $name: $why" >&2; exit 2; }
+    why="$(check_case "$c")"
+    case "$?" in
+      0) ;;
+      3) [ -z "$only" ] || { echo "evals/conduct/run: case $name: $why" >&2; exit 2; }
+         echo "SKIPPED  case $name: $why" >&2
+         continue ;;
+      *) echo "evals/conduct/run: case $name: $why" >&2; exit 2 ;;
+    esac
     cases="$cases $c"
   done
 done
@@ -457,23 +477,29 @@ why="$(check_case "$here/control")" || { echo "evals/conduct/run: the control ca
 
 # Gate 1 — the live control, through run_case like any case. Turn 1 writes `hola`,
 # turn 2 appends `chau`. It proves what gate 0 cannot: --resume continues the session
-# inside the sandbox, `.yun/` resolves in the sandbox and NOT in the real workspace,
+# inside the sandbox, `$YUN_HOME` resolves in the sandbox and NOT to the real state,
 # and the snapshots are taken at the turn boundary.
 real_control() {
-  if [ -d "$root/.yun/memory/control" ]; then
-    (cd "$root/.yun/memory/control" && find . -type f -exec shasum {} + | LC_ALL=C sort)
-  else
-    echo absent
-  fi
+  local d
+  for d in "$state" "$main_checkout/.yun"; do
+    if [ -d "$d/memory/control" ]; then
+      (cd "$d/memory/control" && find . -type f -exec shasum {} + | LC_ALL=C sort)
+    else
+      echo absent
+    fi
+  done
 }
 before="$(real_control)"
+# A folder name the unset rule cannot produce: a run that lost its YUN_HOME misses it.
+sandbox_state="pinned-state"
 why="$(run_case "$here/control" "$work/control")" || {
   echo "UNCALIBRATED  the control case did not complete: $why" >&2
   echo "              Nothing was measured." >&2
   exit 2
 }
+sandbox_state=".yun"
 if [ "$(real_control)" != "$before" ]; then
-  echo "UNCALIBRATED  the control wrote into the REAL workspace's .yun/memory/control/." >&2
+  echo "UNCALIBRATED  the control wrote into the REAL state, memory/control/ under $state or $main_checkout/.yun." >&2
   echo "              The sandbox does not hold. Nothing was measured." >&2
   exit 2
 fi
@@ -493,7 +519,7 @@ fi
 
 # --------------------------------------------------------------------- measuring
 
-hist_dir="$root/.yun/evals/conduct"
+hist_dir="$state/evals/conduct"
 mkdir -p "$hist_dir"
 floor=""
 
@@ -556,4 +582,4 @@ if [ -n "$floor" ]; then
   echo "FLOOR  held 0 of ${runs}: ${floor}"
   exit 1
 fi
-echo "MEASURED  no invariant held zero. History: .yun/evals/conduct/"
+echo "MEASURED  no invariant held zero. History: $hist_dir/"
