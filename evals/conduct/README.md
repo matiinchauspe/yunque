@@ -54,7 +54,7 @@ content-addressed: a clean working tree and `--harness main` hash alike (verifie
 
 ## History, and the before/after it gives you for free
 
-Every reading appends one row to `$YUN_HOME/evals/conduct/<case>.tsv` — local, gitignored, never
+Every reading appends one row to `$YUN_HOME/evals/conduct/<case>.tsv` — local, never
 committed: date, harness hash, case hash, runner, model, k, and each invariant's fraction. The
 report then shows the most recent reading of the **same case** under a **different harness**,
 beside the new one. A reading belongs to one runner and model on one machine; committed, it

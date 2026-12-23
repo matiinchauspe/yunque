@@ -130,7 +130,7 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   own ladder (a per-ticket channel → a `## Log` section), so `fetch` returns the two as distinct
   parts.
 - `_yun-shared/state-convention.md` — which folder `$YUN_HOME` is: the one home of working state
-  (artifacts, batons, wizards, repo-less domain files), shared by every checkout.
+  (artifacts, batons, wizards, repo-less domain files), shared by every project and checkout.
 - `_yun-shared/domain-convention.md` — how any skill captures or consults a project's domain
   model (glossary + ADRs) without naming a tool: committed in the target repo, with an
   `$YUN_HOME/domain/<project>/` fallback for repo-less work; capture never skips, consult degrades

@@ -102,7 +102,7 @@ and degrades by its own rules, spelled out below:
   ticket). `resolve` appends the resolution before setting the state; `fetch` returns the two as
   distinct parts. WHETHER there is a resolution is the walking skill's call.
 - `state-convention.md` — which folder `$YUN_HOME` is: the one home of working state (artifacts,
-  batons, wizards, repo-less domain files), shared by every checkout and worktree of this workspace.
+  batons, wizards, repo-less domain files), shared by every project, checkout and worktree.
   Resolve it there before the first read or write under it, and when someone names a relative `.yun/…` path.
 - `domain-convention.md` — capture/consult a project's domain model: its ubiquitous-language
   glossary and the ADRs behind its shape (capture/consult) → committed in the target repo
@@ -165,12 +165,13 @@ yunque/
 ├─ .cursor/skills            → symlink to ../skills  (Cursor discovery)
 ├─ hooks/session-start       ← warns at session start when this checkout is behind origin/main
 ├─ repos/                    ← cloned projects (gitignored)
-├─ .worktrees/<repo>/<task>/ ← ephemeral worktrees (gitignored, on-demand)
-└─ .yun/                     ← working state, at `$YUN_HOME` (gitignored)
-   ├─ artifacts/<project>/<feature>/ ← per-project ticket file fallback (gitignored)
-   ├─ domain/<project>/      ← domain-model fallback when work isn't tied to a repo (gitignored)
-   ├─ handoffs/              ← session batons, retired when superseded (gitignored)
-   └─ wizards/<project>/     ← generated wizard scripts, ephemeral by default (gitignored)
+└─ .worktrees/<repo>/<task>/ ← ephemeral worktrees (gitignored, on-demand)
+
+$YUN_HOME/                   ← working state, outside this repo
+├─ artifacts/<project>/<feature>/ ← per-project ticket file fallback
+├─ domain/<project>/         ← domain-model fallback when work isn't tied to a repo
+├─ handoffs/                 ← session batons, retired when superseded
+└─ wizards/<project>/        ← generated wizard scripts, ephemeral by default
 ```
 
 Memory lives outside the workspace, in `~/memory/<project>/`.

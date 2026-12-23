@@ -62,7 +62,7 @@ ceiling=900      # seconds per turn. macOS has no `timeout`; this is its stand-i
 
 common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)" || exit 2
 main_checkout="$(dirname "$common")"
-state="${YUN_HOME:-$main_checkout/.yun}"
+state="${YUN_HOME:-$HOME/.yun}"
 sandbox_state=".yun"
 
 harness_paths="skills AGENTS.md CLAUDE.md .claude/skills .cursor/skills"
@@ -481,7 +481,7 @@ why="$(check_case "$here/control")" || { echo "evals/conduct/run: the control ca
 # and the snapshots are taken at the turn boundary.
 real_control() {
   local d
-  for d in "$state" "$main_checkout/.yun"; do
+  for d in "$state" "$HOME/.yun"; do
     if [ -d "$d/memory/control" ]; then
       (cd "$d/memory/control" && find . -type f -exec shasum {} + | LC_ALL=C sort)
     else
@@ -499,7 +499,7 @@ why="$(run_case "$here/control" "$work/control")" || {
 }
 sandbox_state=".yun"
 if [ "$(real_control)" != "$before" ]; then
-  echo "UNCALIBRATED  the control wrote into the REAL state, memory/control/ under $state or $main_checkout/.yun." >&2
+  echo "UNCALIBRATED  the control wrote into the REAL state, memory/control/ under $state or $HOME/.yun." >&2
   echo "              The sandbox does not hold. Nothing was measured." >&2
   exit 2
 fi
