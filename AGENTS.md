@@ -161,6 +161,7 @@ yunque/
 ├─ evals/                    ← measures BEHAVIOUR — does the skill that should fire, fire? On demand only
 ├─ .githooks/pre-commit      ← runs the suite and every skill's `*-test` over the staged tree (`git config core.hooksPath .githooks`)
 ├─ .claude/skills            → symlink to ../skills  (Claude Code discovery)
+├─ .claude-plugin/plugin.json ← lets `claude --plugin-dir <this repo>` load the skills in any folder
 ├─ .cursor/skills            → symlink to ../skills  (Cursor discovery)
 ├─ hooks/session-start       ← warns at session start when this checkout is behind origin/main
 ├─ repos/                    ← cloned projects (gitignored)
@@ -195,7 +196,7 @@ directory name must match the skill name (Agent Skills spec).
 ## What this repo versions
 
 Only the harness: `skills/` (including `skills/_yun-shared/`), `lenses/`, `evals/`, `.githooks/`,
-`AGENTS.md`, the `CLAUDE.md` symlink, the `.claude/skills` and `.cursor/skills` symlinks,
+`AGENTS.md`, the `CLAUDE.md` symlink, `.claude-plugin/`, the `.claude/skills` and `.cursor/skills` symlinks,
 `hooks/` with `.claude/settings.json` and `.cursor/hooks.json`, `README.md`, `LICENSE`,
 `assets/`, `.github/CODEOWNERS` and `.gitignore`. Research notes under `docs/` stay local and are gitignored.
 The projects' code (`repos/`), the worktrees (`.worktrees/`), and the per-project
