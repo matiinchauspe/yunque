@@ -85,7 +85,8 @@ Skills lean on shared, tool-agnostic contracts under `skills/_yun-shared/`. A sk
 intent and never binds a specific tool; each contract resolves that intent to a concrete home
 and degrades by its own rules, spelled out below:
 
-- `memory-convention.md` — remember/recall across sessions (persist/recall) →
+- `memory-convention.md` — remember/recall across sessions (persist/recall), also when a person asks
+  you to remember something about a project →
   `~/memory/<project>/`, immutable entries plus a compiled page per topic, through `buril` or by
   hand → skip; a project whose folder exists stays on the files. A capability that cannot scope to
   the resolved project is a **failed** step, and an empty recall is not proof of absence — retry
@@ -160,8 +161,8 @@ yunque/
 ├─ lenses/                   ← a linter for the harness TEXT; `lenses/run` calibrates then measures
 ├─ evals/                    ← measures BEHAVIOUR — does the skill that should fire, fire? On demand only
 ├─ .githooks/pre-commit      ← runs the suite and every skill's `*-test` over the staged tree (`git config core.hooksPath .githooks`)
-├─ .claude/skills            → symlink to ../skills  (Claude Code discovery)
 ├─ .claude-plugin/plugin.json ← lets `claude --plugin-dir <this repo>` load the skills in any folder
+├─ .claude/skills            → symlink to ../skills  (Claude Code discovery)
 ├─ .cursor/skills            → symlink to ../skills  (Cursor discovery)
 ├─ hooks/session-start       ← warns at session start when this checkout is behind origin/main
 ├─ repos/                    ← cloned projects (gitignored)
@@ -174,10 +175,10 @@ $YUN_HOME/                   ← working state, outside this repo
 └─ wizards/<project>/        ← generated wizard scripts, ephemeral by default
 ```
 
-Memory lives outside the workspace, in `~/memory/<project>/`.
+Memory has its own home, in `~/memory/<project>/`.
 
 The domain model's real home is the target repo itself (the glossary and decision log it
-already keeps, else `repos/<name>/GLOSSARY.md` + `docs/adr/`), committed with the code;
+already keeps, else `GLOSSARY.md` + `docs/adr/` at its root), committed with the code;
 `$YUN_HOME/domain/` only catches work not tied to a repo.
 
 ## Skill naming convention

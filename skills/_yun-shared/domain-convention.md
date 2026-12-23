@@ -22,7 +22,7 @@ reaches them.
    versioned with the code it describes — the ubiquitous language travels with the code. It
    only leaves the repo when there is no repo to hold it.
 2. **Scoped to a project** — one model per project, never global, never cross-repo.
-3. **Capture always writes; consult degrades silently.** Capturing a term or a decision is a
+3. **Capture always writes; consult degrades silently.** Capturing a project's term or decision is a
    deliverable, so it always writes to the working tree and never skips — though the files
    commit only when the user asks (see *Mechanism*), never on their own. Consulting a model
    that isn't there is not an error: the reader proceeds silently — it does not flag the
@@ -35,15 +35,16 @@ The agent resolves intent to the first mechanism that fits, in order:
 
 ```
 capture(entry, project):        # entry is a resolved term, or a decision
-  The two homes are mutually exclusive — the work either targets a repo or it doesn't:
-  1. project is a synced repo (project = <name>) → write in that repo:
+  Work on the harness itself → nothing to capture (rule 1).
+  Otherwise, one of two homes, never both:
+  1. The work targets a repo → write in that repo:
        - a term     → the glossary the repo already keeps, else one at the repo root (GLOSSARY.md)
        - a decision → the decision log the repo already keeps, else docs/adr/<NNNN>-<slug>.md
      A glossary or log the repo already keeps — named by its own agent instructions or
      conventions doc, or a file that plainly is one, wherever it lives (a `CONTEXT.md`, this
      convention's former default, included) — wins over the default path, and an entry written
      there takes that file's existing format. Two glossaries in one repo is a split language.
-  2. project is not tied to a repo (project = _workspace) → write the SAME layout under
+  2. The work is tied to no repo (project = _workspace) → write the SAME layout under
        $YUN_HOME/domain/<project>/ (resolved by `state-convention.md`): GLOSSARY.md + docs/adr/<NNNN>-<slug>.md.
 
   In both homes, at the default path: a decision is a new file, numbered by scanning the active home's docs/adr/
