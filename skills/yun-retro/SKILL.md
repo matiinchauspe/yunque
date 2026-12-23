@@ -32,11 +32,11 @@ session worked (its checks, its agent instructions, its conventions doc).
 - **Automated checks**: are there automated checks that could catch errors the agent made? Linting,
   typing, tests, filesystem linters? Read each layer's own check command first — the repo's
   `package.json`/build-tool `lint`/`check` scripts and its CI workflow; the harness's `lenses/run`
-  and `.githooks/pre-commit` — so a check that already exists but sits unwired or silently broken is
-  the finding, not a reinvention. A repo with no **guardrail** (no pre-commit hook and no CI job
-  running its lint/typecheck/test command) is itself a finding: an un-linted repo is a standing
-  missed opportunity, not a neutral default. _Use when_ the agent made a mistake an automated check
-  could have caught, or the repo has no guardrail at all.
+  and `.githooks/pre-commit`, where the repo you opened in has them — so a check that already exists
+  but sits unwired or silently broken is the finding, not a reinvention. A repo with no **guardrail**
+  (no pre-commit hook and no CI job running its lint/typecheck/test command) is itself a finding: an
+  un-linted repo is a standing missed opportunity, not a neutral default. _Use when_ the agent made a
+  mistake an automated check could have caught, or the repo has no guardrail at all.
 - **Coding standards**: should the **reviewer agent** be given a new rule to enforce? Should an
   existing rule be removed or clarified? Classify the violation first: a **mechanical** one (a fixed
   syntactic pattern, a banned API, an import shape, a file-location rule) gets a deterministic
@@ -60,7 +60,12 @@ session worked (its checks, its agent instructions, its conventions doc).
 
 4. Present these candidates to the user, in order of severity. Each one names its layer, its
    category, and the moment in the session that shows it. Done when every candidate is on the table
-   — or, where step 3 found none, the categories it weighed are, with what each one read.
+   — or, where step 3 found none, the categories it weighed are, with what each one read — and the
+   harness's own checks are accounted for:
+   - `lenses/run` is there → run it and quote its last line. Anything but `CLEAN` is itself a
+     candidate.
+   - it is not → say that the harness's checks could not be read, so no harness candidate was
+     verified against them.
 
 5. File only what the user accepts. A harness candidate goes to the `friction` running list through
    `../_yun-shared/memory-convention.md` — a new entry, or a sighting on the entry it repeats. A repo
