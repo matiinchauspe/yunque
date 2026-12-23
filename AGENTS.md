@@ -103,7 +103,7 @@ and degrades by its own rules, spelled out below:
   ticket). `resolve` appends the resolution before setting the state; `fetch` returns the two as
   distinct parts. WHETHER there is a resolution is the walking skill's call.
 - `state-convention.md` — which folder `$YUN_HOME` is: the one home of working state (artifacts,
-  batons, wizards, repo-less domain files), shared by every project, checkout and worktree.
+  batons, wizards, worktrees, repo-less domain files), shared by every project, checkout and worktree.
   Resolve it there before the first read or write under it, and when someone names a relative `.yun/…` path.
 - `domain-convention.md` — capture/consult a project's domain model: its ubiquitous-language
   glossary and the ADRs behind its shape (capture/consult) → committed in the target repo
@@ -166,13 +166,14 @@ yunque/
 ├─ .cursor/skills            → symlink to ../skills  (Cursor discovery)
 ├─ hooks/session-start       ← warns at session start when this checkout is behind origin/main
 ├─ repos/                    ← cloned projects (gitignored)
-└─ .worktrees/<repo>/<task>/ ← ephemeral worktrees (gitignored, on-demand)
+└─ .worktrees/<repo>/<task>/ ← worktrees spawned before `$YUN_HOME/worktrees/` (gitignored)
 
 $YUN_HOME/                   ← working state, outside this repo
 ├─ artifacts/<project>/<feature>/ ← per-project ticket file fallback
 ├─ domain/<project>/         ← domain-model fallback when work isn't tied to a repo
 ├─ handoffs/                 ← session batons, retired when superseded
-└─ wizards/<project>/        ← generated wizard scripts, ephemeral by default
+├─ wizards/<project>/        ← generated wizard scripts, ephemeral by default
+└─ worktrees/<project>/<task>/ ← ephemeral worktrees, on demand
 ```
 
 Memory has its own home, in `~/memory/<project>/`.
@@ -201,5 +202,5 @@ Only the harness: `skills/` (including `skills/_yun-shared/`), `lenses/`, `evals
 `AGENTS.md`, the `CLAUDE.md` symlink, `.claude-plugin/`, the `.claude/skills` and `.cursor/skills` symlinks,
 `hooks/` with `.claude/settings.json` and `.cursor/hooks.json`, `README.md`, `LICENSE`,
 `assets/`, `.github/CODEOWNERS` and `.gitignore`. Research notes under `docs/` stay local and are gitignored.
-The projects' code (`repos/`), the worktrees (`.worktrees/`), and the per-project
-artifact, domain-model, handoff and wizard files (`$YUN_HOME`) are NOT versioned.
+The projects' code (`repos/`), the older worktrees (`.worktrees/`), and the per-project artifact,
+domain-model, handoff and wizard files and worktrees (`$YUN_HOME`) are NOT versioned.

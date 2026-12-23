@@ -1,8 +1,8 @@
 # State convention
 
 Shared contract for every `yun-*` skill or contract that saves or reads the harness's **working
-state**: artifacts, batons, wizards, and the domain model of work tied to no repo. Each writes its
-paths as `$YUN_HOME/…`; this file says which folder that is. Memory has its own home, in
+state**: artifacts, batons, wizards, worktrees, and the domain model of work tied to no repo. Each
+writes its paths as `$YUN_HOME/…`; this file says which folder that is. Memory has its own home, in
 `memory-convention.md`.
 
 ## Resolving `$YUN_HOME`

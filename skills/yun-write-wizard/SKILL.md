@@ -43,7 +43,7 @@ Hold the bar the template sets: open the URL before asking for its value, use `a
 - `bash -n <script>`; run `shellcheck` if available.
 - `chmod +x <script>`.
 - Don't run it end-to-end yourself: it opens browsers and blocks on human input. Trace it statically instead: every value from step 1 is captured and lands where step 1 said, and every `set_secret` name exactly matches a `secrets.*` reference in CI.
-- Tell the user to run it from the root of the checkout the work runs in (`repos/<project>`, or its worktree under `.worktrees/<project>/<task>/`), since `ENV_FILE="${ENV_FILE:-.env}"` is relative to the working directory, and to call the script by its absolute path so one command works from either: `cd <checkout> && bash <absolute path of the script>` (in Claude Code, with the `!` prefix). If it's a repeatable setup path the user asks for, copy it into the repo's `scripts/`, commit it there, and link it from the README so the next person runs the script instead of asking an AI.
+- Tell the user to run it from the root of the checkout the work runs in (the project's repo, or its worktree under `$YUN_HOME/worktrees/<project>/<task>/`), since `ENV_FILE="${ENV_FILE:-.env}"` is relative to the working directory, and to call the script by its absolute path so one command works from either: `cd <checkout> && bash <absolute path of the script>` (in Claude Code, with the `!` prefix). If it's a repeatable setup path the user asks for, copy it into the repo's `scripts/`, commit it there, and link it from the README so the next person runs the script instead of asking an AI.
 
 ## Attribution
 

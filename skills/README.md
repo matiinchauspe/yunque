@@ -11,8 +11,8 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
 ## Skills
 
 - `yun-sync-repo/` — brings a repo into the workspace (clones into `repos/<name>/`).
-- `yun-spawn-worktree/` — spawns an ephemeral git worktree for a synced repo on its own branch
-  (`.worktrees/<repo>/<task>/`), so parallel agents never collide. The light isolation rung —
+- `yun-spawn-worktree/` — spawns an ephemeral git worktree of the project's repo on its own branch
+  (`$YUN_HOME/worktrees/<project>/<task>/`), so parallel agents never collide. The light isolation rung —
   creates only; the caller tears it down.
 - `yun-clean-worktree/` — the teardown half of `yun-spawn-worktree`, run by hand: removes every
   worktree whose work is merged (its PR reads MERGED, or its own commits are in the
@@ -130,7 +130,7 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   own ladder (a per-ticket channel → a `## Log` section), so `fetch` returns the two as distinct
   parts.
 - `_yun-shared/state-convention.md` — which folder `$YUN_HOME` is: the one home of working state
-  (artifacts, batons, wizards, repo-less domain files), shared by every project and checkout.
+  (artifacts, batons, wizards, worktrees, repo-less domain files), shared by every project and checkout.
 - `_yun-shared/domain-convention.md` — how any skill captures or consults a project's domain
   model (glossary + ADRs) without naming a tool: committed in the target repo, with an
   `$YUN_HOME/domain/<project>/` fallback for repo-less work; capture never skips, consult degrades

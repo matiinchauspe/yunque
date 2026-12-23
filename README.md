@@ -76,7 +76,7 @@ git config core.hooksPath .githooks
    session → `yun-chart-course` charts it as a map of decisions first, then hands off to that
    planning chain.
 4. **Parallelize** when you need to: `yun-spawn-worktree <repo> <task>` → an isolated agent
-   in `.worktrees/<repo>/<task>/` on its own branch. When done, `git worktree prune`.
+   in `$YUN_HOME/worktrees/<project>/<task>/` on its own branch. When done, `git worktree prune`.
 5. **Hand it over.** `/yun-write-pr` writes the PR for the branch — a title led by its ticket, its
    shape, the evidence it works, how dangerous it is to merge. Ending a session mid-work → `/yun-write-handoff`
    leaves a baton for the next one.
@@ -106,7 +106,7 @@ calls for them.
 
 - **Plan to build, end to end** — charted → specced → sliced → built, each run cut from the
   branch the last one produced, leaving one branch for a human to review and merge.
-- **Parallel work that never collides** — one worktree per task under `.worktrees/`.
+- **Parallel work that never collides** — one worktree per task under `$YUN_HOME/worktrees/`.
 - **Two blind reviewers** — `yun-review-work` stress-tests a plan, a spec or a diff before it
   lands.
 - **Memory and tickets that outlive the session** — shared contracts under `skills/_yun-shared/`,

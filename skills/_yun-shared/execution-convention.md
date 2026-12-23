@@ -81,7 +81,7 @@ isolate(ticket, project, base?, name?, prior?):  the workspace the run happens i
          tier-1 capability here, so the ladder degrades. Every rung hands up the same artifact;
          only the degree of isolation around it varies.
   2. Else → an isolated git worktree on its own named branch, cut from `base`, under
-         .worktrees/<repo>/<task>/ , via yun-spawn-worktree — where `name` is that skill's
+         $YUN_HOME/worktrees/<project>/<task>/ , via yun-spawn-worktree — where `name` is that skill's
          `<task>`, which names the worktree dir and the branch alike. Filesystem isolation
          without a container, the lighter rung.
   3. Else → inline in the host working tree, on its own named branch cut from `base` and
