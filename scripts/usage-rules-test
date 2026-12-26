@@ -1,0 +1,72 @@
+#!/usr/bin/env bash
+# Each case renders a throwaway AGENTS.md and compares stdout, stderr and exit.
+# Exit 0 = every case passed.
+
+set -uo pipefail
+
+rules="$(cd "$(dirname "$0")" && pwd)/usage-rules"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp" || exit 2
+mkdir root
+failed=0
+
+O='<!-- yunque:usage -->'
+C='<!-- /yunque:usage -->'
+
+# expect <name> <exit> <stdout> <stderr> -- <usage-rules args…>
+expect() {
+  local name="$1" want="$2" out="$3" err="$4"; shift 5
+  "$rules" "$@" >got.out 2>got.err; local code=$?
+  printf '%s' "${out:+$out
+}" >want.out
+  printf '%s' "${err:+$err
+}" >want.err
+  if [ "$code" -eq "$want" ] && cmp -s want.out got.out && cmp -s want.err got.err; then
+    echo "  ok    $name"
+  else
+    echo "  FAIL  $name — exit $code (want $want)"
+    { diff want.out got.out; diff want.err got.err; } | sed 's/^/        /'
+    failed=1
+  fi
+}
+agents() { printf '%s\n' "$@" >root/AGENTS.md; }
+
+agents '# Title' "Prose naming \`$O\` and \`$C\`." '' "$O" '' '## Usage' '' 'one `$HOME` \n' "$C" '' 'after'
+expect "plain text is the region alone, byte for byte" 0 '## Usage
+
+one `$HOME` \n' "" -- root
+expect "--mdc opens on always-apply frontmatter" 0 '---
+alwaysApply: true
+---
+
+## Usage
+
+one `$HOME` \n' "" -- --mdc root
+
+agents '# Title' 'no region'
+expect "no marker" 1 "" "MISSING  AGENTS.md has no \`$O\` … \`$C\` region" -- root
+expect "no marker, --mdc prints no frontmatter" 1 "" "MISSING  AGENTS.md has no \`$O\` … \`$C\` region" -- --mdc root
+agents "$O" 'one'
+expect "never closed" 1 "" "UNBALANCED  AGENTS.md opens the usage region and never closes it" -- root
+agents 'one' "$C"
+expect "never opened" 1 "" "UNBALANCED  AGENTS.md closes the usage region and never opens it" -- root
+agents "$C" 'one' "$O"
+expect "closed before it opens" 1 "" "UNBALANCED  AGENTS.md closes the usage region before opening it" -- root
+agents "$O" 'one' "$C" "$O" 'two' "$C"
+expect "two regions" 1 "" "REPEATED  AGENTS.md has 2 opening and 2 closing usage markers, one of each is right" -- root
+agents "$O" 'one' "$O" 'two' "$C"
+expect "a second opening marker" 1 "" "REPEATED  AGENTS.md has 2 opening and 1 closing usage markers, one of each is right" -- root
+
+rm root/AGENTS.md
+expect "no AGENTS.md" 2 "" "usage-rules: no AGENTS.md under root" -- root
+expect "an unknown option" 2 "" "usage: usage-rules [--mdc] [<root>]" -- --mcd root
+
+if "$rules" >/dev/null; then
+  echo "  ok    with no root, from another folder, this repo's own region renders"
+else
+  echo "  FAIL  with no root, from another folder, this repo's own region renders"
+  failed=1
+fi
+
+exit "$failed"

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# usage-rules [--mdc] [<root>] — prints the usage region of <root>/AGENTS.md, by default this repo's.
+# Plain text as is; --mdc adds the frontmatter Cursor needs to load it as an always-on rule file.
+# Exit 0 printed, 1 the markers are wrong, 2 could not run. On 1 and 2 stdout stays empty.
+
+set -uo pipefail
+
+mdc=0
+[ "${1:-}" = --mdc ] && { mdc=1; shift; }
+case "${1:-}" in -*) echo "usage: usage-rules [--mdc] [<root>]" >&2; exit 2 ;; esac
+root="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+[ -f "$root/AGENTS.md" ] || { echo "usage-rules: no AGENTS.md under $root" >&2; exit 2; }
+
+region="$(awk -v open='<!-- yunque:usage -->' -v shut='<!-- /yunque:usage -->' '
+  function fail(why) { print why > "/dev/stderr"; exit 1 }
+  $0 == open     { opens++; opened = NR; next }
+  $0 == shut     { shuts++; closed = NR; next }
+  opens && !shuts && (body != "" || $0 != "") { body = body $0 "\n" }
+  END {
+    if (!opens && !shuts) fail("MISSING  AGENTS.md has no `" open "` … `" shut "` region")
+    if (opens > 1 || shuts > 1)
+      fail("REPEATED  AGENTS.md has " opens + 0 " opening and " shuts + 0 " closing usage markers, one of each is right")
+    if (!shuts) fail("UNBALANCED  AGENTS.md opens the usage region and never closes it")
+    if (!opens) fail("UNBALANCED  AGENTS.md closes the usage region and never opens it")
+    if (closed < opened) fail("UNBALANCED  AGENTS.md closes the usage region before opening it")
+    printf "%s", body
+  }
+' "$root/AGENTS.md")" || exit 1
+
+[ "$mdc" -eq 1 ] && printf '%s\n' '---' 'alwaysApply: true' '---' ''
+printf '%s\n' "$region"
