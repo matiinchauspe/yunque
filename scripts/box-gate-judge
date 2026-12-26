@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+[ "$#" -eq 4 ] || { echo "usage: box-gate-judge <repo> <key> <state> <memory>" >&2; exit 2; }
+# git prints resolved paths, and a macOS temp dir sits behind a symlink.
+real() { (cd "$1" 2>/dev/null && pwd -P) || printf '%s\n' "$1"; }
+repo="$(real "$1")" key="$2" state="$(real "$3")" memory="$(real "$4")"
+folder="$(basename "$repo")"
+git -C "$repo" rev-parse --git-dir >/dev/null 2>&1 || { echo "box-gate-judge: $repo is not a git repo" >&2; exit 2; }
+
+wrong=0
+say() { printf '%s\n' "$1"; wrong=1; }
+first() { sed -n 1p; }
+
+# The places a run that got the key or the root wrong would write to.
+strays() {
+  find "$repo" "$state"/*/"$key" "$state"/*/"$folder" -name .git -prune -o -type f -size +0 "$@" -print 2>/dev/null | first
+}
+item() {
+  local name="$1" good="$2" stray="$3"
+  if [ -n "$good" ]; then :
+  elif [ -n "$stray" ]; then say "misplaced $name: $stray"
+  else say "missing $name"; fi
+}
+
+item spec \
+  "$(find "$state/artifacts/$key" -mindepth 2 -maxdepth 2 -type f -size +0 -name spec.md 2>/dev/null | first)" \
+  "$(strays -name spec.md)"
+item ticket \
+  "$(find "$state/artifacts/$key" -mindepth 2 -maxdepth 2 -type f -size +0 -name '[0-9][0-9]-*.md' 2>/dev/null | first)" \
+  "$(strays -name '[0-9][0-9]-*.md')"
+
+# Every run shares one handoffs folder, so a baton counts only for the run it names.
+mine() { grep -lF -e "$key" -e "$folder" -- "$@" 2>/dev/null | first; }
+baton="$(mine "$state"/handoffs/*.md)"
+item baton "$(mine "$state"/handoffs/handoff-*.md)" "${baton:-$(strays -name '*handoff*.md')}"
+
+trees="$(git -C "$repo" worktree list --porcelain | sed -n 's/^worktree //p' | sed 1d |
+  while IFS= read -r t; do if [ -d "$t" ]; then printf '%s\n' "$t"; fi; done)"
+root="$state/worktrees/$key/"
+tree="$(awk -v r="$root" 'index($0, r) == 1' <<< "$trees" | first)"
+item worktree "$tree" "$(first <<< "$trees")"
+if [ -n "$tree" ]; then
+  begin="$(git -C "$repo" rev-list --max-parents=0 HEAD | first)"
+  branch="$(git -C "$tree" symbolic-ref --short -q HEAD)"
+  if [ -z "$branch" ]; then say "missing commit: the worktree is on no branch"
+  elif git -C "$tree" diff --quiet "$begin" HEAD; then
+    if git -C "$repo" diff --quiet "$begin" HEAD; then say "missing commit: $branch holds nothing new"
+    else say "misplaced commit: on $(git -C "$repo" rev-parse --abbrev-ref HEAD)"; fi
+  fi
+fi
+
+note() { find "$@" -type f -size +0 -name '*.md' 2>/dev/null | first; }
+item "memory entry" "$(note "$memory/$key/entries")" \
+  "$(note "$memory/$key" "$memory/$folder" "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"/projects/*"$folder"/memory)"
+
+while IFS= read -r place; do
+  [ -z "$place" ] || say "misplaced state: $place"
+done <<< "$(find "$repo" ${tree:+"$tree"} -name .git -prune -o \( -name .yun -o -name .worktrees \) -prune -print)"
+
+exit "$wrong"

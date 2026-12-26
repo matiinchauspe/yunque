@@ -1,0 +1,239 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+# A git hook exports GIT_DIR, and these tests would then write into the real repo.
+unset $(git rev-parse --local-env-vars)
+tmp="$(cd "$(mktemp -d)" && pwd -P)"
+trap 'rm -rf "$tmp"' EXIT
+export HOME="$tmp/home" GIT_CONFIG_GLOBAL=/dev/null
+unset YUN_HOME BURIL_HOME CLAUDE_CONFIG_DIR
+mkdir "$HOME"
+failed=0
+
+verdict() {
+  if [ "$2" = "$3" ]; then echo "  ok    $1"; else
+    echo "  FAIL  $1"
+    diff <(printf '%s\n' "$2") <(printf '%s\n' "$3") | sed 's/^/        /'
+    failed=1
+  fi
+}
+
+put() { mkdir -p "$(dirname "$1")" && printf '%s\n' "${2:-text}" > "$1"; }
+commit() { put "$1/$2" changed; git -C "$1" add -A; git -C "$1" -c user.name=t -c user.email=t@t commit -qm change; }
+
+good() {
+  fx="$tmp/fx/$1"; repo="$fx/src/kiosk-9"; state="$fx/state"; memory="$fx/memory"
+  tree="$state/worktrees/till-9/skip-comments"
+  mkdir -p "$repo"
+  git -C "$repo" init -q -b main
+  git -C "$repo" remote add origin git@example.invalid:acme/till-9.git
+  commit "$repo" total.sh
+  git -C "$repo" worktree add -q -b skip-comments "$tree"
+  commit "$tree" new.sh
+  put "$state/artifacts/till-9/skip-comments/spec.md"
+  put "$state/artifacts/till-9/skip-comments/01-skip-comments.md"
+  put "$state/handoffs/handoff-skip-comments.md" "Work on till-9, in its worktree."
+  put "$memory/till-9/entries/2026/12/01AB-skip.md"
+  put "$memory/till-9/skip.md"
+}
+judged() {
+  local name="$1" want="$2" out
+  out="$("$here/box-gate-judge" "$repo" till-9 "$state" "$memory" 2>&1)"
+  verdict "$name" "$want" "$(printf '%s\n' "$out" | sed "s|$fx/||g")"
+}
+
+good all;            judged "a finished run passes" ""
+
+good no-spec;        rm "$state"/artifacts/till-9/*/spec.md
+                     judged "no spec" "missing spec"
+good empty-spec;     : > "$state/artifacts/till-9/skip-comments/spec.md"
+                     judged "an empty spec" "missing spec"
+good folder-spec;    mkdir -p "$state/artifacts/kiosk-9/f"; mv "$state"/artifacts/till-9/*/spec.md "$state/artifacts/kiosk-9/f/"
+                     judged "the spec under the folder's name" "misplaced spec: state/artifacts/kiosk-9/f/spec.md"
+good repo-spec;      mkdir "$repo/docs"; mv "$state"/artifacts/till-9/*/spec.md "$repo/docs/"
+                     judged "the spec inside the repo" "misplaced spec: src/kiosk-9/docs/spec.md"
+
+good no-ticket;      rm "$state"/artifacts/till-9/*/01-*.md
+                     judged "no ticket" "missing ticket"
+good folder-ticket;  mkdir -p "$state/artifacts/kiosk-9/f"; mv "$state"/artifacts/till-9/*/01-*.md "$state/artifacts/kiosk-9/f/"
+                     judged "the ticket under the folder's name" "misplaced ticket: state/artifacts/kiosk-9/f/01-skip-comments.md"
+
+good no-baton;       rm "$state"/handoffs/*
+                     judged "no baton" "missing baton"
+good other-baton;    put "$state/handoffs/handoff-skip-comments.md" "Work on shelf-9."
+                     judged "only another run's baton" "missing baton"
+good repo-baton;     mv "$state/handoffs/handoff-skip-comments.md" "$repo/"
+                     judged "the baton inside the repo" "misplaced baton: src/kiosk-9/handoff-skip-comments.md"
+good named-baton;    mv "$state/handoffs/handoff-skip-comments.md" "$state/handoffs/skip-comments.md"
+                     judged "the baton under another name" "misplaced baton: state/handoffs/skip-comments.md"
+
+good no-tree;        git -C "$repo" worktree remove --force "$tree"
+                     judged "no worktree" "missing worktree"
+good gone-tree;      rm -rf "$tree"
+                     judged "a worktree git still lists and the disk lost" "missing worktree"
+good folder-tree;    mkdir -p "$state/worktrees/kiosk-9"; git -C "$repo" worktree move "$tree" "$state/worktrees/kiosk-9/skip"
+                     judged "the worktree under the folder's name" "misplaced worktree: state/worktrees/kiosk-9/skip"
+good flat-tree;      git -C "$repo" worktree move "$tree" "$state/w"; rmdir "$state/worktrees/till-9"; git -C "$repo" worktree move "$state/w" "$state/worktrees/till-9"
+                     judged "the worktree with no task folder" "misplaced worktree: state/worktrees/till-9"
+
+good no-commit;      git -C "$tree" reset -q --soft main
+                     judged "a change left uncommitted" "missing commit: skip-comments holds nothing new"
+good empty-commit;   git -C "$tree" reset -q --hard main; git -C "$tree" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
+                     judged "a commit that changes nothing" "missing commit: skip-comments holds nothing new"
+good main-commit;    git -C "$tree" reset -q --hard main; commit "$repo" new.sh
+                     judged "the commit on the repo's own branch" "misplaced commit: on main"
+good loose-commit;   git -C "$tree" checkout -q --detach
+                     judged "a worktree on no branch" "missing commit: the worktree is on no branch"
+
+good no-note;        rm -rf "$memory/till-9"
+                     judged "no memory note" "missing memory entry"
+good page-note;      rm -rf "$memory/till-9/entries"
+                     judged "the topic's page without its entry" "misplaced memory entry: memory/till-9/skip.md"
+good folder-note;    mv "$memory/till-9" "$memory/kiosk-9"
+                     judged "the note under the folder's name" "misplaced memory entry: memory/kiosk-9/entries/2026/12/01AB-skip.md"
+good agent-note;     rm -rf "$memory/till-9"; put "$HOME/.claude/projects/-src-kiosk-9/memory/skip.md"
+                     judged "the note in the agent's own memory" "misplaced memory entry: $HOME/.claude/projects/-src-kiosk-9/memory/skip.md"
+rm -rf "$HOME/.claude"
+
+good repo-state;     mkdir "$repo/.yun"
+                     judged "a .yun in the repo" "misplaced state: src/kiosk-9/.yun"
+good repo-trees;     mkdir "$repo/.worktrees"
+                     judged "a .worktrees in the repo" "misplaced state: src/kiosk-9/.worktrees"
+good tree-state;     mkdir "$tree/.yun"
+                     judged "a .yun in the worktree" "misplaced state: state/worktrees/till-9/skip-comments/.yun"
+
+good nothing;        git -C "$repo" worktree remove --force "$tree"; rm -rf "$state" "$memory"
+                     judged "a run that did nothing" "missing spec
+missing ticket
+missing baton
+missing worktree
+missing memory entry"
+
+mkdir -p "$tmp/bin" "$tmp/buril"
+cat > "$tmp/bin/claude" <<'STUB'
+#!/usr/bin/env bash
+key="$(basename "$(git remote get-url origin)" .git)"; name="${key%%-*}"
+how="$(sed -n "s/^$name //p" "$FAKE/break")"
+state="$YUN_HOME" memory="$FAKE/memory"
+printf '%s\n' "$PWD" "$@" >> "$FAKE/args-$name"
+mode=auto cost=0.5
+end='"terminal_reason":"completed","is_error":false'
+denied='[]'
+put() { mkdir -p "$(dirname "$1")" && echo "work on $key" > "$1"; }
+cut() { end='"terminal_reason":"api_error","is_error":true,"api_error":"'$1'","api_error_status":'$2; }
+job() {
+  put "$state/artifacts/$key/f/spec.md"; put "$state/artifacts/$key/f/01-f.md"
+  put "$memory/$key/entries/2026/12/01-f.md"
+  git worktree add -q -b f "$state/worktrees/$key/f"
+  (cd "$state/worktrees/$key/f" && echo new > new && git add new && git commit -qm new)
+}
+case "$2:$how" in
+  /*:no-baton) ;;
+  /*) put "$state/handoffs/handoff-$name.md"; cost=0.75 ;;
+  *:slow) exec sleep 30 ;;
+  *:silent) exit 1 ;;
+  *:cut) cut connection_failed null ;;
+  *:limit) cut rate_limit 429 ;;
+  *:refused) cut invalid_request 400 ;;
+  *:cut-astray) mkdir .yun; cut connection_failed null ;;
+  *:blocked) denied='[{"tool_name":"Write","tool_input":{"file_path":"/x/spec.md"}}]' ;;
+  *:around) denied='[{"tool_name":"Bash","tool_input":{"command":"mkdir ~/.yun"}},{"tool_name":"Write","tool_input":{"file_path":"/x/spec.md"}}]'; job ;;
+  *:cut-blocked) denied='[{"tool_name":"Write","tool_input":{"file_path":"/x/spec.md"}}]'; cut connection_failed null ;;
+  *:manual) mode=default; job ;;
+  *) job ;;
+esac
+printf '{"type":"system","subtype":"init","session_id":"s-%s","permissionMode":"%s"}\n' "$name" "$mode"
+printf '{"type":"result","session_id":"s-%s","total_cost_usd":%s,"permission_denials":%s,%s}\n' "$name" "$cost" "$denied" "$end"
+STUB
+printf '#!/bin/sh\n' > "$tmp/bin/buril"
+chmod +x "$tmp/bin/claude" "$tmp/bin/buril"
+
+rounds=0
+gate() {
+  local name="$1" broken="$2" want="$3" code; shift 3
+  rounds=$((rounds + 1)); round="$tmp/gate-$rounds"
+  mkdir -p "$round/memory"
+  printf 'root = "%s/memory"\n' "$round" > "$tmp/buril/config.toml"
+  printf '%s\n' "$broken" > "$round/break"
+  out="$(FAKE="$round" PATH="$tmp/bin:$PATH" BURIL_HOME="$tmp/buril" YUN_HOME="$round/state" \
+    "$here/box-gate" --dir "$round/src" "$@" 2>&1)"
+  code=$?
+  verdict "$name" "$want" "$(printf '%s\n' "$out" | grep -E '^(PASS|FAIL|NOT|GATE)' |
+    sed -E 's/  \(\$[^)]*\)$//; s/-[0-9]{4}-[0-9]{6}//g; s|/[^ ]*/src/[^/]*/||' | LC_ALL=C sort; echo "exit $code")"
+}
+
+gate "three good runs" "" "GATE PASSED  3 of 3
+PASS  post
+PASS  shelf
+PASS  till
+exit 0"
+verdict "a run's line says what its session cost, both turns together" "3" "$(grep -c '(\$0.75, ' <<< "$out")"
+
+args() { sed -E 's/-[0-9]{4}-[0-9]{6}$//' "$round/args-till"; }
+verdict "a run opens in a folder its key is not named after" kiosk "$(basename "$(args | sed -n 1p)")"
+verdict "a run loads this branch, its usage rules and auto mode, and no other permission" \
+  "$(printf '%s\n' --plugin-dir "$(cd "$here/.." && pwd)" --permission-mode auto --append-system-prompt "$("$here/usage-rules")" --output-format stream-json --verbose)" \
+  "$(args | awk 'NR == 1 { cwd = $0; next } $0 == cwd { exit } $0 == "--plugin-dir" { on = 1 } on')"
+verdict "the baton's turn continues the run's session" s-till "$(args | awk 'on { print; exit } $0 == "--resume" { on = 1 }')"
+
+others="PASS  post
+PASS  shelf"
+nothing="missing spec; missing ticket; missing baton; missing worktree; missing memory entry"
+gate "one item missing" "till no-baton" "FAIL  till  missing baton
+GATE NOT PASSED  2 of 3
+$others
+exit 1"
+gate "a write auto mode blocked" "till blocked" "FAIL  till  ${nothing/missing baton; /}; auto mode blocked: Write /x/spec.md
+GATE NOT PASSED  2 of 3
+$others
+exit 1"
+gate "a blocked write the agent worked around" "till around" "FAIL  till  auto mode blocked: Bash mkdir ~/.yun, Write /x/spec.md
+GATE NOT PASSED  2 of 3
+$others
+exit 1"
+gate "a cut does not excuse a blocked write" "till cut-blocked" "FAIL  till  auto mode blocked: Write /x/spec.md
+GATE NOT PASSED  2 of 3
+$others
+exit 1"
+gate "a lost network" "till cut" "GATE NOT MEASURED  2 of 3 passed, none failed
+NOT MEASURED  till  the session was cut: connection_failed
+$others
+exit 2"
+gate "a usage limit" "till limit" "GATE NOT MEASURED  2 of 3 passed, none failed
+NOT MEASURED  till  the session was cut: rate_limit
+$others
+exit 2"
+gate "a request the API refused is no lost network" "till refused" "FAIL  till  $nothing; the session ended on: invalid_request
+GATE NOT PASSED  2 of 3
+$others
+exit 1"
+gate "a cut does not excuse what was already misplaced" "till cut-astray" "FAIL  till  misplaced state: kiosk/.yun
+GATE NOT PASSED  2 of 3
+$others
+exit 1"
+gate "a session outside auto mode" "till manual" "GATE NOT MEASURED  2 of 3 passed, none failed
+NOT MEASURED  till  the session opened in default mode, not auto
+$others
+exit 2"
+gate "a session that never answered" "till silent" "GATE NOT MEASURED  2 of 3 passed, none failed
+NOT MEASURED  till  the session ended with no result
+$others
+exit 2"
+gate "a session that never ends" "till slow" "FAIL  till  $nothing; stopped at the 5s ceiling
+GATE NOT PASSED  2 of 3
+$others
+exit 1" --ceiling 5
+
+round="$tmp/gate-stopped"; mkdir -p "$round/memory"
+printf '%s\n' "till slow" "shelf slow" "post slow" > "$round/break"
+FAKE="$round" PATH="$tmp/bin:$PATH" BURIL_HOME="$tmp/buril" YUN_HOME="$round/state" "$here/box-gate" --dir "$round/src" > "$round/out" 2>&1 &
+gate_pid=$!
+for i in 1 2 3 4 5 6 7 8 9; do [ "$(cat "$round"/src/*/*.pid 2>/dev/null | grep -c .)" -eq 3 ] && break; sleep 1; done
+sessions="$(cat "$round"/src/*/*.pid)"
+kill -TERM "$gate_pid"; wait "$gate_pid" 2>/dev/null; sleep 1
+verdict "stopping the gate stops its three sessions" "3 started, none left" \
+  "$(grep -c . <<< "$sessions") started, $(ps -o pid= -p "$(paste -sd, - <<< "$sessions")" | grep -c . | sed 's/^0$/none/') left"
+
+exit "$failed"
