@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+[ "$(id -un)" = fragua-test ] || { echo "box-setup: run it as fragua-test; it changes the user's own settings" >&2; exit 2; }
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+settings="$HOME/.claude/settings.json"
+export PATH="$HOME/.local/bin:$PATH:/opt/homebrew/bin"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+failed=0
+ok() { echo "ok    $1"; }
+bad() { echo "FAIL  $1"; failed=1; }
+
+for v in YUN_HOME BURIL_HOME; do
+  [ -z "$(printenv "$v")" ] || bad "$v is set: the gate has to prove the default folders. Unset it in ~/.zprofile"
+done
+
+branch="$(git -C "$root" rev-parse --abbrev-ref HEAD)"
+git -C "$root" fetch -q || bad "cannot fetch the branch"
+if [ "$(git -C "$root" rev-parse HEAD)" = "$(git -C "$root" rev-parse -q --verify '@{u}')" ] && [ -z "$(git -C "$root" status --porcelain)" ]; then
+  ok "the branch: $branch at $(git -C "$root" rev-parse --short HEAD)"
+else
+  bad "the branch is not what origin/$branch holds. Run: git -C $root pull"
+fi
+
+if ! command -v buril >/dev/null; then
+  # --ignore-scripts: its install script sets up git hooks for people who develop it.
+  { [ -d "$HOME/buril" ] || git clone -q https://github.com/matiinchauspe/buril "$HOME/buril"; } &&
+    (cd "$HOME/buril" && bun install --frozen-lockfile --ignore-scripts && bun run build) > "$tmp/build" 2>&1 &&
+    mkdir -p "$HOME/.local/bin" && ln -sf "$HOME/buril/dist/buril" "$HOME/.local/bin/buril" ||
+    tail -5 "$tmp/build"
+fi
+[ -f "$HOME/.buril/config.toml" ] || buril init --root "$HOME/memory" > /dev/null
+memory="$(sed -n 's/^root = "\(.*\)"/\1/p' "$HOME/.buril/config.toml" 2>/dev/null)"
+if [ "$memory" != "$HOME/memory" ]; then bad "the memory root is ${memory:-not set}, not $HOME/memory"
+elif buril doctor > "$tmp/doctor" 2>&1; then ok "buril, writing to $memory"
+else bad "buril doctor: $(tail -1 "$tmp/doctor")"; fi
+
+mkdir -p "$HOME/.claude"
+[ -s "$settings" ] || echo '{}' > "$settings"
+# macOS ships a jq that exits 0 on a parse error.
+if jq '.permissions.defaultMode = "auto"' "$settings" > "$tmp/settings" 2> "$tmp/jq.err" && [ ! -s "$tmp/jq.err" ]; then
+  cat "$tmp/settings" > "$settings"
+  # Anything here would let a run pass that fails on a plain install.
+  extra="$(jq -r '[(.permissions | del(.defaultMode) | keys[] | "permissions." + .), (keys[] | select(. == "hooks" or . == "enabledPlugins" or . == "autoMode"))] | join(", ")' "$settings")"
+  if [ -n "$extra" ]; then bad "settings.json holds $extra. Remove it from $settings"
+  else ok "auto mode, with no special permissions"; fi
+else
+  bad "settings.json is not valid JSON: $settings"
+fi
+[ ! -e "$HOME/.claude/CLAUDE.md" ] || bad "~/.claude/CLAUDE.md exists: personal rules would reach the runs"
+
+# `claude auth status` accepts any token, so only a real message proves the login.
+(cd "$tmp" && claude -p "Reply with the word ok." --plugin-dir "$root" --output-format stream-json --verbose) < /dev/null > "$tmp/hello" 2> "$tmp/hello.err"
+hello() { jq -r "$1" "$tmp/hello" 2>/dev/null | sed -n 1p; }
+if [ "$(hello 'select(.type == "result") | .is_error')" != false ]; then
+  bad "claude does not answer: $(hello 'select(.type == "result") | .result')$(tail -1 "$tmp/hello.err")"
+else
+  ok "claude answers"
+  mode="$(hello 'select(.subtype == "init") | .permissionMode')"
+  if [ "$mode" = auto ]; then ok "a session opens in auto mode"; else bad "a session opens in $mode mode"; fi
+  if [ -n "$(hello 'select(.subtype == "init") | .skills[] | select(. == "yunque:yun-implement")')" ]; then ok "the branch's skills load"
+  else bad "the skills of $root do not load"; fi
+fi
+
+[ "$failed" -eq 0 ] || { echo "NOT READY"; exit 1; }
+echo "READY  next: $root/scripts/box-gate"

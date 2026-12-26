@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+here="$(cd "$(dirname "$0")" && pwd)"
+unset $(git rev-parse --local-env-vars)
+tmp="$(cd "$(mktemp -d)" && pwd -P)"
+trap 'rm -rf "$tmp"' EXIT
+unset YUN_HOME BURIL_HOME CLAUDE_CONFIG_DIR
+export HOME="$tmp/home" FAKE="$tmp" GIT_CONFIG_GLOBAL=/dev/null
+failed=0
+
+git init -q -b global "$tmp/origin"
+cp -R "$here" "$tmp/origin/scripts"
+git -C "$tmp/origin" add -A
+git -C "$tmp/origin" -c user.name=t -c user.email=t@t commit -qm x
+git clone -q "$tmp/origin" "$tmp/yunque"
+
+mkdir "$tmp/bin"
+echo 'echo "${WHO:-fragua-test}"' > "$tmp/bin/id"
+cat > "$tmp/bin/buril" <<'STUB'
+case "$1" in
+  init) mkdir -p "$HOME/.buril" "$3" && echo "root = \"$3\"" > "$HOME/.buril/config.toml" ;;
+  doctor) echo "ok: config valid" ;;
+esac
+STUB
+cat > "$tmp/bin/claude" <<'STUB'
+echo asked >> "$FAKE/asked"
+mode="$(jq -r .permissions.defaultMode "$HOME/.claude/settings.json")"
+echo "{\"subtype\":\"init\",\"permissionMode\":\"${MODE:-$mode}\",\"skills\":[\"${SKILL:-yunque:yun-implement}\"]}"
+echo "{\"type\":\"result\",\"is_error\":${ERR:-false},\"result\":\"no login\"}"
+STUB
+for s in id buril claude; do printf '#!/bin/sh\n%s\n' "$(cat "$tmp/bin/$s")" > "$tmp/bin/$s"; chmod +x "$tmp/bin/$s"; done
+
+fresh() { rm -rf "${tmp:?}/home"; mkdir -p "$HOME/.claude"; }
+setup() {
+  local name="$1" want="$2" line="$3" out code; shift 3
+  out="$(env "$@" PATH="$tmp/bin:$PATH" "$tmp/yunque/scripts/box-setup" 2>&1)"; code=$?
+  if [ "$code" -eq "$want" ] && grep -qF -- "$line" <<< "$out"; then echo "  ok    $name"; else
+    echo "  FAIL  $name — exit $code (want $want), wanted the line: $line"
+    printf '%s\n' "$out" | sed 's/^/        /'
+    failed=1
+  fi
+}
+holds() { if [ "$2" = "$3" ]; then echo "  ok    $1"; else echo "  FAIL  $1 — $3 (want $2)"; failed=1; fi; }
+
+fresh
+setup "another user is refused" 2 "run it as fragua-test" WHO=someone
+holds "and nothing was written for them" "" "$(ls -A "$HOME/.claude")"
+setup "a fresh box ends ready" 0 "READY" X=
+holds "the memory root is the default one" "root = \"$HOME/memory\"" "$(cat "$HOME/.buril/config.toml")"
+holds "auto mode is all the settings hold" '{"permissions":{"defaultMode":"auto"}}' "$(jq -c . "$HOME/.claude/settings.json")"
+setup "a second run ends ready too" 0 "READY" X=
+
+echo '{"theme":"dark"}' > "$HOME/.claude/settings.json"
+setup "settings already there are kept" 0 "READY" X=
+holds "beside auto mode" '{"theme":"dark","permissions":{"defaultMode":"auto"}}' "$(jq -c . "$HOME/.claude/settings.json")"
+
+echo '{"permissions":{"allow":["Write"]}}' > "$HOME/.claude/settings.json"
+setup "a special permission" 1 "FAIL  settings.json holds permissions.allow" X=
+fresh; echo '{"hooks":{"Stop":[]}}' > "$HOME/.claude/settings.json"
+setup "a hook" 1 "FAIL  settings.json holds hooks" X=
+fresh; echo rules > "$HOME/.claude/CLAUDE.md"
+setup "personal rules" 1 "FAIL  ~/.claude/CLAUDE.md exists" X=
+fresh; echo '{broken' > "$HOME/.claude/settings.json"
+setup "settings that do not parse" 1 "FAIL  settings.json is not valid JSON" X=
+holds "are left as they were" '{broken' "$(cat "$HOME/.claude/settings.json")"
+
+fresh; setup "a memory root elsewhere" 0 "READY" X=
+echo 'root = "/elsewhere"' > "$HOME/.buril/config.toml"
+setup "is reported" 1 "FAIL  the memory root is /elsewhere" X=
+fresh; setup "a relocated state folder" 1 "FAIL  YUN_HOME is set" YUN_HOME=/x
+fresh; setup "a login that does not answer" 1 "FAIL  claude does not answer: no login" ERR=true
+fresh; setup "a session that ignores auto mode" 1 "FAIL  a session opens in default mode" MODE=default
+fresh; setup "a branch whose skills do not load" 1 "FAIL  the skills of $tmp/yunque do not load" SKILL=other
+
+git -C "$tmp/origin" -c user.name=t -c user.email=t@t commit -q --allow-empty -m newer
+fresh; setup "a stale branch" 1 "FAIL  the branch is not what origin/global holds" X=
+
+exit "$failed"
