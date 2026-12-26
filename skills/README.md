@@ -14,9 +14,9 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
 - `yun-spawn-worktree/` — spawns an ephemeral git worktree of the project's repo on its own branch
   (`$YUN_HOME/worktrees/<project>/<task>/`), so parallel agents never collide. The light isolation rung —
   creates only; the caller tears it down.
-- `yun-clean-worktree/` — the teardown half of `yun-spawn-worktree`, run by hand: removes every
-  worktree whose work is merged (its PR reads MERGED, or its own commits are in the
-  mainline) and asks about each one that is not. Removes workspaces, never branches.
+- `yun-clean-worktree/` — the teardown half of `yun-spawn-worktree`, run by hand over every project's
+  worktrees under `$YUN_HOME/worktrees/`: removes the merged ones and asks about the rest. Removes
+  workspaces, never branches.
 - `yun-write-agent-docs/` — the quality bar for any document an agent reads here: a skill, a
   `_yun-shared/` contract, `AGENTS.md`, `skills/README.md` (context pointers, information hierarchy,
   pruning and the cache rule, failure modes), opening on a recall of the `friction` topic and
