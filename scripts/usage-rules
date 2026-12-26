@@ -1,15 +1,21 @@
 #!/usr/bin/env bash
-# usage-rules [--mdc] [<root>] — prints the usage region of <root>/AGENTS.md, by default this repo's.
-# Plain text as is; --mdc adds the frontmatter Cursor needs to load it as an always-on rule file.
-# Exit 0 printed, 1 the markers are wrong, 2 could not run. On 1 and 2 stdout stays empty.
 
 set -uo pipefail
 
 mdc=0
-[ "${1:-}" = --mdc ] && { mdc=1; shift; }
-case "${1:-}" in -*) echo "usage: usage-rules [--mdc] [<root>]" >&2; exit 2 ;; esac
-root="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+skills=""
+while :; do
+  case "${1:-}" in
+    --mdc) mdc=1; shift ;;
+    --skills)
+      case "${2:-}" in /*) skills="$2"; shift 2 ;; *) echo "usage-rules: --skills needs an absolute path" >&2; exit 2 ;; esac ;;
+    -*) echo "usage: usage-rules [--mdc] [--skills <dir>] [<root>]" >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+root="${1:-$(dirname "${BASH_SOURCE[0]}")/..}"
 [ -f "$root/AGENTS.md" ] || { echo "usage-rules: no AGENTS.md under $root" >&2; exit 2; }
+[ -n "$skills" ] || skills="$(cd "$root" && pwd)/skills"
 
 region="$(awk -v open='<!-- yunque:usage -->' -v shut='<!-- /yunque:usage -->' '
   function fail(why) { print why > "/dev/stderr"; exit 1 }
@@ -25,7 +31,12 @@ region="$(awk -v open='<!-- yunque:usage -->' -v shut='<!-- /yunque:usage -->' '
     if (closed < opened) fail("UNBALANCED  AGENTS.md closes the usage region before opening it")
     printf "%s", body
   }
-' "$root/AGENTS.md")" || exit 1
+' "$root/AGENTS.md")" || exit $?
 
+# A session that has loaded no skill cannot tell what a relative path starts from.
+raw='`skills/_yun-shared/`'
+region=${region//"$raw"/"\`$skills/_yun-shared/\`"}
+
+# Without this frontmatter Cursor does not always load a rule file.
 [ "$mdc" -eq 1 ] && printf '%s\n' '---' 'alwaysApply: true' '---' ''
 printf '%s\n' "$region"

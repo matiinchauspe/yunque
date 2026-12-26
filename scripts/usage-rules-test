@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
-# Each case renders a throwaway AGENTS.md and compares stdout, stderr and exit.
-# Exit 0 = every case passed.
 
 set -uo pipefail
 
-rules="$(cd "$(dirname "$0")" && pwd)/usage-rules"
+repo="$(cd "$(dirname "$0")/.." && pwd)"
+rules="$repo/scripts/usage-rules"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 cd "$tmp" || exit 2
@@ -14,7 +13,6 @@ failed=0
 O='<!-- yunque:usage -->'
 C='<!-- /yunque:usage -->'
 
-# expect <name> <exit> <stdout> <stderr> -- <usage-rules args…>
 expect() {
   local name="$1" want="$2" out="$3" err="$4"; shift 5
   "$rules" "$@" >got.out 2>got.err; local code=$?
@@ -44,6 +42,17 @@ alwaysApply: true
 
 one `$HOME` \n' "" -- --mdc root
 
+agents "$O" 'Contracts: `skills/_yun-shared/`.' "$C"
+expect "the contracts folder prints as an absolute path" 0 "Contracts: \`$tmp/root/skills/_yun-shared/\`." "" -- root
+expect "--skills names the folder the skills are installed in" 0 'Contracts: `/a & b\1/skills/_yun-shared/`.' "" -- --skills '/a & b\1/skills' root
+expect "--skills and --mdc together" 0 '---
+alwaysApply: true
+---
+
+Contracts: `/x/_yun-shared/`.' "" -- --skills /x --mdc root
+expect "a relative --skills" 2 "" "usage-rules: --skills needs an absolute path" -- --skills x root
+expect "--skills with no value" 2 "" "usage-rules: --skills needs an absolute path" -- --skills
+
 agents '# Title' 'no region'
 expect "no marker" 1 "" "MISSING  AGENTS.md has no \`$O\` … \`$C\` region" -- root
 expect "no marker, --mdc prints no frontmatter" 1 "" "MISSING  AGENTS.md has no \`$O\` … \`$C\` region" -- --mdc root
@@ -60,13 +69,12 @@ expect "a second opening marker" 1 "" "REPEATED  AGENTS.md has 2 opening and 1 c
 
 rm root/AGENTS.md
 expect "no AGENTS.md" 2 "" "usage-rules: no AGENTS.md under root" -- root
-expect "an unknown option" 2 "" "usage: usage-rules [--mdc] [<root>]" -- --mcd root
+expect "an unknown option" 2 "" "usage: usage-rules [--mdc] [--skills <dir>] [<root>]" -- --mcd root
 
-if "$rules" >/dev/null; then
-  echo "  ok    with no root, from another folder, this repo's own region renders"
-else
-  echo "  FAIL  with no root, from another folder, this repo's own region renders"
-  failed=1
-fi
+own="with no root, from another folder, this repo's own region names the contracts folder"
+case "$("$rules")" in
+  *"\`$repo/skills/_yun-shared/\`"*) echo "  ok    $own" ;;
+  *) echo "  FAIL  $own"; failed=1 ;;
+esac
 
 exit "$failed"
