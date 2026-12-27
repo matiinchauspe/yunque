@@ -347,7 +347,7 @@ if [ "$gate0_only" = 1 ]; then
   exit 0
 fi
 
-# Never created: the script that moves a user's state to ~/.yun refuses if it is there.
+# Never created: a mistyped YUN_HOME would run without the local cases and start a second history.
 [ -d "$state" ] || {
   echo "evals/conduct/run: no state folder at $state — set YUN_HOME to the folder that holds your state" >&2
   exit 2

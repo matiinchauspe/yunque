@@ -369,11 +369,14 @@ Done when the pass has chained, parked, skipped, stopped, or waits on the human'
   that base carries their work, and if it does not, that work is not in the deliverable.
 - **The chain** — every ticket built, in order, with the branch each produced, and **the
   deliverable's workspace**, which contains every link before it. That is where a human runs the
-  gates before merging. Say plainly that the earlier workspaces were pruned as the walk chained past
-  them and that their branches are all still there, or a reader will take the missing directories for
-  lost work. Removing that last workspace is theirs to do, once they have run it, and so is removing
-  any that a parked or checkpointed run left, or that step 3 left standing because this session
-  needs it, so name them.
+  gates before merging. Name every other workspace of this walk that still stands, whichever session
+  left it: each row of `git -C <repo> worktree list` whose branch is under `aw/<slug>/` and that is
+  not marked `prunable`, and any other a run reported — a sandbox's may be missing from that list,
+  and one whose run could not take its `name` is there under another branch. Removing all of these is
+  theirs to do, the deliverable's once they have run it. The list's first row, the main checkout,
+  stays, and so does `<repo>` where runs built inline in it. Where a link had its own workspace and
+  it is gone, say plainly that it was pruned and that its branch is still there, or a reader will
+  take the missing directory for lost work.
 - **The deliverable, running** — where its workspace is still standing, offer to start it there by
   whatever entry point the repo declares for running itself, and start it only on a yes. Where that
   workspace is gone or the repo declares no such entry point, say which rather than guess.

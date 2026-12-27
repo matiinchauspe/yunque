@@ -18,7 +18,8 @@ As in `evals/run`, there is no threshold between 0 and 1: 2/3 against 3/3 is not
 re-run with `--runs 5` when a fix lands there.
 
 Every mode but `--gate0` exits `2` before any session unless `claude` and `buril` are on the PATH
-and the state folder exists: `$YUN_HOME`, else `~/.yun`.
+and the state folder exists: `$YUN_HOME`, else `~/.yun`. With no state yet, point `YUN_HOME` at an
+empty folder you will keep: your readings go there.
 
 ## What it judges, and what it never reads
 
