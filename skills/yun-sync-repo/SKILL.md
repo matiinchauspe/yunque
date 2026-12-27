@@ -52,6 +52,5 @@ never the projects' code.
 ## Notes
 
 - Never clone into the workspace root or into `skills/`. Only into `repos/<name>/`.
-- Do NOT `cd` into `repos/<name>/` to keep working — stay at the workspace root so the
-  harness stays loaded (AGENTS.md rule 1). Operate on the repo via `git -C repos/<name>`,
-  or spawn an isolated worktree with `yun-spawn-worktree`.
+- Do NOT `cd` into `repos/<name>/` to keep working. Operate on the repo via
+  `git -C repos/<name>`, or spawn an isolated worktree with `yun-spawn-worktree`.

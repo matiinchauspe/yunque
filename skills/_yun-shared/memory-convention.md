@@ -52,8 +52,7 @@ recall(query, project):  <root>/<project>/ exists → the files; else capability
 `<root>` is one folder for every checkout and every agent, in
 [Buril's entry format](https://github.com/matiinchauspe/buril/blob/main/docs/entry-format.md).
 Each digest is an immutable **entry** under `<project>/entries/`; each topic has a **page**,
-`<project>/<topic>.md`, compiled from its entries to say what holds today. A folder name starts with
-a letter or digit, so `_workspace` files as `workspace`.
+`<project>/<topic>.md`, compiled from its entries to say what holds today.
 
 | | `buril` on the PATH and its config exists | otherwise |
 |---|---|---|
@@ -83,17 +82,19 @@ rg -l '^topic: <topic>$' <root>/<project>/entries | sort | tail -1
 ```
 project = the repo the work targets   →  its key
           the harness itself          →  yunque
-          tied to no repo at all      →  _workspace
+          tied to no repo at all      →  _workspace (`workspace` as a memory project)
 ```
 
 **The key** is the repo's name in its `origin` remote, or the name of its main checkout's folder when
-it has no `origin`. Ask git: the folder the session is open in can carry another name, and in a
-worktree it does.
+it has no `origin`, in the form every home accepts: lower case, starting with a letter or digit. Take
+what this command prints: the folder the session is open in can carry another name, and in a worktree
+it does. An empty line means the name holds nothing usable: ask the person for a key.
 
 ```
 common="$(git -C "<repo>" rev-parse --path-format=absolute --git-common-dir)" &&
   from="$(git -C "<repo>" remote get-url origin 2>/dev/null || dirname "$common")" &&
-  basename "${from##*:}" .git
+  basename "${from##*:}" .git | LC_ALL=C tr A-Z a-z |
+  LC_ALL=C sed -E 's/[^a-z0-9._-]+/-/g; s/^[^a-z0-9]+//'
 ```
 
 **The subject decides the project, not the session.** A note about the harness itself — a skill

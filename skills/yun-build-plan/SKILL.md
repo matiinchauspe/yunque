@@ -229,8 +229,9 @@ written, never that the ticket reached its done-signal.
 
 Three moves end a pass. **Chain**: the ticket resolves, its branch is the next base, step 1 reads
 again — and **the previously chained link's workspace is removed**, since the branch you just
-chained already contains it and a human only ever needs to run the newest one. Prune **workspaces,
-never refs**: `git worktree remove` deletes a working directory, and every branch this walk left
+chained already contains it and a human only ever needs to run the newest one. Where that workspace
+holds `<repo>` or the folder this session is open in, leave it standing: every later read runs from
+there. Prune **workspaces, never refs**: `git worktree remove` deletes a working directory, and every branch this walk left
 stands untouched, which is what keeps step 1 able to read the chain. A run cannot do this pruning
 itself — it never knows whether it is the last — so the walk does it, one link behind. **Skip**: the
 chain does not advance, the next dispatch cuts from the same base, and you
@@ -366,13 +367,13 @@ Done when the pass has chained, parked, skipped, stopped, or waits on the human'
 - **What it was cut from** — the derived tip, the mainline snapshot step 1 recorded, or a `<base>` a
   human named. Say plainly when it was the last: on a feature with resolved tickets, nothing checked
   that base carries their work, and if it does not, that work is not in the deliverable.
-- **The chain** — every ticket built, in order, with the branch each produced, and **the one
-  workspace still standing**: the deliverable's, which contains every link before it. That is where
+- **The chain** — every ticket built, in order, with the branch each produced, and **the
+  deliverable's workspace**, which contains every link before it. That is where
   a human runs the gates before merging. Say plainly that the earlier workspaces were pruned as the
   walk chained past them and that their branches are all still there, or a reader will take the
   missing directories for lost work. Removing that last workspace is theirs to do, once they have
-  run it, and so is removing any a parked or checkpointed run left, so name
-  them.
+  run it, and so is removing any that a parked or checkpointed run left, or that
+  step 3 left standing because this session needs it, so name them.
 - **The deliverable, running** — where its workspace is still standing, offer to start it there by
   whatever entry point the repo declares for running itself, and start it only on a yes. Where that
   workspace is gone or the repo declares no such entry point, say which rather than guess.

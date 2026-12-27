@@ -11,7 +11,7 @@ The delightful UX is already solved by [template.sh](template.sh): stage-by-stag
 
 A wizard is ephemeral by default: built for one run, saved to `$YUN_HOME/wizards/<project>/<slug>.sh` (`$YUN_HOME` resolves through `../_yun-shared/state-convention.md`), deleted when the job's done. Only when the user asks for a repeatable setup path that should live in the repo: copy it into the repo's `scripts/`, commit it there, and link it from the README.
 
-**No human in the session — a dispatched run (`skills/yun-implement/SKILL.md` "Dispatched runs")** — stop and report the manual step instead of authoring a wizard. A wizard waits on someone to click and paste; one left waiting is worse than naming the blocker.
+**No human in the session — a dispatched run ([`yun-implement`](../yun-implement/SKILL.md), "Dispatched runs")** — stop and report the manual step instead of authoring a wizard. A wizard waits on someone to click and paste; one left waiting is worse than naming the blocker.
 
 ## Process
 

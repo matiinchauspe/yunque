@@ -53,7 +53,7 @@ Where the ladder decides _how far down_ a piece sits, **co-location** decides _w
 
 ## Pruning
 
-Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. In this harness the contracts are the sharpest case: each `skills/_yun-shared/` file is the source of truth for itself, so `AGENTS.md` and `skills/README.md` point at it rather than restate it.
+Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. In Yunque's repo the contracts are the sharpest case: each `skills/_yun-shared/` file is the source of truth for itself, so `AGENTS.md` and `skills/README.md` point at it rather than restate it.
 
 The environment is a source of truth too — `package.json` scripts, config files, the directory layout, `--help` output — and a document that restates it is a **cache**. A cache earns its load only when the lookup is expensive: write down what the agent cannot find by looking (the unwritten convention, the reason behind a choice, the gotcha no config confesses), and leave the one-file, one-command lookups to the environment, where they cannot go stale.
 

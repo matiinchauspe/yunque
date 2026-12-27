@@ -104,7 +104,8 @@ In the target repo:
 
 In the harness:
 
-- `AGENTS.md`: pushed to every agent opened from the workspace root. The same sparing rule holds.
+- `AGENTS.md`: pushed to every agent opened in Yunque's repo. Its usage region, between the
+  `yunque:usage` markers, reaches every project session. The same sparing rule holds.
 - Skills and `skills/_yun-shared/` contracts: a model-invoked skill's description goes into the agent's
   context window; a contract is read by the skills that name it. Follow the advice in
   `yun-write-agent-docs`.

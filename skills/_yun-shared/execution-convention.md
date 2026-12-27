@@ -42,9 +42,9 @@ isolate(ticket, project, base?, name?, prior?):  the workspace the run happens i
      trunk lacks (`git rev-list --count <trunk>..origin/develop` above 0), else the trunk; the
      trunk is `origin/main`, else `origin/master`, and a `develop` with no trunk beside it is the
      mainline. A `develop` not ahead of its trunk is abandoned or freshly released, and the trunk
-     already holds all of it. A repo with no remote reads the local branches of the same names,
-     and with none of them the run stops and asks for a base. It is read without fetching, and
-     never from `origin/HEAD`, which can name `main` in a repo whose work happens on `develop`.
+     already holds all of it. Where none of those three `origin/` refs exists, whether or not
+     the repo has a remote, the local branches of the same names stand in, and with none of them
+     the run stops and asks for a base. It is read without fetching, and never from `origin/HEAD`, which can name `main` in a repo whose work happens on `develop`.
      The source checkout's HEAD is a base only when someone names it: no work happens there, so
      it shows where that checkout was last left, not what the run wants.
      When that HEAD is on another branch, the report names it beside the mainline it cut from.

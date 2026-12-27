@@ -2,12 +2,12 @@
 
 The skill-only branch of [`yun-write-agent-docs`](SKILL.md): what changes when the document is a skill — its naming and home, its frontmatter, the invocation choice, splitting by invocation, and router skills. Everything else about writing it is the reference in `SKILL.md`.
 
-## In this workspace
+## Naming and home
 
-Two workspace rules bind every skill you author here — do not restate them, read them at their source:
+The directory name must match the skill `name`. The repo that holds the skill decides the rest:
 
-- **Naming:** follow the `yun-<verb>-<noun>` convention in `AGENTS.md`. The directory name must match the skill `name`.
-- **Home:** harness skills live in `skills/`; they are always active when your agent opens from the workspace root. A repo's own skills are secondary.
+- **Yunque's own repo** → the `yun-<verb>-<noun>` convention in its `AGENTS.md`, in `skills/`.
+- **Any other repo** → the naming that repo declares, else the one its skills already share, in the folder that holds them. It has no skills yet → a plain kebab-case name, in the folder your agent loads a project's skills from.
 
 ## Invocation
 
@@ -18,7 +18,7 @@ Two choices, trading different costs:
 
 Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
 
-Shared reference that two user-invoked skills both need can live in neither: with no descriptions, neither can fire the other. Push it to a file outside the skill system — **external reference** any skill can point at. In this harness that home is `skills/_yun-shared/`.
+Shared reference that two user-invoked skills both need can live in neither: with no descriptions, neither can fire the other. Push it to a file outside the skill system — **external reference** any skill can point at. In Yunque's repo that home is `skills/_yun-shared/`.
 
 ## Splitting by invocation
 
