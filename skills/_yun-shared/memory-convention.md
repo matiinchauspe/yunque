@@ -88,13 +88,15 @@ project = the repo the work targets   →  its key
 **The key** is the repo's name in its `origin` remote, or the name of its main checkout's folder when
 it has no `origin`, in the form every home accepts: lower case, starting with a letter or digit. Take
 what this command prints: the folder the session is open in can carry another name, and in a worktree
-it does. An empty line means the name holds nothing usable: ask the person for a key.
+it does.
 
 ```
 common="$(git -C "<repo>" rev-parse --path-format=absolute --git-common-dir)" &&
   from="$(git -C "<repo>" remote get-url origin 2>/dev/null || dirname "$common")" &&
-  basename "${from##*:}" .git | LC_ALL=C tr A-Z a-z |
-  LC_ALL=C sed -E 's/[^a-z0-9._-]+/-/g; s/^[^a-z0-9]+//'
+  name="$(basename "${from##*:}" .git)" &&
+  key="$(printf '%s\n' "$name" | LC_ALL=C tr A-Z a-z |
+    LC_ALL=C sed -E 's/[^a-z0-9._-]+/-/g; s/^[^a-z0-9]+//')" &&
+  echo "${key:-repo-$(printf %s "$name" | cksum | cut -d' ' -f1)}"
 ```
 
 **The subject decides the project, not the session.** A note about the harness itself — a skill

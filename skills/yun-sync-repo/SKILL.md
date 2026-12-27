@@ -52,5 +52,5 @@ never the projects' code.
 ## Notes
 
 - Never clone into the workspace root or into `skills/`. Only into `repos/<name>/`.
-- Do NOT `cd` into `repos/<name>/` to keep working. Operate on the repo via
-  `git -C repos/<name>`, or spawn an isolated worktree with `yun-spawn-worktree`.
+- Keep working from the workspace root: operate on the repo via `git -C repos/<name>`,
+  or spawn an isolated worktree with `yun-spawn-worktree`.

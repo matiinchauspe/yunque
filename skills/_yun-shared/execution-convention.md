@@ -44,7 +44,8 @@ isolate(ticket, project, base?, name?, prior?):  the workspace the run happens i
      mainline. A `develop` not ahead of its trunk is abandoned or freshly released, and the trunk
      already holds all of it. Where none of those three `origin/` refs exists, whether or not
      the repo has a remote, the local branches of the same names stand in, and with none of them
-     the run stops and asks for a base. It is read without fetching, and never from `origin/HEAD`, which can name `main` in a repo whose work happens on `develop`.
+     the run stops and asks for a base. It is read without fetching, and never from
+     `origin/HEAD`, which can name `main` in a repo whose work happens on `develop`.
      The source checkout's HEAD is a base only when someone names it: no work happens there, so
      it shows where that checkout was last left, not what the run wants.
      When that HEAD is on another branch, the report names it beside the mainline it cut from.

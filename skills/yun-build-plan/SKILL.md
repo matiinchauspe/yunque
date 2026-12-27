@@ -158,9 +158,9 @@ when anything is loose there.** A run that fail-fasts at the contract's bottom t
 in that tree, and the next run commits them under **its own** ticket, past ancestry, commits and a
 green gate alike. Nothing tells you in advance which tier a run resolves to, so the read is
 unconditional — and it is a read rather than a report, because a run that dies reports nothing while
-the tree still shows it. **The one exception is a path this ticket's body names** — fetched just
-below — since its run commits that path under the ticket that carries it: let it through, and step 4
-reports it.
+the tree still shows it. **Two things pass: a path this ticket's body names** — fetched just
+below — since its run commits that path under the ticket that carries it, and step 4 reports it; **and
+this ticket's own uncommitted work, where `<repo>` is the workspace it resumes in place**.
 
 `fetch` the ticket through `artifact-convention.md` — a second read of a ticket `list` already
 returned, deliberately: the walk needs the body, the subagent needs its own copy in a fresh context.
@@ -231,10 +231,10 @@ Three moves end a pass. **Chain**: the ticket resolves, its branch is the next b
 again — and **the previously chained link's workspace is removed**, since the branch you just
 chained already contains it and a human only ever needs to run the newest one. Where that workspace
 holds `<repo>` or the folder this session is open in, leave it standing: every later read runs from
-there. Prune **workspaces, never refs**: `git worktree remove` deletes a working directory, and every branch this walk left
-stands untouched, which is what keeps step 1 able to read the chain. A run cannot do this pruning
-itself — it never knows whether it is the last — so the walk does it, one link behind. **Skip**: the
-chain does not advance, the next dispatch cuts from the same base, and you
+there. Prune **workspaces, never refs**: `git worktree remove` deletes a working directory, and
+every branch this walk left stands untouched, which is what keeps step 1 able to read the chain. A
+run cannot do this pruning itself — it never knows whether it is the last — so the walk does it, one
+link behind. **Skip**: the chain does not advance, the next dispatch cuts from the same base, and you
 **leave everything the run left behind** — that branch is what step 1 reads to know this ticket was
 tried, and its workspace is a human's to inspect. Only a *converged* run owes you its branch name,
 so for a skip, report the name you handed out. **Stop the walk**: leave every branch where it is,
@@ -368,12 +368,12 @@ Done when the pass has chained, parked, skipped, stopped, or waits on the human'
   human named. Say plainly when it was the last: on a feature with resolved tickets, nothing checked
   that base carries their work, and if it does not, that work is not in the deliverable.
 - **The chain** — every ticket built, in order, with the branch each produced, and **the
-  deliverable's workspace**, which contains every link before it. That is where
-  a human runs the gates before merging. Say plainly that the earlier workspaces were pruned as the
-  walk chained past them and that their branches are all still there, or a reader will take the
-  missing directories for lost work. Removing that last workspace is theirs to do, once they have
-  run it, and so is removing any that a parked or checkpointed run left, or that
-  step 3 left standing because this session needs it, so name them.
+  deliverable's workspace**, which contains every link before it. That is where a human runs the
+  gates before merging. Say plainly that the earlier workspaces were pruned as the walk chained past
+  them and that their branches are all still there, or a reader will take the missing directories for
+  lost work. Removing that last workspace is theirs to do, once they have run it, and so is removing
+  any that a parked or checkpointed run left, or that step 3 left standing because this session
+  needs it, so name them.
 - **The deliverable, running** — where its workspace is still standing, offer to start it there by
   whatever entry point the repo declares for running itself, and start it only on a yes. Where that
   workspace is gone or the repo declares no such entry point, say which rather than guess.
@@ -394,7 +394,7 @@ Done when the pass has chained, parked, skipped, stopped, or waits on the human'
   since an answer frees them.
 - **Every ticket left stranded**, each with the root its edges lead to. A quiet strand reads as a
   delivery.
-- **Loose paths let through** — each one step 2 passed, with the ticket whose body named it.
+- **Loose paths let through** — each one a ticket's body named, with that ticket.
 - **Comments over the bar** — every row step 3's table did not keep, by ticket and `file:line`, with
   its rewrite, or "none" said outright. Unattended, before this report, publish the rows as one
   implementation ticket blocked by the newest resolved one and walk it from step 1, so the

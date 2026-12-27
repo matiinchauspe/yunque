@@ -9,7 +9,7 @@ A **wizard** is a bash script that walks a human, step by step, through a manual
 
 The delightful UX is already solved by [template.sh](template.sh): stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the `STAGES` marker is identical in every wizard; that consistency is the point: never hand-edit it.
 
-A wizard is ephemeral by default: built for one run, saved to `$YUN_HOME/wizards/<project>/<slug>.sh` (`$YUN_HOME` resolves through `../_yun-shared/state-convention.md`), deleted when the job's done. Only when the user asks for a repeatable setup path that should live in the repo: copy it into the repo's `scripts/`, commit it there, and link it from the README.
+A wizard is ephemeral by default: built for one run, saved to `$YUN_HOME/wizards/<project>/<slug>.sh` (`$YUN_HOME` resolves through `../_yun-shared/state-convention.md`, `<project>` through `../_yun-shared/memory-convention.md`), deleted when the job's done. Only when the user asks for a repeatable setup path that should live in the repo: copy it into the repo's `scripts/`, commit it there, and link it from the README.
 
 **No human in the session — a dispatched run ([`yun-implement`](../yun-implement/SKILL.md), "Dispatched runs")** — stop and report the manual step instead of authoring a wizard. A wizard waits on someone to click and paste; one left waiting is worse than naming the blocker.
 

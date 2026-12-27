@@ -83,11 +83,13 @@ unmerged one, which gets asked about.
    when it is in use, when another worktree is inside it, naming that one and its uncommitted files,
    and when its commits exist only here — the branch survives the removal, but a lost disk takes it.
    Recommend delete or keep, with the reason: a worktree in use, or whose uncommitted files are the
-   only copy of its work, is a keep. A walk's earlier link is a keep too, even when its commits are
-   inside the newer one, because the walk removes that link itself when it chains, and a link already
-   gone fails that removal. Then ask: delete it or keep it. On delete, remove it as in step 2. When
-   another worktree is inside it, end that same command with `&& git -C <its repo> worktree prune` for
-   that one: its registration outlives its folder and keeps its branch from being checked out again.
+   only copy of its work, is a keep. A walk's newest chained link, the resolved ticket's branch that
+   holds the other resolved ones, is a keep too, even when its commits are inside the link being
+   built: the walk removes it itself when it chains, and a link already gone fails that removal. It
+   never comes back for an older chained link, so that one is a delete unless a reason above keeps
+   it. Then ask: delete it or keep it. On delete, remove it as in step 2. When another worktree is
+   inside it, end that same command with `&& git -C <its repo> worktree prune` for that one: its
+   registration outlives its folder and keeps its branch from being checked out again.
    Done when every unmerged row has the human's answer.
 
 4. **Report.** Four lists: removed as merged (with the proof and any uncommitted files

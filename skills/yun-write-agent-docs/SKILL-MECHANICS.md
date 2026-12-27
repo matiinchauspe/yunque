@@ -4,10 +4,11 @@ The skill-only branch of [`yun-write-agent-docs`](SKILL.md): what changes when t
 
 ## Naming and home
 
-The directory name must match the skill `name`. The repo that holds the skill decides the rest:
+The directory name must match the skill `name`. Where the skill lives decides the rest:
 
 - **Yunque's own repo** → the `yun-<verb>-<noun>` convention in its `AGENTS.md`, in `skills/`.
-- **Any other repo** → the naming that repo declares, else the one its skills already share, in the folder that holds them. It has no skills yet → a plain kebab-case name, in the folder your agent loads a project's skills from.
+- **Any other repo** → the naming it declares, else the one its skills share, else plain kebab-case; in the folder that holds its skills, else the one your agent loads a project's skills from.
+- **No repo, a personal skill** → the naming its neighbours share, the `yun-` ones aside, else plain kebab-case; in the user-level folder your agent loads skills from.
 
 ## Invocation
 

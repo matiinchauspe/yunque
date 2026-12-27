@@ -16,7 +16,7 @@ your agent harness (skills, rules, flows) decoupled from any single project. You
 whatever repo you want inside and work it with YOUR harness — not the other way around.
 
 > [!IMPORTANT]
-> As of 2026-12-10: 25 skills over seven shared contracts work, and the planning-to-build chain
+> As of 2026-12-27: 25 skills over eight shared contracts work, and the planning-to-build chain
 > closes end to end. Not built yet: an unattended path for `yun-review-work`, so a dispatched run
 > is reviewed before the next one is chained onto it. Fit for daily use on real projects.
 
