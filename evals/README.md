@@ -12,6 +12,9 @@ evals/run --runs 3 yun-review-work # one skill, fewer runs
 Exit: `0` measured · `1` measured, and some skill fired **0 of N** · `2` **not measured** —
 a gate failed and no reading was printed.
 
+Each session gets `YUN_HOME` and a memory root in a temporary folder, so a skill that starts
+saving before it is stopped reaches neither your state nor your memory.
+
 **Its sibling, [`conduct/`](conduct/README.md), asks the next question** — once a skill fires,
 does it do what it says? Full multi-turn runs in a disposable workspace, judged per turn by what
 was invoked and what landed on disk. It shares this instrument's philosophy, not its code.
@@ -125,17 +128,16 @@ half can be proven without spending a single API call, which is why gate 0 runs 
 | loop starts at 1 and invents an entry | `bash-first` · `parallel-first-batch` · `skill-first` |
 
 **Stated plainly rather than claimed away: two of the five are not sole catchers.**
-`skill-first` is the mandatory clean case — the one that catches a reader gone greedy, and the
-suite's own rule for adding a check requires one. **`no-tool-call` catches nothing in this
-set.** It is kept because an agent answering in prose is a real outcome and `probe` depends on
-that reading as empty, but it has never been observed to fail; if it never earns a catch it
-should be dropped rather than left as decoration.
+`skill-first` is the clean case the suite's own rule for adding a check requires.
+**`no-tool-call` catches nothing in this set.** It is kept because an agent answering in prose is
+a real outcome and `probe` depends on that reading as empty, but it has never been observed to
+fail; if it never earns a catch it should be dropped rather than left as decoration.
 
 **Three traps found by mutating this instrument, not by reading it:**
 
 - **Awk's `.*` is greedy.** `sub(/.*"type":"tool_use"/, "", line)` skips to the **last**
   occurrence on the line, so a parallel batch reports its last tool as its first. The reader
-  splits on the marker instead.
+  splits on the marker instead, and only `parallel-first-batch` goes red when it does not.
 - **A transcript being read while it is still being written can hand you half a line** — the
   marker present, the name not yet. Scoring it turns a real firing into a miss that nothing
   downstream can detect. Only complete JSON lines are read.
@@ -173,7 +175,9 @@ runs when you ask it to.
 
 ## Adding a reader fixture
 
-1. A transcript plus an `expected` file holding the exact reading.
+1. A transcript plus an `expected` file: one `TOOL<TAB>SKILL` line per call of the first batch,
+   and an empty file when there is none. A call that names no skill keeps its tab: without it, the
+   two sides of the mismatch look alike.
 2. **Mutate the reader and confirm your fixture goes red.** A fixture that has never been
    observed to fail is not a test.
 3. **Shasum the file before and after the mutation.** A patch that silently matches nothing

@@ -1,42 +1,4 @@
 #!/usr/bin/env bash
-# The second eval: once a skill fires, does it DO what it says?
-#
-# A reply can claim work it never did; that shows only on disk, over several turns, so this
-# pays for full runs (~70 s and ~$1 per turn).
-#
-# WHAT IT JUDGES, AND WHAT IT NEVER READS. Each turn is judged against invariants the
-# CASE declares, from two sources only: the tool calls in that turn's transcript and
-# the files that changed in the sandbox during that turn. The agent's prose is never
-# read and no model sits in the measuring path. Accepted cost: a false claim about
-# something the case did not declare goes unseen.
-#
-# THE VOCABULARY IS CLOSED — four predicates, one per line in turn-N.expect:
-#   invoked <skill>        the turn made a Skill call for <skill>
-#   wrote <glob>           a file matching <glob> was created, modified or deleted
-#   added <glob> <regex>   a file matching <glob> gained a line matching <regex> (ERE)
-#   not <predicate>        the negation of one of the three above
-# Globs match paths relative to the sandbox root: `**` crosses directories, `*` and `?`
-# stay inside one segment.
-#
-# THE TURN BOUNDARY IS THE LIKELIEST BUG, so it is structural: every turn is judged
-# against the snapshot taken after the PREVIOUS turn and against its OWN transcript
-# file. A write from turn 1 can never count for turn 2.
-#
-# THE SANDBOX IS A WHOLE WORKSPACE ROOT. YUN_HOME points at its `.yun/`
-# and skills load from the agent's cwd, so a sandbox is the harness + the case's
-# repo pinned to a commit + an empty `.yun/`, in a temp dir. Edits are gated by
-# --permission-mode acceptEdits, which confines them to that cwd; gate 1 proves it.
-# Memory lives outside any workspace, so BURIL_HOME points `buril` at the sandbox's memory/.
-#
-# COMPARABLE MEANS THE SAME HARNESS HASH. The hash is a git tree hash over the harness
-# ONLY — skills/, AGENTS.md, CLAUDE.md and the .claude/.cursor skill symlinks — never
-# over evals/, so editing a case or this script never makes two readings of the same
-# harness look different. Content-addressed, so the working tree and a clean ref hash
-# alike.
-#
-# CALIBRATION, in the shape of evals/run: two gates before any measurement, and a
-# failure of either reports NOTHING rather than reporting something wrong.
-#
 # Usage: evals/conduct/run [--runs N] [--harness REF] [--model M] [--keep] [case ...]
 #        evals/conduct/run --gate0            (the evaluator alone — zero API calls)
 #        evals/conduct/run --calibrate        (both gates, no measurement — ~$1)
@@ -140,12 +102,8 @@ match_glob() {
   '
 }
 
-# Read by SPLITTING on the tool_use marker, never by stripping a prefix: awk's `.*` is
-# greedy, so `sub(/.*"type":"tool_use"/, ...)` would jump to the LAST call in a
-# parallel batch and lose the first. Only lines carrying the marker unescaped are read,
-# which keeps out the init event (it lists every skill discovered) and any tool_result
-# quoting a transcript back. The tool name must be Skill: another tool whose input
-# happens to carry a "skill" key is not an invocation.
+# Split on the marker: stripping a prefix with awk's greedy `.*` would keep only the last call.
+# Its quotes are unescaped, so a tool_result quoting a transcript does not match.
 invoked_skills() {
   awk '
     /"type":"tool_use"/ && /\}$/ {
@@ -389,6 +347,12 @@ if [ "$gate0_only" = 1 ]; then
   exit 0
 fi
 
+# Never created: the script that moves a user's state to ~/.yun refuses if it is there.
+[ -d "$state" ] || {
+  echo "evals/conduct/run: no state folder at $state — set YUN_HOME to the folder that holds your state" >&2
+  exit 2
+}
+
 command -v buril >/dev/null 2>&1 || {
   echo "evals/conduct/run: buril is not on the PATH — memory writes would aim at the real ~/memory" >&2
   exit 2
@@ -406,7 +370,7 @@ local_cases_dir="$state/evals/conduct/cases"
 cases=""
 seen_names=""
 for cases_dir in "$committed_cases_dir" "$local_cases_dir"; do
-  [ -d "$cases_dir" ] || continue
+  [ -d "$cases_dir" ] || { echo "SKIPPED  the local cases: no folder at $cases_dir" >&2; continue; }
   for c in "$cases_dir"/*/; do
     [ -d "$c" ] || continue
     c="${c%/}"

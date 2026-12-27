@@ -17,6 +17,9 @@ Exit: `0` measured · `1` measured, and some invariant held **0 of N** · `2` **
 As in `evals/run`, there is no threshold between 0 and 1: 2/3 against 3/3 is not significant —
 re-run with `--runs 5` when a fix lands there.
 
+Every mode but `--gate0` exits `2` before any session unless `claude` and `buril` are on the PATH
+and the state folder exists: `$YUN_HOME`, else `~/.yun`.
+
 ## What it judges, and what it never reads
 
 Each turn is judged against **invariants the case declares**, from two sources only: the tool
