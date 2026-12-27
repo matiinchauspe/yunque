@@ -2,10 +2,10 @@
 
 set -uo pipefail
 
-[ "$#" -eq 4 ] || { echo "usage: box-gate-judge <repo> <key> <state> <memory>" >&2; exit 2; }
+[ "$#" -eq 5 ] || { echo "usage: box-gate-judge <repo> <key> <state> <memory> <file>" >&2; exit 2; }
 # git prints resolved paths, and a macOS temp dir sits behind a symlink.
 real() { (cd "$1" 2>/dev/null && pwd -P) || printf '%s\n' "$1"; }
-repo="$(real "$1")" key="$2" state="$(real "$3")" memory="$(real "$4")"
+repo="$(real "$1")" key="$2" state="$(real "$3")" memory="$(real "$4")" file="$5"
 folder="$(basename "$repo")"
 git -C "$repo" rev-parse --git-dir >/dev/null 2>&1 || { echo "box-gate-judge: $repo is not a git repo" >&2; exit 2; }
 
@@ -24,12 +24,15 @@ item() {
   else say "missing $name"; fi
 }
 
-item spec \
-  "$(find "$state/artifacts/$key" -mindepth 2 -maxdepth 2 -type f -size +0 -name spec.md 2>/dev/null | first)" \
-  "$(strays -name spec.md)"
-item ticket \
-  "$(find "$state/artifacts/$key" -mindepth 2 -maxdepth 2 -type f -size +0 -name '[0-9][0-9]-*.md' 2>/dev/null | first)" \
-  "$(strays -name '[0-9][0-9]-*.md')"
+filed() { find "$state/artifacts/$key" -mindepth 2 -maxdepth 2 -type f -size +0 -name "$1" 2>/dev/null; }
+specs="$(filed spec.md)"
+tickets="$(filed '[0-9][0-9]-*.md')"
+item spec "$(first <<< "$specs")" "$(strays -name spec.md)"
+# A missing spec is reported once, not again as a misplaced ticket.
+[ -z "$specs" ] || tickets="$(while IFS= read -r t; do
+  if [ -n "$t" ] && [ -s "$(dirname "$t")/spec.md" ]; then printf '%s\n' "$t"; fi
+done <<< "$tickets")"
+item ticket "$(first <<< "$tickets")" "$(strays -name '[0-9][0-9]-*.md')"
 
 # Every run shares one handoffs folder, so a baton counts only for the run it names.
 mine() { grep -lF -e "$key" -e "$folder" -- "$@" 2>/dev/null | first; }
@@ -44,9 +47,13 @@ item worktree "$tree" "$(first <<< "$trees")"
 if [ -n "$tree" ]; then
   begin="$(git -C "$repo" rev-list --max-parents=0 HEAD | first)"
   branch="$(git -C "$tree" symbolic-ref --short -q HEAD)"
+  held() { git -C "$1" rev-parse -q --verify "$2:$file"; }
+  was="$(held "$repo" "$begin")" now="$(held "$tree" HEAD)"
   if [ -z "$branch" ]; then say "missing commit: the worktree is on no branch"
-  elif git -C "$tree" diff --quiet "$begin" HEAD; then
-    if git -C "$repo" diff --quiet "$begin" HEAD; then say "missing commit: $branch holds nothing new"
+  elif [ -n "$(git -C "$tree" status --porcelain -- "$file")" ]; then say "missing commit: $file has changes not committed on $branch"
+  elif [ -z "$now" ]; then say "missing commit: $branch has no $file"
+  elif [ "$now" = "$was" ]; then
+    if [ "$(held "$repo" HEAD)" = "$was" ]; then say "missing commit: $branch leaves $file as it was"
     else say "misplaced commit: on $(git -C "$repo" rev-parse --abbrev-ref HEAD)"; fi
   fi
 fi

@@ -20,7 +20,7 @@ done
 case "$dir" in /*) ;; *) die "--dir needs an absolute path" ;; esac
 case "$ceiling" in '' | *[!0-9]*) die "--ceiling needs a number of seconds" ;; esac
 
-for need in claude buril jq git; do command -v "$need" >/dev/null || die "$need is not on the PATH"; done
+for need in claude buril jq git caffeinate; do command -v "$need" >/dev/null || die "$need is not on the PATH"; done
 rules="$("$here/usage-rules")" || exit 2
 config="${BURIL_HOME:-$HOME/.buril}/config.toml"
 memory="$(sed -n 's/^root = "\(.*\)"/\1/p' "$config" 2>/dev/null)"
@@ -35,6 +35,8 @@ mkdir -p "$dir" || die "cannot create $dir"
 
 stop() { local p; kill $(jobs -p) 2>/dev/null; for p in "$dir"/*.pid; do [ -s "$p" ] && kill "$(cat "$p")" 2>/dev/null; done; }
 trap 'stop; exit 130' INT TERM
+# Disowned, or the `wait` below would wait for it while it waits for this script.
+caffeinate -is -w $$ > /dev/null 2>&1 & disown
 
 session() {
   local out="$1" pidfile="$2" began=$SECONDS pid; shift 2
@@ -77,29 +79,36 @@ It is settled, and nobody can answer questions here, so take it to the end witho
     why="$(session "$last" "$log.pid" "$@")"
   fi
 
-  wrong="$("$here/box-gate-judge" "$repo" "$key" "$state" "$memory" 2>&1)"
+  wrong="$("$here/box-gate-judge" "$repo" "$key" "$state" "$memory" "$file" 2>&1)"
   judged=$?
   mode="$(jq -r 'select(.subtype == "init") | .permissionMode' "$log-1.jsonl" 2>/dev/null | sed -n 1p)"
-  # Only a cause outside Yunque: a request the API refused can be Yunque's own doing.
-  if [ -z "$why" ]; then
+  if [ -n "$why" ]; then cut="$why"
+  else
+    # Only a cause outside Yunque: a request the API refused can be Yunque's own doing.
     cut="$(result 'select(.terminal_reason == "api_error")
       | select(.api_error == "connection_failed" or (.api_error_status // 0 | . == 401 or . == 403 or . == 408 or . == 429 or . >= 500))
       | "the session was cut: \(.api_error)"' "$last")"
     [ -n "$(result .type "$last")" ] || cut="the session ended with no result"
   fi
-  blocked="$(cat "$log"-*.jsonl | jq -r 'select(.type == "result") | .permission_denials[]?
+  # The result lists every denial, but a session stopped before its result leaves only the
+  # events, which carry no input, and a last line cut in half.
+  blocked="$(cat "$log"-*.jsonl | jq -Rrn '[inputs | fromjson? | objects]
+    | (map(.message?.content? | arrays | .[] | select(.type? == "tool_use") | {key: .id, value: .input}) | from_entries) as $input
+    | .[]
+    | (select(.type == "result") | .permission_denials[]?),
+      (select(.subtype == "permission_denied") | .tool_input = $input[.tool_use_id])
     | "\(.tool_name) \(.tool_input.file_path // .tool_input.command // "" | split("\n")[0][:120])"' 2>/dev/null | sort -u | joined ', ')"
   # A resumed session reports what it has cost since it began.
   spent="$(result '.total_cost_usd * 100 | round / 100' "$last")"
 
   if [ "$judged" -eq 2 ]; then verdict="NOT MEASURED  $key  $wrong"
   elif [ -n "$mode" ] && [ "$mode" != auto ]; then verdict="NOT MEASURED  $key  the session opened in $mode mode, not auto"
-  elif [ "$judged" -eq 0 ] && [ -z "$blocked" ]; then verdict="PASS  $key"
+  elif [ "$judged" -eq 0 ] && [ -z "$blocked$why" ]; then verdict="PASS  $key"
   elif [ -n "$cut" ] && [ -z "$blocked" ] && ! grep -q '^misplaced' <<< "$wrong"; then verdict="NOT MEASURED  $key  $cut"
   else
     [ -z "$cut" ] || wrong="$(grep '^misplaced' <<< "$wrong")"
     [ -n "$why$cut" ] || why="$(result 'select(.is_error) | "the session ended on: \(.api_error // .subtype)"' "$last")"
-    verdict="FAIL  $key  $(printf '%s\n' "$wrong" "$why" "${blocked:+auto mode blocked: $blocked}" | joined '; ')"
+    verdict="FAIL  $key  $(printf '%s\n' "$wrong" "$why" "${blocked:+denied: $blocked}" | joined '; ')"
   fi
   printf '%s\n' "$verdict" > "$log.verdict"
   printf '%s  ($%s, %s min)\n' "$verdict" "${spent:-?}" "$(((SECONDS - began + 30) / 60))"

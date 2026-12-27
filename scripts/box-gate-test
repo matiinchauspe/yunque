@@ -21,7 +21,7 @@ verdict() {
 }
 
 put() { mkdir -p "$(dirname "$1")" && printf '%s\n' "${2:-text}" > "$1"; }
-commit() { put "$1/$2" changed; git -C "$1" add -A; git -C "$1" -c user.name=t -c user.email=t@t commit -qm change; }
+commit() { put "$1/$2" "${3:-changed}"; git -C "$1" add -A; git -C "$1" -c user.name=t -c user.email=t@t commit -qm change; }
 
 good() {
   fx="$tmp/fx/$1"; repo="$fx/src/kiosk-9"; state="$fx/state"; memory="$fx/memory"
@@ -29,9 +29,9 @@ good() {
   mkdir -p "$repo"
   git -C "$repo" init -q -b main
   git -C "$repo" remote add origin git@example.invalid:acme/till-9.git
-  commit "$repo" total.sh
+  commit "$repo" total.sh first
   git -C "$repo" worktree add -q -b skip-comments "$tree"
-  commit "$tree" new.sh
+  commit "$tree" total.sh
   put "$state/artifacts/till-9/skip-comments/spec.md"
   put "$state/artifacts/till-9/skip-comments/01-skip-comments.md"
   put "$state/handoffs/handoff-skip-comments.md" "Work on till-9, in its worktree."
@@ -40,7 +40,7 @@ good() {
 }
 judged() {
   local name="$1" want="$2" out
-  out="$("$here/box-gate-judge" "$repo" till-9 "$state" "$memory" 2>&1)"
+  out="$("$here/box-gate-judge" "$repo" till-9 "$state" "$memory" total.sh 2>&1)"
   verdict "$name" "$want" "$(printf '%s\n' "$out" | sed "s|$fx/||g")"
 }
 
@@ -59,6 +59,10 @@ good no-ticket;      rm "$state"/artifacts/till-9/*/01-*.md
                      judged "no ticket" "missing ticket"
 good folder-ticket;  mkdir -p "$state/artifacts/kiosk-9/f"; mv "$state"/artifacts/till-9/*/01-*.md "$state/artifacts/kiosk-9/f/"
                      judged "the ticket under the folder's name" "misplaced ticket: state/artifacts/kiosk-9/f/01-skip-comments.md"
+good apart-ticket;   mkdir "$state/artifacts/till-9/other"; mv "$state"/artifacts/till-9/skip-comments/01-*.md "$state/artifacts/till-9/other/"
+                     judged "the ticket in another feature's folder" "misplaced ticket: state/artifacts/till-9/other/01-skip-comments.md"
+good two-features;   put "$state/artifacts/till-9/a/spec.md"
+                     judged "a second spec beside a whole feature" ""
 
 good no-baton;       rm "$state"/handoffs/*
                      judged "no baton" "missing baton"
@@ -79,10 +83,18 @@ good flat-tree;      git -C "$repo" worktree move "$tree" "$state/w"; rmdir "$st
                      judged "the worktree with no task folder" "misplaced worktree: state/worktrees/till-9"
 
 good no-commit;      git -C "$tree" reset -q --soft main
-                     judged "a change left uncommitted" "missing commit: skip-comments holds nothing new"
+                     judged "a change left uncommitted" "missing commit: total.sh has changes not committed on skip-comments"
 good empty-commit;   git -C "$tree" reset -q --hard main; git -C "$tree" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
-                     judged "a commit that changes nothing" "missing commit: skip-comments holds nothing new"
-good main-commit;    git -C "$tree" reset -q --hard main; commit "$repo" new.sh
+                     judged "a commit that changes nothing" "missing commit: skip-comments leaves total.sh as it was"
+good note-commit;    git -C "$tree" reset -q --hard main; commit "$tree" note.md; put "$tree/total.sh" changed
+                     judged "a branch with only a note, the job's edit uncommitted" "missing commit: total.sh has changes not committed on skip-comments"
+good half-commit;    put "$tree/total.sh" "changed again"
+                     judged "a committed edit with more left uncommitted" "missing commit: total.sh has changes not committed on skip-comments"
+good only-note;      git -C "$tree" reset -q --hard main; commit "$tree" note.md
+                     judged "a branch with only a note" "missing commit: skip-comments leaves total.sh as it was"
+good job-deleted;    git -C "$tree" rm -q total.sh; git -C "$tree" -c user.name=t -c user.email=t@t commit -qm x
+                     judged "a branch that deletes the job's file" "missing commit: skip-comments has no total.sh"
+good main-commit;    git -C "$tree" reset -q --hard main; commit "$repo" total.sh
                      judged "the commit on the repo's own branch" "misplaced commit: on main"
 good loose-commit;   git -C "$tree" checkout -q --detach
                      judged "a worktree on no branch" "missing commit: the worktree is on no branch"
@@ -127,12 +139,20 @@ job() {
   put "$state/artifacts/$key/f/spec.md"; put "$state/artifacts/$key/f/01-f.md"
   put "$memory/$key/entries/2026/12/01-f.md"
   git worktree add -q -b f "$state/worktrees/$key/f"
-  (cd "$state/worktrees/$key/f" && echo new > new && git add new && git commit -qm new)
+  (cd "$state/worktrees/$key/f" && echo '# done' >> *.sh && echo note > note && git add ${1:-.} && git commit -qm new)
 }
 case "$2:$how" in
   /*:no-baton) ;;
+  /*:slow-done) put "$state/handoffs/handoff-$name.md"; exec sleep 30 ;;
   /*) put "$state/handoffs/handoff-$name.md"; cost=0.75 ;;
   *:slow) exec sleep 30 ;;
+  *:slow-astray) mkdir .yun; exec sleep 30 ;;
+  *:slow-blocked)
+    echo '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Write","input":{"file_path":"/x/spec.md"}}]}}'
+    echo '{"type":"system","subtype":"permission_denied","tool_name":"Write","tool_use_id":"t1","message":"no"}'
+    printf '{"type":"assis'
+    exec sleep 30 ;;
+  *:uncommitted) job note ;;
   *:silent) exit 1 ;;
   *:cut) cut connection_failed null ;;
   *:limit) cut rate_limit 429 ;;
@@ -148,7 +168,8 @@ printf '{"type":"system","subtype":"init","session_id":"s-%s","permissionMode":"
 printf '{"type":"result","session_id":"s-%s","total_cost_usd":%s,"permission_denials":%s,%s}\n' "$name" "$cost" "$denied" "$end"
 STUB
 printf '#!/bin/sh\n' > "$tmp/bin/buril"
-chmod +x "$tmp/bin/claude" "$tmp/bin/buril"
+printf '#!/bin/sh\necho "$$ $*" > "$FAKE/awake"\nexec /usr/bin/caffeinate "$@"\n' > "$tmp/bin/caffeinate"
+chmod +x "$tmp/bin/claude" "$tmp/bin/buril" "$tmp/bin/caffeinate"
 
 rounds=0
 gate() {
@@ -185,15 +206,15 @@ gate "one item missing" "till no-baton" "FAIL  till  missing baton
 GATE NOT PASSED  2 of 3
 $others
 exit 1"
-gate "a write auto mode blocked" "till blocked" "FAIL  till  ${nothing/missing baton; /}; auto mode blocked: Write /x/spec.md
+gate "a refused write" "till blocked" "FAIL  till  ${nothing/missing baton; /}; denied: Write /x/spec.md
 GATE NOT PASSED  2 of 3
 $others
 exit 1"
-gate "a blocked write the agent worked around" "till around" "FAIL  till  auto mode blocked: Bash mkdir ~/.yun, Write /x/spec.md
+gate "a refused write the agent worked around" "till around" "FAIL  till  denied: Bash mkdir ~/.yun, Write /x/spec.md
 GATE NOT PASSED  2 of 3
 $others
 exit 1"
-gate "a cut does not excuse a blocked write" "till cut-blocked" "FAIL  till  auto mode blocked: Write /x/spec.md
+gate "a cut does not excuse a refused write" "till cut-blocked" "FAIL  till  denied: Write /x/spec.md
 GATE NOT PASSED  2 of 3
 $others
 exit 1"
@@ -221,9 +242,20 @@ gate "a session that never answered" "till silent" "GATE NOT MEASURED  2 of 3 pa
 NOT MEASURED  till  the session ended with no result
 $others
 exit 2"
-gate "a session that never ends" "till slow" "FAIL  till  $nothing; stopped at the 5s ceiling
+gate "a job left uncommitted" "till uncommitted" "FAIL  till  missing commit: total.sh has changes not committed on f
 GATE NOT PASSED  2 of 3
 $others
+exit 1"
+gate "a session that leaves everything done and never ends" "till slow-done" "GATE NOT MEASURED  2 of 3 passed, none failed
+NOT MEASURED  till  stopped at the 5s ceiling
+$others
+exit 2" --ceiling 5
+gate "the ceiling excuses what is missing, not what is misplaced or refused" "till slow
+shelf slow-astray
+post slow-blocked" "FAIL  post  stopped at the 5s ceiling; denied: Write /x/spec.md
+FAIL  shelf  misplaced state: site/.yun; stopped at the 5s ceiling
+GATE NOT PASSED  0 of 3
+NOT MEASURED  till  stopped at the 5s ceiling
 exit 1" --ceiling 5
 
 round="$tmp/gate-stopped"; mkdir -p "$round/memory"
@@ -232,8 +264,14 @@ FAKE="$round" PATH="$tmp/bin:$PATH" BURIL_HOME="$tmp/buril" YUN_HOME="$round/sta
 gate_pid=$!
 for i in 1 2 3 4 5 6 7 8 9; do [ "$(cat "$round"/src/*/*.pid 2>/dev/null | grep -c .)" -eq 3 ] && break; sleep 1; done
 sessions="$(cat "$round"/src/*/*.pid)"
+awake="" flags=""
+[ ! -f "$round/awake" ] || read -r awake flags < "$round/awake"
+verdict "the Mac is kept awake for as long as the gate lives" "-is -w $gate_pid, running" \
+  "$flags, $(kill -0 "$awake" 2>/dev/null && echo running)"
 kill -TERM "$gate_pid"; wait "$gate_pid" 2>/dev/null; sleep 1
 verdict "stopping the gate stops its three sessions" "3 started, none left" \
   "$(grep -c . <<< "$sessions") started, $(ps -o pid= -p "$(paste -sd, - <<< "$sessions")" | grep -c . | sed 's/^0$/none/') left"
+
+verdict "and may sleep once it stops" gone "$(kill -0 "$awake" 2>/dev/null || echo gone)"
 
 exit "$failed"
