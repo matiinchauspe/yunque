@@ -305,7 +305,13 @@ ok has been committed, below:
   nothing downstream catches it. A resume asks the same of the `prior` its `resumed` entry names:
   a run that skipped that merge leaves the prior branch outside the chain, and step 1 then finds
   no tip. Not an ancestor, or the ref unreadable → **stop the walk**, naming the ticket whose branch
-  broke it.
+  broke it. **One case is repaired instead: the run resumed in place**, and its work is committed
+  with nothing left loose. Its branch was cut before the chain moved on, so it cannot hold the base.
+  Dispatch it as step 2's resume under a fresh `name`, `prior` its branch, the `resumed` entry
+  first and the last run's report quoted: this run merges the work onto the current base and gates
+  it there. Attended, its package says to leave a merge that conflicted uncommitted, so the human
+  sees how it was resolved. Take it back through this step; attended, it skips the human's stop
+  where it left nothing uncommitted and every criterion accounted for.
 - **Commits** — does anything sit between that base and the branch? A branch level with its base
   built nothing, and resolving its ticket would record work that is not there. Nothing → **skip**.
 
@@ -373,10 +379,11 @@ Done when the pass has chained, parked, skipped, stopped, or waits on the human'
   left it: each row of `git -C <repo> worktree list` whose branch is under `aw/<slug>/` and that is
   not marked `prunable`, and any other a run reported — a sandbox's may be missing from that list,
   and one whose run could not take its `name` is there under another branch. Removing all of these is
-  theirs to do, the deliverable's once they have run it. The list's first row, the main checkout,
-  stays, and so does `<repo>` where runs built inline in it. Where a link had its own workspace and
-  it is gone, say plainly that it was pruned and that its branch is still there, or a reader will
-  take the missing directory for lost work.
+  theirs to do, the deliverable's once they have run it. Mark each one where `git status --porcelain`
+  shows changes: they exist nowhere else, and removing it loses them. The list's first row, the main
+  checkout, stays, and so does `<repo>` where runs built inline in it. Where a link had its own
+  workspace and it is gone, say plainly that it was pruned and that its branch is still there, or a
+  reader will take the missing directory for lost work.
 - **The deliverable, running** — where its workspace is still standing, offer to start it there by
   whatever entry point the repo declares for running itself, and start it only on a yes. Where that
   workspace is gone or the repo declares no such entry point, say which rather than guess.
@@ -392,9 +399,9 @@ Done when the pass has chained, parked, skipped, stopped, or waits on the human'
   there rather than in the repo, and a declined ticket left no branch to delete; a resume whose
   branches none holds the others, naming them all, since deleting all but one makes it takeable.
 - **Every ticket parked**, with its question, its recommendation, its branches, and their
-  workspaces where they still stand — evidence only, since the resume runs fresh from the branch;
-  then every ticket waiting on that answer, as **waiting on your answer in #NN** — apart from the stranded,
-  since an answer frees them.
+  workspaces where they still stand — evidence only where clean, since the resume then runs fresh
+  from the branch; then every ticket waiting on that answer, as **waiting on your answer in #NN** —
+  apart from the stranded, since an answer frees them.
 - **Every ticket left stranded**, each with the root its edges lead to. A quiet strand reads as a
   delivery.
 - **Loose paths let through** — each one a ticket's body named, with that ticket.

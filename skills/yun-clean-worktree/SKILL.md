@@ -34,15 +34,12 @@ unmerged one, which gets asked about.
 Three worktrees count as unmerged even with a proof: the one this session is open in, one that is
 **in use**, and one with another worktree inside it, which the removal would delete too.
 
-A worktree is **in use** when any of these holds:
+A worktree is **in use** when either holds:
 
 - A file in it changed within the last hour.
 - A running process has a path inside it: as its working directory or an open file
   (`lsof +D <path>` prints it; its exit code says nothing), or in its command (`ps -axww`), your
   own check aside.
-- It is a **chained link** — a walk's branch (step 1) whose ticket is resolved — and another
-  implementation ticket of its feature is open: the walk may still work from it with no process
-  there. A walk's branch recorded as "no ticket" counts too, since nothing shows its walk ended.
 
 ## Steps
 
@@ -92,11 +89,15 @@ A worktree is **in use** when any of these holds:
    there are any. Warn when it is in use, saying by what, when another worktree is inside it, naming
    that one and its uncommitted files, and when its commits exist only here — the branch survives the
    removal, but a lost disk takes it.
-   Recommend delete or keep, with the reason: a worktree in use, or whose uncommitted files are the
-   only copy of its work, is a keep. Once no implementation ticket of the feature is open, the
-   newest chained link, whose branch holds the other resolved ones, is a keep too while no proof
-   holds: a human runs the finished work there before merging it. An older one is then a delete,
-   since the newest contains it, unless a reason above keeps it.
+   Recommend delete or keep, with the reason. A worktree in use, or whose uncommitted files are the
+   only copy of its work, is a keep. With no proof, a walk's branch (step 1) recorded as "no ticket"
+   is a keep too, since nothing shows whether its walk ended, and a **chained link**, a walk's branch
+   whose ticket is resolved, goes by its feature's other implementation tickets:
+   - **One is open** → keep: the walk may still work from it with no process there.
+   - **None is open** → keep the newest link, whose branch holds the other resolved ones: a human runs
+     the finished work there before merging it. Delete an older one that nothing above keeps, since
+     the newest contains it.
+
    Then ask: delete it or keep it. On delete, remove it as in step 2. When another worktree is
    inside it, end that same command with `&& git -C <its repo> worktree prune` for that one: its
    registration outlives its folder and keeps its branch from being checked out again.
