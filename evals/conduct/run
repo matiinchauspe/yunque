@@ -329,7 +329,7 @@ check_case() {
     read -r kw repo commit < <(grep '^repo ' "$case/case")
     [ -n "${commit:-}" ] || { echo "repo line pins no commit"; return 1; }
     git -C "$(repo_dir "$repo")" cat-file -e "$commit^{commit}" 2>/dev/null \
-      || { echo "$(repo_dir "$repo") does not hold $commit — sync it first"; return 3; }
+      || { echo "$(repo_dir "$repo") does not hold $commit — clone the repo there, or fetch if it is already there"; return 3; }
   fi
 }
 

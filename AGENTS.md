@@ -12,8 +12,8 @@ harness drives **Claude Code** and **Cursor** (both consume the open `SKILL.md` 
    `repos/<repo>/`, the agent loads that project's skills and NOT the harness.
    You don't go into the repo: you bring the repo into the workspace.
 
-2. **Repos enter through the `yun-sync-repo` skill.**
-   Cloned into `repos/<name>/` (gitignored), each with its own `.git`.
+2. **Repos enter as full clones in `repos/<name>/`** (gitignored).
+   `git clone <url> repos/<name>`, without `--depth`: worktrees need the full history.
 
 3. **Parallelism goes through the `yun-spawn-worktree` skill.**
    Worktrees live outside the repo, in `$YUN_HOME/worktrees/<project>/<task>/`. An agent can
@@ -36,7 +36,6 @@ Index of the current harness (name — when to reach for it):
 
 | Skill | When | Invocation |
 | ----- | ---- | ---------- |
-| `yun-sync-repo` | Bring an external repo into the workspace | user |
 | `yun-spawn-worktree` | Spawn an isolated worktree so parallel work never collides | auto |
 | `yun-clean-worktree` | Sweep the worktrees — remove the merged ones, ask about the rest | user |
 | `yun-write-agent-docs` | Author or edit a skill, a contract or AGENTS.md — the quality bar | auto |
@@ -158,7 +157,7 @@ directory name must match the skill name (Agent Skills spec).
   term in place of strict verb-noun, when splitting it would cost invocation reliability —
   e.g. `yun-tdd` (the `TDD` leading word) or `yun-research`. Reach for this rarely; the default
   is verb-noun.
-- Examples: `yun-sync-repo`, `yun-spawn-worktree`, `yun-clean-worktree`, `yun-list-repos`.
+- Examples: `yun-spawn-worktree`, `yun-clean-worktree`, `yun-write-spec`.
 
 ## What this repo versions
 

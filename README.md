@@ -16,7 +16,7 @@ your agent harness (skills, rules, flows) decoupled from any single project. You
 whatever repo you want inside and work it with YOUR harness — not the other way around.
 
 > [!IMPORTANT]
-> As of 2026-12-27: 25 skills over eight shared contracts work, and the planning-to-build chain
+> As of 2026-12-28: 24 skills over eight shared contracts work, and the planning-to-build chain
 > closes end to end. Not built yet: an unattended path for `yun-review-work`, so a dispatched run
 > is reviewed before the next one is chained onto it. Fit for daily use on real projects.
 
@@ -55,7 +55,7 @@ Then the rule the whole thing rests on:
 Open it in `repos/<project>/` and the agent loads *that project's* skills; the harness never
 loads. You don't go into the repo — you bring the repo into the workspace.
 
-To verify it took, your agent should list 25 skills prefixed `yun-`.
+To verify it took, your agent should list 24 skills prefixed `yun-`.
 
 If you will edit the harness itself, turn on its pre-commit hook, which runs the `lenses/` suite
 over the staged tree:
@@ -67,8 +67,8 @@ git config core.hooksPath .githooks
 ## How to use it (the flow)
 
 1. Open your agent from the **root** of this workspace → the harness loads and rules.
-2. **Bring a repo in:** `yun-sync-repo <url|name>` → clones into `repos/<name>/`
-   (gitignored, its own `.git`).
+2. **Bring a repo in:** `git clone <url> repos/<name>` → a full clone, gitignored, with
+   its own `.git`. Skip `--depth`: worktrees need the full history.
 3. **Work it with the harness.** Small and settled → `yun-implement` builds it test-first
    (`yun-tdd`), then `yun-review-work` stress-tests it. Large or foggy → plan first:
    `yun-grill-plan` → `yun-write-spec` → `yun-slice-plan`, then `yun-build-plan` walks the sliced
@@ -86,12 +86,11 @@ not land → `/yun-show-me`.
 
 ### Skills you type
 
-Ten skills run only when you type them; the other fifteen fire on their own when the work
+Nine skills run only when you type them; the other fifteen fire on their own when the work
 calls for them.
 
 | Skill | When |
 | ----- | ---- |
-| `/yun-sync-repo` | Bring an external repo into the workspace |
 | `/yun-chart-course` | Chart work too big for one session as a map of decisions |
 | `/yun-build-plan` | Build a sliced plan to completion, leaving one branch to review |
 | `/yun-write-handoff` | Compact a session into a baton for the next agent |

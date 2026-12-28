@@ -10,7 +10,6 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
 
 ## Skills
 
-- `yun-sync-repo/` — brings a repo into the workspace (clones into `repos/<name>/`).
 - `yun-spawn-worktree/` — spawns an ephemeral git worktree of the project's repo on its own branch
   (`$YUN_HOME/worktrees/<project>/<task>/`), so parallel agents never collide. The light isolation rung —
   creates only; the caller tears it down.
