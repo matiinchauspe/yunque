@@ -3,7 +3,6 @@
 set -uo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
-# A git hook exports GIT_DIR, and these tests would then write into the real repo.
 unset $(git rev-parse --local-env-vars)
 tmp="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$tmp"' EXIT
@@ -178,8 +177,8 @@ gate() {
   mkdir -p "$round/memory"
   printf 'root = "%s/memory"\n' "$round" > "$tmp/buril/config.toml"
   printf '%s\n' "$broken" > "$round/break"
-  out="$(FAKE="$round" PATH="$tmp/bin:$PATH" BURIL_HOME="$tmp/buril" YUN_HOME="$round/state" \
-    "$here/box-gate" --dir "$round/src" "$@" 2>&1)"
+  out="$(FAKE="$round" PATH="$tmp/bin:$PATH" BURIL_HOME="$tmp/buril" YUN_HOME="${state_home:-$round/state}" \
+    "${scripts:-$here}/box-gate" --dir "$round/src" "$@" 2>&1)"
   code=$?
   verdict "$name" "$want" "$(printf '%s\n' "$out" | grep -E '^(PASS|FAIL|NOT|GATE)' |
     sed -E 's/  \(\$[^)]*\)$//; s/-[0-9]{4}-[0-9]{6}//g; s|/[^ ]*/src/[^/]*/||' | LC_ALL=C sort; echo "exit $code")"
@@ -194,9 +193,10 @@ verdict "a run's line says what its session cost, both turns together" "3" "$(gr
 
 args() { sed -E 's/-[0-9]{4}-[0-9]{6}$//' "$round/args-till"; }
 verdict "a run opens in a folder its key is not named after" kiosk "$(basename "$(args | sed -n 1p)")"
+auto="$(printf '%s\n' --permission-mode auto --output-format stream-json --verbose)"
+options() { args | awk 'NR == 1 { cwd = $0; next } $0 == cwd { exit } $0 == "--permission-mode" { on = 1 } on'; }
 verdict "a run loads this branch, its usage rules and auto mode, and no other permission" \
-  "$(printf '%s\n' --plugin-dir "$(cd "$here/.." && pwd)" --permission-mode auto --append-system-prompt "$("$here/usage-rules")" --output-format stream-json --verbose)" \
-  "$(args | awk 'NR == 1 { cwd = $0; next } $0 == cwd { exit } $0 == "--plugin-dir" { on = 1 } on')"
+  "$(printf '%s\n' "$auto" --plugin-dir "$(cd "$here/.." && pwd)" --append-system-prompt "$("$here/usage-rules")")" "$(options)"
 verdict "the baton's turn continues the run's session" s-till "$(args | awk 'on { print; exit } $0 == "--resume" { on = 1 }')"
 
 others="PASS  post
@@ -257,6 +257,50 @@ FAIL  shelf  misplaced state: site/.yun; stopped at the 5s ceiling
 GATE NOT PASSED  0 of 3
 NOT MEASURED  till  stopped at the 5s ceiling
 exit 1" --ceiling 5
+
+yunque="$tmp/yunque"
+put "$yunque/AGENTS.md" '<!-- yunque:usage -->
+contracts in `skills/_yun-shared/`
+<!-- /yunque:usage -->'
+put "$yunque/skills/_yun-shared/state.md"
+put "$yunque/skills/yun-tdd/SKILL.md"
+cp -R "$here" "$yunque/scripts"
+git init -q -b global "$yunque"
+commit "$yunque" README.md
+scripts="$yunque/scripts" state_home="$tmp/installed"
+export FAKE_YUNQUE="$yunque"
+fragua() { YUN_HOME="$state_home" "$here/box-fake-fragua" "$@"; }
+
+refused() {
+  gate "$1" "" "exit 2" --installed
+  verdict "  saying why" "box-gate: $2. Install it with: $scripts/box-setup --fragua <binary>" "$out"
+  verdict "  and spending nothing" "" "$(cat "$round"/args-* 2>/dev/null; ls "$round/src" 2>/dev/null)"
+}
+at="$(git -C "$yunque" rev-parse HEAD)"
+refused "Yunque not installed" "Yunque is not installed: there is no $state_home/.fragua/lock"
+fragua install --dev "$yunque"
+refused "Yunque installed with --dev" "Yunque is installed with --dev, linked to $yunque"
+
+fragua install --version "$at"
+gate "three good runs of an installed Yunque" "" "GATE PASSED  3 of 3
+PASS  post
+PASS  shelf
+PASS  till
+exit 0" --installed
+verdict "an installed run is handed neither the branch nor its usage rules" "$auto" "$(options)"
+verdict "nor is any turn of any run" "" "$(grep -hE '^--(plugin-dir|append-system-prompt)' "$round"/args-*)"
+
+echo edited >> "$HOME/.claude/skills/yun-tdd/SKILL.md"
+refused "an installed skill edited since" "the installed yun-tdd is not what commit ${at:0:7} ships"
+fragua install --version "$at"; rm -r "$HOME/.claude/skills/_yun-shared"
+refused "an installed skill deleted since" "the installed _yun-shared is not what commit ${at:0:7} ships"
+fragua install --version "$at"; put "$HOME/.claude/skills/yun-old/SKILL.md"
+refused "a skill the commit does not ship" "the installed yun-old is not what commit ${at:0:7} ships"
+fragua install --version "$at"; rm "$HOME/.claude/CLAUDE.md"
+refused "the usage rules gone" "the usage rules in $HOME/.claude/CLAUDE.md are not what commit ${at:0:7} ships"
+fragua install --version "$at"; commit "$yunque" README.md newer
+refused "Yunque installed at another commit" "Yunque is installed at $at, and this checkout is at $(git -C "$yunque" rev-parse HEAD)"
+unset scripts state_home
 
 round="$tmp/gate-stopped"; mkdir -p "$round/memory"
 printf '%s\n' "till slow" "shelf slow" "post slow" > "$round/break"

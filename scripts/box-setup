@@ -3,6 +3,13 @@
 set -uo pipefail
 
 [ "$(id -un)" = fragua-test ] || { echo "box-setup: run it as fragua-test; it changes the user's own settings" >&2; exit 2; }
+fragua=""
+case "$#:${1:-}:${2:-}" in
+  0:*) ;;
+  2:--fragua:/*) fragua="$2"
+    { [ -f "$fragua" ] && [ -x "$fragua" ]; } || { echo "box-setup: $fragua is not a program" >&2; exit 2; } ;;
+  *) echo "usage: box-setup [--fragua <absolute path of the binary>]" >&2; exit 2 ;;
+esac
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 settings="$HOME/.claude/settings.json"
 export PATH="$HOME/.local/bin:$PATH:/opt/homebrew/bin"
@@ -49,10 +56,29 @@ if jq '.permissions.defaultMode = "auto"' "$settings" > "$tmp/settings" 2> "$tmp
 else
   bad "settings.json is not valid JSON: $settings"
 fi
-[ ! -e "$HOME/.claude/CLAUDE.md" ] || bad "~/.claude/CLAUDE.md exists: personal rules would reach the runs"
+
+skill=yunque:yun-implement from="$root"
+if [ -z "$fragua" ]; then
+  set -- --plugin-dir "$root"
+  [ ! -e "$HOME/.claude/CLAUDE.md" ] || bad "~/.claude/CLAUDE.md exists: its rules would reach the runs. If Yunque is installed, pass --fragua <binary>"
+else
+  set --
+  skill=yun-implement from="$HOME/.claude/skills"
+  own="$(awk '
+    $0 == "<!-- fragua:yunque -->" { inside = 1 }
+    inside { held = held $0; if ($0 == "<!-- /fragua:yunque -->") { inside = 0; held = "" } next }
+    { print }
+    END { print held }' "$HOME/.claude/CLAUDE.md" 2>/dev/null | tr -d '[:space:]')"
+  [ -z "$own" ] || bad "~/.claude/CLAUDE.md holds more than Yunque's block: personal rules would reach the runs"
+  if [ "$failed" -ne 0 ]; then echo "NOT READY  Yunque was not installed"; exit 1; fi
+  if ! "$fragua" install --version "$(git -C "$root" rev-parse HEAD)" > "$tmp/install" 2>&1; then bad "fragua install: $(cat "$tmp/install")"
+  elif ! why="$("$root/scripts/box-installed" 2>&1)"; then bad "after the install, $why"
+  else ok "$(sed -n 1p "$tmp/install")"; fi
+  if [ "$failed" -ne 0 ]; then echo "NOT READY"; exit 1; fi
+fi
 
 # `claude auth status` accepts any token, so only a real message proves the login.
-(cd "$tmp" && claude -p "Reply with the word ok." --plugin-dir "$root" --output-format stream-json --verbose) < /dev/null > "$tmp/hello" 2> "$tmp/hello.err"
+(cd "$tmp" && claude -p "Reply with the word ok." "$@" --output-format stream-json --verbose) < /dev/null > "$tmp/hello" 2> "$tmp/hello.err"
 hello() { jq -r "$1" "$tmp/hello" 2>/dev/null | sed -n 1p; }
 if [ "$(hello 'select(.type == "result") | .is_error')" != false ]; then
   bad "claude does not answer: $(hello 'select(.type == "result") | .result')$(tail -1 "$tmp/hello.err")"
@@ -60,9 +86,9 @@ else
   ok "claude answers"
   mode="$(hello 'select(.subtype == "init") | .permissionMode')"
   if [ "$mode" = auto ]; then ok "a session opens in auto mode"; else bad "a session opens in $mode mode"; fi
-  if [ -n "$(hello 'select(.subtype == "init") | .skills[] | select(. == "yunque:yun-implement")')" ]; then ok "the branch's skills load"
-  else bad "the skills of $root do not load"; fi
+  if [ -n "$(hello "select(.subtype == \"init\") | .skills[] | select(. == \"$skill\")")" ]; then ok "the skills in $from load"
+  else bad "the skills in $from do not load"; fi
 fi
 
 [ "$failed" -eq 0 ] || { echo "NOT READY"; exit 1; }
-echo "READY  next: $root/scripts/box-gate"
+echo "READY  next: $root/scripts/box-gate${fragua:+ --installed}"

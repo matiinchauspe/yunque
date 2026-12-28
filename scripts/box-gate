@@ -9,10 +9,12 @@ die() { echo "box-gate: $1" >&2; exit 2; }
 
 dir="$HOME/yunque-gate"
 ceiling=3600
+installed=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --dir) dir="${2:-}"; shift 2 || die "--dir needs a folder" ;;
     --ceiling) ceiling="${2:-}"; shift 2 || die "--ceiling needs a number of seconds" ;;
+    --installed) installed=1; shift ;;
     --) shift; break ;;
     *) die "unknown argument $1" ;;
   esac
@@ -21,7 +23,12 @@ case "$dir" in /*) ;; *) die "--dir needs an absolute path" ;; esac
 case "$ceiling" in '' | *[!0-9]*) die "--ceiling needs a number of seconds" ;; esac
 
 for need in claude buril jq git caffeinate; do command -v "$need" >/dev/null || die "$need is not on the PATH"; done
-rules="$("$here/usage-rules")" || exit 2
+if [ -n "$installed" ]; then
+  why="$("$here/box-installed" 2>&1)" || die "$why. Install it with: $here/box-setup --fragua <binary>"
+else
+  rules="$("$here/usage-rules")" || exit 2
+  set -- --plugin-dir "$root" --append-system-prompt "$rules" "$@"
+fi
 config="${BURIL_HOME:-$HOME/.buril}/config.toml"
 memory="$(sed -n 's/^root = "\(.*\)"/\1/p' "$config" 2>/dev/null)"
 [ -n "$memory" ] || die "no memory root in $config"
@@ -68,7 +75,7 @@ run() {
   chmod +x "$file"
   git add . && git commit -qm "feat: add $file"
 
-  set -- --plugin-dir "$root" --permission-mode auto --append-system-prompt "$rules" --output-format stream-json --verbose "$@"
+  set -- --permission-mode auto --output-format stream-json --verbose "$@"
   last="$log-1.jsonl"
   why="$(session "$last" "$log.pid" -p "$job
 
@@ -90,8 +97,8 @@ It is settled, and nobody can answer questions here, so take it to the end witho
       | "the session was cut: \(.api_error)"' "$last")"
     [ -n "$(result .type "$last")" ] || cut="the session ended with no result"
   fi
-  # The result lists every denial, but a session stopped before its result leaves only the
-  # events, which carry no input, and a last line cut in half.
+  # A session stopped before its result leaves only events, with no input in a denial and a
+  # half-cut last line.
   blocked="$(cat "$log"-*.jsonl | jq -Rrn '[inputs | fromjson? | objects]
     | (map(.message?.content? | arrays | .[] | select(.type? == "tool_use") | {key: .id, value: .input}) | from_entries) as $input
     | .[]
