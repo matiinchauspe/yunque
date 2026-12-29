@@ -9,9 +9,9 @@ A **wizard** is a bash script that walks a human, step by step, through a manual
 
 The delightful UX is already solved by [template.sh](template.sh): stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the `STAGES` marker is identical in every wizard; that consistency is the point: never hand-edit it.
 
-A wizard is ephemeral by default: built for one run, saved to `$YUN_HOME/wizards/<project>/<slug>.sh` (`$YUN_HOME` resolves through `../_yun-shared/state-convention.md`), deleted when the job's done. Only when the user asks for a repeatable setup path that should live in the repo: copy it into the repo's `scripts/`, commit it there, and link it from the README.
+A wizard is ephemeral by default: built for one run, saved to `$YUN_HOME/wizards/<project>/<slug>.sh` (`$YUN_HOME` resolves through `../_yun-shared/state-convention.md`, `<project>` through `../_yun-shared/memory-convention.md`), deleted when the job's done. Only when the user asks for a repeatable setup path that should live in the repo: copy it into the repo's `scripts/`, commit it there, and link it from the README.
 
-**No human in the session — a dispatched run (`skills/yun-implement/SKILL.md` "Dispatched runs")** — stop and report the manual step instead of authoring a wizard. A wizard waits on someone to click and paste; one left waiting is worse than naming the blocker.
+**No human in the session — a dispatched run ([`yun-implement`](../yun-implement/SKILL.md), "Dispatched runs")** — stop and report the manual step instead of authoring a wizard. A wizard waits on someone to click and paste; one left waiting is worse than naming the blocker.
 
 ## Process
 
@@ -43,7 +43,7 @@ Hold the bar the template sets: open the URL before asking for its value, use `a
 - `bash -n <script>`; run `shellcheck` if available.
 - `chmod +x <script>`.
 - Don't run it end-to-end yourself: it opens browsers and blocks on human input. Trace it statically instead: every value from step 1 is captured and lands where step 1 said, and every `set_secret` name exactly matches a `secrets.*` reference in CI.
-- Tell the user to run it from the root of the checkout the work runs in (`repos/<project>`, or its worktree under `.worktrees/<project>/<task>/`), since `ENV_FILE="${ENV_FILE:-.env}"` is relative to the working directory, and to call the script by its absolute path so one command works from either: `cd <checkout> && bash <absolute path of the script>` (in Claude Code, with the `!` prefix). If it's a repeatable setup path the user asks for, copy it into the repo's `scripts/`, commit it there, and link it from the README so the next person runs the script instead of asking an AI.
+- Tell the user to run it from the root of the checkout the work runs in (the project's repo, or its worktree under `$YUN_HOME/worktrees/<project>/<task>/`), since `ENV_FILE="${ENV_FILE:-.env}"` is relative to the working directory, and to call the script by its absolute path so one command works from either: `cd <checkout> && bash <absolute path of the script>` (in Claude Code, with the `!` prefix). If it's a repeatable setup path the user asks for, copy it into the repo's `scripts/`, commit it there, and link it from the README so the next person runs the script instead of asking an AI.
 
 ## Attribution
 

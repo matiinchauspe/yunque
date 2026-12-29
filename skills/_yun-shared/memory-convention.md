@@ -1,8 +1,9 @@
 # Memory convention
 
 Shared contract for every `yun-*` skill that needs to remember or recall across
-sessions. A skill declares **intent** — `persist` or `recall` — and this file
-maps that intent to whatever mechanism the running agent actually has.
+sessions, and for a person's own request to remember something about a project. A skill
+declares **intent** — `persist` or `recall` — and this file maps that intent to whatever
+mechanism the running agent actually has.
 
 ## Rules
 
@@ -18,40 +19,40 @@ maps that intent to whatever mechanism the running agent actually has.
 
 ## Mechanism
 
+`<root>` is Buril's: the `root` in `${BURIL_HOME:-~/.buril}/config.toml`. No such file → `~/memory`,
+the name other files use for it.
+
 The agent resolves intent to the first mechanism it has, in order:
 
 ```
 persist(digest, topic, project):
-  1. ~/memory/<project>/ exists → the files.
+  1. <root>/<project>/ exists → the files.
   2. A persistent-memory capability is available in the session AND can scope to
      `project` → use it, scoped to `project`.
   3. Else → the files, creating the folder.
   4. Else → skip.
 
-recall(query, project):  ~/memory/<project>/ exists → the files; else capability; else none.
+recall(query, project):  <root>/<project>/ exists → the files; else capability; else none.
 ```
 
-- **`~/memory` stands for Buril's root**: the `root` in `${BURIL_HOME:-~/.buril}/config.toml`. No such
-  file → literally `~/memory`.
 - **The folder is the switch**, so a project that has one stays on the files even with a capability
   loaded. An explicit choice by the person overrides the ladder and splits that project's memory:
   tell them a normal recall will not see that note.
-- **Capability** = any persistent-memory tool the agent has loaded (an MCP memory
-  server, a native store, whatever). Use its project field, and **confirm the scope it lands on is
-  `project`** — one that infers its scope from the working directory resolves to the *workspace*,
-  since AGENTS.md rule 1 keeps every session at the root. A scope you cannot set to `project` is a
-  **failed step 2**: fall through to the files, which scope by path.
+- **Capability** = any persistent-memory tool the agent has loaded, such as an MCP memory server,
+  **whose project field you can set to `project`**. One that takes its scope from the working
+  directory, as the agent's own auto-memory does, is a **failed step 2**, even with the session open
+  in the project's own folder: a session in another folder would never find the note. Fall through
+  to the files, which scope by path.
 - **An empty `recall` is not proof of absence.** A long, specific query returns nothing where one
   short distinctive term returns the answer. Retry with the shortest distinctive term before
   concluding nothing is stored.
 
 ## The files
 
-`~/memory` is one folder for every checkout and every agent, in
+`<root>` is one folder for every checkout and every agent, in
 [Buril's entry format](https://github.com/matiinchauspe/buril/blob/main/docs/entry-format.md).
 Each digest is an immutable **entry** under `<project>/entries/`; each topic has a **page**,
-`<project>/<topic>.md`, compiled from its entries to say what holds today. A folder name starts with
-a letter or digit, so `_workspace` files as `workspace`.
+`<project>/<topic>.md`, compiled from its entries to say what holds today.
 
 | | `buril` on the PATH and its config exists | otherwise |
 |---|---|---|
@@ -73,15 +74,29 @@ back whole as a new entry that `supersedes` the one you recalled. Its newest ent
 the page only paraphrases it, and search does not rank by date. Read it with:
 
 ```
-rg -l '^topic: <topic>$' ~/memory/<project>/entries | sort | tail -1
+rg -l '^topic: <topic>$' <root>/<project>/entries | sort | tail -1
 ```
 
 ## Project resolution
 
 ```
-project = the synced repo the work targets   →  repos/<name>  ⇒  <name>
-          the harness itself                  →  the workspace repo's own name
-          tied to no repo at all              →  _workspace
+project = the repo the work targets   →  its key
+          the harness itself          →  yunque
+          tied to no repo at all      →  _workspace (`workspace` as a memory project)
+```
+
+**The key** is the repo's name in its `origin` remote, or the name of its main checkout's folder when
+it has no `origin`, in the form every home accepts: lower case, starting with a letter or digit. Take
+what this command prints: the folder the session is open in can carry another name, and in a worktree
+it does.
+
+```
+common="$(git -C "<repo>" rev-parse --path-format=absolute --git-common-dir)" &&
+  from="$(git -C "<repo>" remote get-url origin 2>/dev/null || dirname "$common")" &&
+  name="$(basename "${from##*:}" .git)" &&
+  key="$(printf '%s\n' "$name" | LC_ALL=C tr A-Z a-z |
+    LC_ALL=C sed -E 's/[^a-z0-9._-]+/-/g; s/^[^a-z0-9]+//')" &&
+  echo "${key:-repo-$(printf %s "$name" | cksum | cut -d' ' -f1)}"
 ```
 
 **The subject decides the project, not the session.** A note about the harness itself — a skill

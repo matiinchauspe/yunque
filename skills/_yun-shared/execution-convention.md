@@ -42,9 +42,10 @@ isolate(ticket, project, base?, name?, prior?):  the workspace the run happens i
      trunk lacks (`git rev-list --count <trunk>..origin/develop` above 0), else the trunk; the
      trunk is `origin/main`, else `origin/master`, and a `develop` with no trunk beside it is the
      mainline. A `develop` not ahead of its trunk is abandoned or freshly released, and the trunk
-     already holds all of it. A repo with no remote reads the local branches of the same names,
-     and with none of them the run stops and asks for a base. It is read without fetching, and
-     never from `origin/HEAD`, which can name `main` in a repo whose work happens on `develop`.
+     already holds all of it. Where none of those three `origin/` refs exists, whether or not
+     the repo has a remote, the local branches of the same names stand in, and with none of them
+     the run stops and asks for a base. It is read without fetching, and never from
+     `origin/HEAD`, which can name `main` in a repo whose work happens on `develop`.
      The source checkout's HEAD is a base only when someone names it: no work happens there, so
      it shows where that checkout was last left, not what the run wants.
      When that HEAD is on another branch, the report names it beside the mainline it cut from.
@@ -81,7 +82,7 @@ isolate(ticket, project, base?, name?, prior?):  the workspace the run happens i
          tier-1 capability here, so the ladder degrades. Every rung hands up the same artifact;
          only the degree of isolation around it varies.
   2. Else → an isolated git worktree on its own named branch, cut from `base`, under
-         .worktrees/<repo>/<task>/ , via yun-spawn-worktree — where `name` is that skill's
+         $YUN_HOME/worktrees/<project>/<task>/ , via yun-spawn-worktree — where `name` is that skill's
          `<task>`, which names the worktree dir and the branch alike. Filesystem isolation
          without a container, the lighter rung.
   3. Else → inline in the host working tree, on its own named branch cut from `base` and

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="${1:-$(cd "$here/.." && pwd)}"
+
+"$here/../scripts/usage-rules" "$root" 2>&1 >/dev/null || exit $?
+echo "CLEAN  AGENTS.md has one usage region"

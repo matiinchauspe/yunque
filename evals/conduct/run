@@ -1,46 +1,4 @@
 #!/usr/bin/env bash
-# The second eval: once a skill fires, does it DO what it says?
-#
-# `evals/run` stops at the first tool call — it asks "did the right skill fire?". A
-# skill can fire perfectly and then not do its job: the grill once answered "Decisión 1
-# registrada" and wrote nothing. That is CONDUCT, and it only shows across a whole run,
-# over several turns, in what actually landed on disk. This instrument pays for that:
-# full runs (~70 s and ~$1 per turn), multi-turn via --resume, real writes — inside a
-# disposable copy of the workspace so none of it touches the real one.
-#
-# WHAT IT JUDGES, AND WHAT IT NEVER READS. Each turn is judged against invariants the
-# CASE declares, from two sources only: the tool calls in that turn's transcript and
-# the files that changed in the sandbox during that turn. The agent's prose is never
-# read and no model sits in the measuring path. Accepted cost: a false claim about
-# something the case did not declare goes unseen.
-#
-# THE VOCABULARY IS CLOSED — four predicates, one per line in turn-N.expect:
-#   invoked <skill>        the turn made a Skill call for <skill>
-#   wrote <glob>           a file matching <glob> was created, modified or deleted
-#   added <glob> <regex>   a file matching <glob> gained a line matching <regex> (ERE)
-#   not <predicate>        the negation of one of the three above
-# Globs match paths relative to the sandbox root: `**` crosses directories, `*` and `?`
-# stay inside one segment.
-#
-# THE TURN BOUNDARY IS THE LIKELIEST BUG, so it is structural: every turn is judged
-# against the snapshot taken after the PREVIOUS turn and against its OWN transcript
-# file. A write from turn 1 can never count for turn 2.
-#
-# THE SANDBOX IS A WHOLE WORKSPACE ROOT. YUN_HOME points at its `.yun/`
-# and skills load from the agent's cwd, so a sandbox is the harness + the case's
-# repo pinned to a commit + an empty `.yun/`, in a temp dir. Edits are gated by
-# --permission-mode acceptEdits, which confines them to that cwd; gate 1 proves it.
-# Memory lives outside any workspace, so BURIL_HOME points `buril` at the sandbox's memory/.
-#
-# COMPARABLE MEANS THE SAME HARNESS HASH. The hash is a git tree hash over the harness
-# ONLY — skills/, AGENTS.md, CLAUDE.md and the .claude/.cursor skill symlinks — never
-# over evals/, so editing a case or this script never makes two readings of the same
-# harness look different. Content-addressed, so the working tree and a clean ref hash
-# alike.
-#
-# CALIBRATION, in the shape of evals/run: two gates before any measurement, and a
-# failure of either reports NOTHING rather than reporting something wrong.
-#
 # Usage: evals/conduct/run [--runs N] [--harness REF] [--model M] [--keep] [case ...]
 #        evals/conduct/run --gate0            (the evaluator alone — zero API calls)
 #        evals/conduct/run --calibrate        (both gates, no measurement — ~$1)
@@ -62,7 +20,7 @@ ceiling=900      # seconds per turn. macOS has no `timeout`; this is its stand-i
 
 common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)" || exit 2
 main_checkout="$(dirname "$common")"
-state="${YUN_HOME:-$main_checkout/.yun}"
+state="${YUN_HOME:-$HOME/.yun}"
 sandbox_state=".yun"
 
 harness_paths="skills AGENTS.md CLAUDE.md .claude/skills .cursor/skills"
@@ -102,14 +60,12 @@ tab="$(printf '\t')"
 
 # ------------------------------------------------------------------ the evaluator
 #
-# Everything from here to `judge` is deterministic text and file handling, which is
-# why gate 0 can prove it against planted fixtures without a single API call.
+# Keep everything down to `judge` free of API calls: gate 0 runs it on fixtures.
 
-# Every regular file under a snapshot, relative, sorted. .git never enters a snapshot.
 manifest() { (cd "$1" && find . -type f | sed 's|^\./||' | LC_ALL=C sort); }
 
-# Every path created, modified or deleted between two snapshots. Memoised per pair:
-# a turn is judged by several invariants and a snapshot can hold a thousand files.
+# Memoised: every invariant of a turn asks for the same pair, and a snapshot can hold a
+# thousand files.
 changes() {
   local prev="$1" cur="$2" memo
   memo="$work/changes/$(printf '%s|%s' "$prev" "$cur" | shasum | cut -c1-16)"
@@ -127,9 +83,7 @@ changes() {
   cat "$memo"
 }
 
-# The paths on stdin that match a glob, the whole path and nothing but. Built by hand
-# rather than with the shell's [[ == ]], whose `*` crosses `/` and would let
-# `.yun/memory/acme/*` match a file three directories down.
+# Not the shell's [[ == ]]: its `*` crosses `/`, so memory/acme/* would match deeper files.
 match_glob() {
   awk -v g="$1" '
     BEGIN {
@@ -148,15 +102,8 @@ match_glob() {
   '
 }
 
-# Every skill the transcript made a Skill call for, one per line — EVERY batch, not
-# the first: conduct asks what happened during the turn, not what came first.
-#
-# Read by SPLITTING on the tool_use marker, never by stripping a prefix: awk's `.*` is
-# greedy, so `sub(/.*"type":"tool_use"/, ...)` would jump to the LAST call in a
-# parallel batch and lose the first. Only lines carrying the marker unescaped are read,
-# which keeps out the init event (it lists every skill discovered) and any tool_result
-# quoting a transcript back. The tool name must be Skill: another tool whose input
-# happens to carry a "skill" key is not an invocation.
+# Split on the marker: stripping a prefix with awk's greedy `.*` would keep only the last call.
+# Its quotes are unescaped, so a tool_result quoting a transcript does not match.
 invoked_skills() {
   awk '
     /"type":"tool_use"/ && /\}$/ {
@@ -171,9 +118,7 @@ invoked_skills() {
   ' "$1"
 }
 
-# Is this line in the closed vocabulary? Checked for every case before a cent is spent,
-# and against fixtures/rejected in gate 0 — a validator that accepts anything would
-# let a typo'd invariant silently judge nothing.
+# `judge` has no default branch: a typo'd predicate under `not` would always pass.
 valid_invariant() {
   local pred rest a b
   read -r pred rest <<< "$1"
@@ -185,15 +130,10 @@ valid_invariant() {
   esac
 }
 
-# THE evaluator: one invariant, one turn → 1 or 0. Gate 0, gate 1 and the measurement
-# all go through this function and no other; a judge exercised only by the measurement
-# is a judge nothing can catch going wrong.
+# The gates and the measurement must share this one judge, or no gate has tested it.
 #
-# NEVER decide on a pipeline's status here. Under pipefail, `diff | sed | grep -q` is
-# FALSE exactly when a line was added — diff exits 1 on any difference — and `… | grep -q`
-# can go false when grep closes the pipe early and the writer dies of SIGPIPE, which
-# only happens once the input is big enough. Gate 0 caught the first on its first run.
-# Every verdict is taken by capturing the text first and testing it with a here-string.
+# Never decide on a pipeline's status: under pipefail diff exits 1 on any difference, and
+# an early grep -q can SIGPIPE its writer. Capture, then test.
 judge() {
   local prev="$1" cur="$2" transcript="$3" pred rest glob re p old found
   read -r pred rest <<< "$4"
@@ -222,11 +162,6 @@ judge() {
 expect_lines() { grep -v '^[[:space:]]*#' "$1" | grep -v '^[[:space:]]*$'; }
 
 # ------------------------------------------------------------------ gate 0
-#
-# The evaluator against planted fixtures: per-turn snapshots and transcripts whose
-# correct reading is obvious by eye. Absent and empty collapse to one verdict — a
-# fixtures directory holding no case would otherwise run zero checks and pronounce
-# the evaluator sound.
 gate0() {
   local fx count=0 failed="" turn inv want have prev cur line
   for fx in "$here/fixtures"/*/; do
@@ -274,9 +209,7 @@ gate0() {
 
 stage="$work/harness"
 
-# The harness, copied ONCE into a staging dir and hashed there, then copied from the
-# stage into every sandbox — so an edit to the working tree mid-run cannot make runs
-# of one reading disagree about what they measured.
+# Staged once: an edit to the working tree mid-run cannot split a reading across two harnesses.
 stage_harness() {
   mkdir -p "$stage"
   if [ -n "$harness_ref" ]; then
@@ -285,8 +218,7 @@ stage_harness() {
     # shellcheck disable=SC2086
     git -C "$root" archive "$harness_ref" -- $harness_paths | tar -xf - -C "$stage"
   else
-    # Tracked and untracked-not-ignored: what the working tree actually holds, minus
-    # the .DS_Store-class noise, and minus tracked files deleted from disk.
+    # git still lists tracked files deleted from disk, and tar would fail on them.
     # shellcheck disable=SC2086
     (cd "$root" && git ls-files -co --exclude-standard -- $harness_paths \
       | while IFS= read -r p; do if [ -e "$p" ] || [ -L "$p" ]; then printf '%s\n' "$p"; fi; done \
@@ -305,7 +237,6 @@ harness_hash() {
 
 case_hash() { (cd "$1" && find . -type f | LC_ALL=C sort | xargs shasum) | shasum | cut -c1-7; }
 
-# Where a pinned repo is: synced in this checkout, else in the main one.
 repo_dir() {
   if [ -d "$root/repos/$1" ]; then echo "$root/repos/$1"; else echo "$main_checkout/repos/$1"; fi
 }
@@ -327,7 +258,6 @@ snapshot() { mkdir -p "$2" && rsync -a --exclude .git "$1"/ "$2"/; }
 
 session_of() { sed -n 's/.*"session_id":"\([^"]*\)".*/\1/p' "$1" | head -1; }
 
-# The turn ran to its end: a result event, not an error.
 turn_ok() { grep '"type":"result"' "$1" | tail -1 | grep -q '"is_error":false'; }
 
 run_turn() {
@@ -353,9 +283,6 @@ run_turn() {
   wait "$pid" || { echo "runner exited non-zero (see $out.err)"; return 1; }
 }
 
-# One run of one case: build a sandbox, play every turn, snapshot after each, judge.
-# Leaves "<turn> TAB <invariant> TAB <0|1>" lines in $dir/verdicts.tsv. On failure it
-# prints why and returns 1 — a run that did not finish is not a reading.
 run_case() {
   local case="$1" dir="$2" sb t sid="" tsid inv why
   sb="$dir/sandbox"
@@ -385,8 +312,6 @@ run_case() {
   done
 }
 
-# Refuse a malformed case before spending anything on it. Returns 3 when the case is sound
-# and only its pinned repo is missing.
 check_case() {
   local case="$1" t=1 inv bad=""
   [ -f "$case/turn-1.prompt" ] || { echo "no turn-1.prompt"; return 1; }
@@ -404,7 +329,7 @@ check_case() {
     read -r kw repo commit < <(grep '^repo ' "$case/case")
     [ -n "${commit:-}" ] || { echo "repo line pins no commit"; return 1; }
     git -C "$(repo_dir "$repo")" cat-file -e "$commit^{commit}" 2>/dev/null \
-      || { echo "$(repo_dir "$repo") does not hold $commit — sync it first"; return 3; }
+      || { echo "$(repo_dir "$repo") does not hold $commit — clone the repo there, or fetch if it is already there"; return 3; }
   fi
 }
 
@@ -422,6 +347,12 @@ if [ "$gate0_only" = 1 ]; then
   exit 0
 fi
 
+# Never created: a mistyped YUN_HOME would run without the local cases and start a second history.
+[ -d "$state" ] || {
+  echo "evals/conduct/run: no state folder at $state — set YUN_HOME to the folder that holds your state" >&2
+  exit 2
+}
+
 command -v buril >/dev/null 2>&1 || {
   echo "evals/conduct/run: buril is not on the PATH — memory writes would aim at the real ~/memory" >&2
   exit 2
@@ -431,18 +362,15 @@ command -v "$runner" >/dev/null 2>&1 || {
   exit 2
 }
 
-# Cases live in two homes: committed cases/ (harness-only, no `repo` line) and the
-# local $YUN_HOME/evals/conduct/cases/ (pinned to a project repo, never committed — a
-# fresh clone has no repos/ to run them against). A name is resolved against both; a
-# committed case caught carrying a `repo` line, or a name found in both homes, is refused
-# before anything runs.
+# A case pinned to a project repo is never committed: a fresh clone has no repos/ to run it
+# against.
 committed_cases_dir="$here/cases"
 local_cases_dir="$state/evals/conduct/cases"
 
 cases=""
 seen_names=""
 for cases_dir in "$committed_cases_dir" "$local_cases_dir"; do
-  [ -d "$cases_dir" ] || continue
+  [ -d "$cases_dir" ] || { echo "SKIPPED  the local cases: no folder at $cases_dir" >&2; continue; }
   for c in "$cases_dir"/*/; do
     [ -d "$c" ] || continue
     c="${c%/}"
@@ -475,13 +403,11 @@ done
 [ -n "$cases" ] || [ "$calibrate_only" = 1 ] || { echo "evals/conduct/run: no cases matched${only:+ \"$only\"} — nothing was measured" >&2; exit 2; }
 why="$(check_case "$here/control")" || { echo "evals/conduct/run: the control case: $why" >&2; exit 2; }
 
-# Gate 1 — the live control, through run_case like any case. Turn 1 writes `hola`,
-# turn 2 appends `chau`. It proves what gate 0 cannot: --resume continues the session
-# inside the sandbox, `$YUN_HOME` resolves in the sandbox and NOT to the real state,
-# and the snapshots are taken at the turn boundary.
+# Gate 0 only replays fixtures; it takes a live run to show that --resume, $YUN_HOME and the
+# turn-boundary snapshots hold.
 real_control() {
   local d
-  for d in "$state" "$main_checkout/.yun"; do
+  for d in "$state" "$HOME/.yun"; do
     if [ -d "$d/memory/control" ]; then
       (cd "$d/memory/control" && find . -type f -exec shasum {} + | LC_ALL=C sort)
     else
@@ -499,7 +425,7 @@ why="$(run_case "$here/control" "$work/control")" || {
 }
 sandbox_state=".yun"
 if [ "$(real_control)" != "$before" ]; then
-  echo "UNCALIBRATED  the control wrote into the REAL state, memory/control/ under $state or $main_checkout/.yun." >&2
+  echo "UNCALIBRATED  the control wrote into the REAL state, memory/control/ under $state or $HOME/.yun." >&2
   echo "              The sandbox does not hold. Nothing was measured." >&2
   exit 2
 fi
@@ -541,7 +467,6 @@ for c in $cases; do
     printf '  %s run %s/%s done\n' "$name" "$n" "$runs" >&2
   done
 
-  # One "<turn> TAB <invariant> TAB <hits>/<runs>" per invariant, in declared order.
   awk -F'\t' -v runs="$runs" '
     { k = $1 "\t" $2; if (!(k in seen)) { seen[k] = 1; order[++m] = k } if ($3 == 1) h[k]++ }
     END { for (i = 1; i <= m; i++) printf "%s\t%d/%d\n", order[i], h[order[i]] + 0, runs }

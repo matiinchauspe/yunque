@@ -15,7 +15,10 @@ A document an agent reads exists to wrangle determinism out of a stochastic syst
 
 **Before authoring, editing, or diagnosing, `recall` the harness's `friction` topic** (through `../_yun-shared/memory-convention.md`) — sessions working *other* projects file there what the harness got wrong. It is the harness's only supply of measured pain.
 
-**Close an edit by syncing the index.** `AGENTS.md`'s skill table and its `skills/_yun-shared/` list, and `skills/README.md`, are a derived view of `skills/`. Sync them as the **last** edit, once the **traversal** has converged — a traversal keeps editing what the index describes. **The view is derived, so derive it: do not declare the index synced until `lenses/run` has read `CLEAN`, and quote its last line.** An assertion you can satisfy by saying you ran it is a precondition in disguise. Mid-edit the suite is *expected* to report — an index that does not yet list the skill you are adding is correct — so this is a closing assertion and never a gate on the work.
+**Close an edit by syncing the index.** An index is a derived view of the documents it lists: in Yunque's repo, `AGENTS.md`'s skill table and its `skills/_yun-shared/` list, and `skills/README.md`, over `skills/`. Sync it as the **last** edit, once the **traversal** has converged — a traversal keeps editing what the index describes. What closes the sync is whether the repo that holds the edited document has `lenses/run`:
+
+- **It does → do not declare the index synced until that `lenses/run` has read `CLEAN`, and quote its last line.** An assertion you can satisfy by saying you ran it is a precondition in disguise. Mid-edit the suite is *expected* to report — an index that does not yet list the skill you are adding is correct — so this is a closing assertion and never a gate on the work.
+- **It does not → report the index as "edited by hand, not verified"**, or that the repo keeps none, and name what no check confirmed: that each index line agrees with its document, that every reference resolves. A `lenses/run` in another repo says nothing about this one.
 
 ## Context pointers
 
@@ -50,7 +53,7 @@ Where the ladder decides _how far down_ a piece sits, **co-location** decides _w
 
 ## Pruning
 
-Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. In this harness the contracts are the sharpest case: each `skills/_yun-shared/` file is the source of truth for itself, so `AGENTS.md` and `skills/README.md` point at it rather than restate it.
+Keep each meaning in a **single source of truth**: one authoritative place, so changing the behaviour is a one-place edit. In Yunque's repo the contracts are the sharpest case: each `skills/_yun-shared/` file is the source of truth for itself, so `AGENTS.md` and `skills/README.md` point at it rather than restate it.
 
 The environment is a source of truth too — `package.json` scripts, config files, the directory layout, `--help` output — and a document that restates it is a **cache**. A cache earns its load only when the lookup is expensive: write down what the agent cannot find by looking (the unwritten convention, the reason behind a choice, the gotcha no config confesses), and leave the one-file, one-command lookups to the environment, where they cannot go stale.
 

@@ -10,13 +10,12 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
 
 ## Skills
 
-- `yun-sync-repo/` — brings a repo into the workspace (clones into `repos/<name>/`).
-- `yun-spawn-worktree/` — spawns an ephemeral git worktree for a synced repo on its own branch
-  (`.worktrees/<repo>/<task>/`), so parallel agents never collide. The light isolation rung —
+- `yun-spawn-worktree/` — spawns an ephemeral git worktree of the project's repo on its own branch
+  (`$YUN_HOME/worktrees/<project>/<task>/`), so parallel agents never collide. The light isolation rung —
   creates only; the caller tears it down.
-- `yun-clean-worktree/` — the teardown half of `yun-spawn-worktree`, run by hand: removes every
-  worktree whose work is merged (its PR reads MERGED, or its own commits are in the
-  mainline) and asks about each one that is not. Removes workspaces, never branches.
+- `yun-clean-worktree/` — the teardown half of `yun-spawn-worktree`, run by hand over every project's
+  worktrees under `$YUN_HOME/worktrees/`: removes the merged ones and asks about the rest. Removes
+  workspaces, never branches.
 - `yun-write-agent-docs/` — the quality bar for any document an agent reads here: a skill, a
   `_yun-shared/` contract, `AGENTS.md`, `skills/README.md` (context pointers, information hierarchy,
   pruning and the cache rule, failure modes), opening on a recall of the `friction` topic and
@@ -113,8 +112,8 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
 ## Shared contracts
 
 - `_yun-shared/memory-convention.md` — how any skill remembers or recalls without naming a
-  memory tool: declare intent, degrade from an available capability **that can actually scope
-  to the project** → per-project files under `~/memory/<project>/`, through `buril` or by hand
+  memory tool, and where a person's own request to remember goes: declare intent, degrade from an
+  available capability **that can actually scope to the project** → per-project files under `~/memory/<project>/`, through `buril` or by hand
   (sticky once the folder exists) → skip. An empty recall is
   not proof of absence — retry with the shortest distinctive term. The subject
   decides the project, so harness friction found mid-project lands on the harness's `friction`
@@ -130,7 +129,7 @@ as part of the workspace harness. See `AGENTS.md` for the full rule.
   own ladder (a per-ticket channel → a `## Log` section), so `fetch` returns the two as distinct
   parts.
 - `_yun-shared/state-convention.md` — which folder `$YUN_HOME` is: the one home of working state
-  (artifacts, batons, wizards, repo-less domain files), shared by every checkout.
+  (artifacts, batons, wizards, worktrees, repo-less domain files), shared by every project and checkout.
 - `_yun-shared/domain-convention.md` — how any skill captures or consults a project's domain
   model (glossary + ADRs) without naming a tool: committed in the target repo, with an
   `$YUN_HOME/domain/<project>/` fallback for repo-less work; capture never skips, consult degrades

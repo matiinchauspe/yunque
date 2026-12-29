@@ -17,6 +17,10 @@ Exit: `0` measured · `1` measured, and some invariant held **0 of N** · `2` **
 As in `evals/run`, there is no threshold between 0 and 1: 2/3 against 3/3 is not significant —
 re-run with `--runs 5` when a fix lands there.
 
+Every mode but `--gate0` exits `2` before any session unless `claude` and `buril` are on the PATH
+and the state folder exists: `$YUN_HOME`, else `~/.yun`. With no state yet, point `YUN_HOME` at an
+empty folder you will keep: your readings go there.
+
 ## What it judges, and what it never reads
 
 Each turn is judged against **invariants the case declares**, from two sources only: the tool
@@ -54,7 +58,7 @@ content-addressed: a clean working tree and `--harness main` hash alike (verifie
 
 ## History, and the before/after it gives you for free
 
-Every reading appends one row to `$YUN_HOME/evals/conduct/<case>.tsv` — local, gitignored, never
+Every reading appends one row to `$YUN_HOME/evals/conduct/<case>.tsv` — local, never
 committed: date, harness hash, case hash, runner, model, k, and each invariant's fraction. The
 report then shows the most recent reading of the **same case** under a **different harness**,
 beside the new one. A reading belongs to one runner and model on one machine; committed, it

@@ -49,6 +49,7 @@ lens — found only by mutating, and fixed by planting the missing form.
 | `readme-counts` | Does every skill count the root `README.md` states — badge, "list N skills", "N skills over", "N skills run only when you type", "the other N fire" — and its **"Skills you type" table** agree with `skills/`? Reports `COUNT-DRIFT` / `TABLE-EXTRA` / `TABLE-MISSING`. | 4 | **Nothing yet.** Adding `yun-retro` hand-edited one number in four places while the suite read `CLEAN`; a missed one would have been invisible. |
 | `frontmatter-name` | Does every skill's frontmatter `name:` match its **directory name**? Frontmatter only; one layer of matching quotes is stripped, because `name: "yun-x"` is valid YAML and flagging it would invent a defect. Reports `MISMATCH` / `NO-NAME`. | 4 | **Nothing yet, and that is the point** — a drifted name does not fail, it makes the skill undiscoverable in silence while every other lens goes on reading `CLEAN`. Measured by planting `name: yun-reserch` in `yun-research`. |
 | `tracker-names` | Does any file under `skills/`, or `AGENTS.md`, name a specific **ticket tracker** (Linear, Jira, GitHub Issues…)? `artifact-convention` resolves the tracker, so a skill never binds one. Case-sensitive whole word, because the corpus says "a linear chain" and `linear-gradient`. Reports `TRACKER`. Also: does any file name a product of the ecosystem (**Tenaza**, **Crisol**)? Each declares itself where the harness already looks, and a contract finds it by shape, so not even that contract names it. Any case, whole word. Reports `CAPABILITY`. A **survey** — a file whose first five lines carry `> Surveyed YYYY-MM` — maps the market for a human choosing a product, so TRACKER skips it; CAPABILITY still applies. | 3 | **Nothing in the text yet.** A live run of `yun-clean-worktree` (2026-11-05) drafted a fix that named Linear; Matías caught it, and this is the check he ran by hand. |
+| `usage-region` | Does `AGENTS.md` carry exactly one well-formed usage region, between `<!-- yunque:usage -->` and `<!-- /yunque:usage -->`? A marker counts only as a whole line. Reports `MISSING` / `UNBALANCED` / `REPEATED`. | 7 | **Nothing yet.** |
 
 `structural-form`'s three exclusions are each grounded in this corpus, not imagined, and
 each has a fixture that a naive lens fails:
@@ -145,6 +146,23 @@ phrasing escapes the lens until it is added to the lens's header, which names th
 against three skills and expected a finding. The first run calibrates the case as much as the
 instrument.
 
+`usage-region` holds no rule of its own: it runs `scripts/usage-rules`, which renders the region and
+refuses a malformed one, so what the lens accepts is what gets rendered.
+
+**Nine mutations of the lens or that script, seven fixtures, none redundant:**
+
+| Mutation | Caught only by |
+| -------- | -------------- |
+| matches the opening marker mid-line | `clean-quotes-the-markers` (+1) |
+| no missing check | `missing` |
+| no repeated check | `repeated` |
+| no never-closed check | `never-closed` |
+| no never-opened check | `never-opened` |
+| no order check | `closed-before-opened` |
+| the lens drops the script's exit code | every fixture but the clean one |
+| the lens turns "could not run" into a finding | `no-agents-file` |
+| a missing `AGENTS.md` reads clean | `no-agents-file` |
+
 ### Lenses already run by hand, not yet mechanised
 
 From the traversals of 2026-09-13 and 2026-09-17. Listed so the set is a file rather
@@ -183,8 +201,9 @@ Activate the hook once per clone:
 git config core.hooksPath .githooks
 ```
 
-**Promotion rule.** The assertion lives in `yun-write-agent-docs` and nowhere else,
-because that is its only measured consumer. `yun-review-work` is the likely second.
+**Promotion rule.** The assertion lives in its two consumers: `yun-write-agent-docs`, which
+closes an edit on it, and `yun-retro`, which closes its reading of the harness on it. Each asks for
+it only where the repo has `lenses/run`. `yun-review-work` is the likely third.
 **When a THIRD skill needs it, move it to a contract under `skills/_yun-shared/` and
 have all three reference that** — the existing contracts each resolve a
 capability to a mechanism, and this is a verification step, a different

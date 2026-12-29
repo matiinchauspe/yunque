@@ -12,12 +12,13 @@ harness drives **Claude Code** and **Cursor** (both consume the open `SKILL.md` 
    `repos/<repo>/`, the agent loads that project's skills and NOT the harness.
    You don't go into the repo: you bring the repo into the workspace.
 
-2. **Repos enter through the `yun-sync-repo` skill.**
-   Cloned into `repos/<name>/` (gitignored), each with its own `.git`.
+2. **Repos enter as full clones in `repos/<name>/`** (gitignored).
+   `git clone <url> repos/<name>`, without `--depth`: worktrees need the full history.
 
 3. **Parallelism goes through the `yun-spawn-worktree` skill.**
-   Creates ephemeral worktrees in `.worktrees/<repo>/<task>/`. NEVER inside the repo
-   (avoids recursive scanning and one agent editing another's branch).
+   Worktrees live outside the repo, in `$YUN_HOME/worktrees/<project>/<task>/`. An agent can
+   discover the rules and skills nested in the folder it has open, so a worktree inside it would load
+   as a second copy.
 
 4. **Worktree cleanup:** run `git worktree prune` BEFORE deleting the source repo.
    Git stores absolute paths in the gitdir; if you move the workspace, use
@@ -35,7 +36,6 @@ Index of the current harness (name — when to reach for it):
 
 | Skill | When | Invocation |
 | ----- | ---- | ---------- |
-| `yun-sync-repo` | Bring an external repo into the workspace | user |
 | `yun-spawn-worktree` | Spawn an isolated worktree so parallel work never collides | auto |
 | `yun-clean-worktree` | Sweep the worktrees — remove the merged ones, ask about the rest | user |
 | `yun-write-agent-docs` | Author or edit a skill, a contract or AGENTS.md — the quality bar | auto |
@@ -64,85 +64,48 @@ Index of the current harness (name — when to reach for it):
 *Invocation* maps across tools: **auto** = model-invoked (Claude) / agent-requested (Cursor);
 **user** = typed by name (Claude) / slash-command menu (Cursor).
 
-**Adversarial review during coexistence.** While the global `judgment-day` skill is still
-installed, it owns the judge phrasing — `judgment day`, `judgment-day`, `review adversarial`,
-`dual review`, `doble review`, `juzgar`, `juzgá`, `que lo juzguen` — route all of it to the
-global. `yun-review-work` fires via its `auto`/offer path and its own review phrases
-(`review this work`, `revisá esto`, `revisá este trabajo`), which keeps it clear of the
-global's judge phrases. When the global is retired, its phrases move to `yun-review-work`.
+The region between the two markers is also all that a session in a project's own folder loads of this
+file, so every line in it must hold there too. `scripts/usage-rules` renders it and makes one path
+absolute, `skills/_yun-shared/`.
 
-**Bug diagnosis during coexistence.** While the global `superpowers:systematic-debugging` is
-still installed, the two split by **situation**, not by phrasing. The global's English scope —
-"any bug, test failure, or unexpected behavior" — reaches the first report of an ordinary bug,
-so it takes that one. `yun-diagnose-bug` fires on the situations a first pass leaves open: a
-bug that resisted the obvious fix, a repro that will not hold still, and any performance
-regression. Its trigger phrases are its own — the Spanish surface (`diagnosticá`, `no entiendo
-por qué falla`, `está lento`) and the command phrase `diagnose this bug`, none of which the
-global carries — and those fire it directly, at any point, through the `auto` path it is
-registered for. When the global is retired, the whole surface moves to `yun-diagnose-bug`.
+<!-- yunque:usage -->
+## Using the Yunque skills
 
-Skills lean on shared, tool-agnostic contracts under `skills/_yun-shared/`. A skill declares
-intent and never binds a specific tool; each contract resolves that intent to a concrete home
-and degrades by its own rules, spelled out below:
+**Adversarial review.** While the `judgment-day` skill is installed, it owns the judge phrasing:
+`judgment day`, `judgment-day`, `review adversarial`, `dual review`, `doble review`, `juzgar`,
+`juzgá`, `que lo juzguen`. Where it is not installed, those phrases are `yun-review-work`'s.
 
-- `memory-convention.md` — remember/recall across sessions (persist/recall) →
-  `~/memory/<project>/`, immutable entries plus a compiled page per topic, through `buril` or by
-  hand → skip; a project whose folder exists stays on the files. A capability that cannot scope to
-  the resolved project is a **failed** step, and an empty recall is not proof of absence — retry
-  with the shortest distinctive term. The **subject** decides the project, not the session: harness friction
-  noticed mid-project files in the harness's own `friction` running list.
-- `artifact-convention.md` — record tracked work in three kinds: the map an effort is charted
-  onto, the spec a plan is written into, and the tickets it breaks into (publish/fetch/resolve;
-  list one ticket **namespace** — decision or implementation, never both, since they are separate
-  sets on independent counters, joined by the ticket **number**) →
-  `$YUN_HOME/artifacts/<project>/<feature>/` (`map.md` + `spec.md` + decision tickets under
-  `decisions/` + numbered implementation ticket files; the floor — publishing is a deliverable,
-  so it never skips). A ticket's **framing** is the original ask and its **log** is the current
-  state — append-only, on its own ladder (a per-ticket channel → a `## Log` section in the
-  ticket). `resolve` appends the resolution before setting the state; `fetch` returns the two as
-  distinct parts. WHETHER there is a resolution is the walking skill's call.
-- `state-convention.md` — which folder `$YUN_HOME` is: the one home of working state (artifacts,
-  batons, wizards, repo-less domain files), shared by every checkout and worktree of this workspace.
-  Resolve it there before the first read or write under it, and when someone names a relative `.yun/…` path.
-- `domain-convention.md` — capture/consult a project's domain model: its ubiquitous-language
-  glossary and the ADRs behind its shape (capture/consult) → committed in the target repo
-  (the glossary and decision log it already keeps, else `GLOSSARY.md` + `docs/adr/`) →
-  `$YUN_HOME/domain/<project>/` (default layout) when there is no repo. It
-  is a project deliverable, so capture never skips; consulting an absent model proceeds silently.
-- `flow-convention.md` — walk a charted map: which ticket is takeable now, who holds it, at what
-  pace, what runs unattended (frontier/claim/release + cadence, autonomy, auto-dispatch,
-  push-right, empty-frontier).
-  The plan in motion, where `artifact-convention` holds it at rest — it computes the frontier over
-  that store and keeps none of its own; native tracker → file floor (single-writer, so the walk
-  degrades to serial and claiming goes mute). Scoped to the **decision** walk: its walk rules key
-  off a `Type:` implementation tickets do not carry, so `yun-build-plan` computes its own frontier.
-- `execution-convention.md` — run one ticket to completion, isolated: the workspace it runs in and
-  the loop that drives it to done (isolate/converge). Isolation degrades sandbox → worktree
-  (`yun-spawn-worktree`) → single-writer inline floor, cutting the branch from an optional `base`
-  the caller passes when it holds one (else the mainline: a live `develop`, else `main` or `master`,
-  never `origin/HEAD`); tier 1 is any sandbox — the agent's or one the
-  target repo declares — qualifying only by SHAPE, a per-ticket entry point (a whole orchestrator
-  answers a different verb). Converge is a bounded loop ending on the strongest done-signal the
-  ticket offers, else it parks on a human's WHAT decision, checkpoints when told, or fail-fasts.
-  The run of one — it never counts (flow's) nor integrates the branch it leaves
-  (`yun-build-plan`'s, which does that by cutting each run from the last one's branch);
-  selection-agnostic, a dispatching skill hands it the ticket.
-- `practice-convention.md` — write code the way the target repo already writes it
-  (conform). Two halves: **declared** (a conventions doc, the linter and formatter
-  config, the repo's own agent instructions read as evidence about form) and **inferred** (naming,
-  layering, error handling, test style — taken as a by-product of the files the work already opens,
-  never a sweep of the repo). Declared beats inferred, and practice governs **form** while the
-  harness keeps **discipline**: the repo says what the work looks like, never whether the test gets
-  written. The inferred half is a mirror — it rides memory-convention's ladder under the fixed topic
-  `repo-practice`, is never promoted into the repo, and is re-reflected in place against the code
-  each run opens — correcting a facet that code contradicts, adding one it settles. Read-only on the
-  repo: recording a practice there is a person's deliberate act, through `domain-convention`'s
-  capture or the repo's own conventions doc.
-- `control-convention.md` — tell a session-observing capability who the running session is
-  (announce): its ticket, its project. A capability that declared an announce command to the
-  session → run it, and it labels the session that issues it; none declared → skip. A separate
-  shape, checkpoint-signal, is its declaration that it will tell a run when to checkpoint. Found
-  by shape, never by name. There is no file floor: the capability is the record.
+**Bug diagnosis.** While `superpowers:systematic-debugging` is installed, it takes the first report
+of an ordinary bug, and `yun-diagnose-bug` takes what a first pass leaves open: a bug that resisted
+the obvious fix, a repro that will not hold still, any performance regression. Where it is not
+installed, every bug is `yun-diagnose-bug`'s. The phrases `diagnosticá`, `no entiendo por qué falla`,
+`está lento` and `diagnose this bug` always fire `yun-diagnose-bug` directly.
+
+**Contracts** sit in `skills/_yun-shared/`. Open the one that covers what you are about to do:
+
+- `memory-convention.md` — remember or recall across sessions, also when a person asks you to
+  remember something about a project → `~/memory/<project>/`. The **subject** decides the project,
+  not the session: friction with a Yunque skill or contract files under `yunque`, in its `friction`
+  list, whatever project you noticed it in.
+- `artifact-convention.md` — publish, fetch, list or resolve tracked work: a map, a spec, a ticket →
+  the session's issue tracker, else `$YUN_HOME/artifacts/<project>/<feature>/`.
+- `state-convention.md` — which folder `$YUN_HOME` is. Resolve it there before the first read or
+  write under it, and when someone names a relative `.yun/…` path.
+- `domain-convention.md` — capture or consult a project's glossary and ADRs → the project's own
+  repo, else `$YUN_HOME/domain/<project>/`.
+- `flow-convention.md` — walk a map of decision tickets: which is takeable, who holds it, what runs
+  unattended.
+- `execution-convention.md` — run one ticket to completion, isolated, on its own named branch.
+- `practice-convention.md` — write code the way the target repo already writes it.
+- `control-convention.md` — tell a session observer which ticket and project this session is on.
+
+**Worktrees** live in two zones:
+
+- `$YUN_HOME/worktrees/<project>/<task>/`, outside the repo, is Yunque's. Spawn there through
+  `yun-spawn-worktree`; `/yun-clean-worktree` sweeps it.
+- An agent tool's own folder inside the repo, such as `.claude/worktrees/`, is that tool's. It creates
+  and removes the worktrees there, so leave their cleanup to it.
+<!-- /yunque:usage -->
 
 ## Structure
 
@@ -158,24 +121,28 @@ yunque/
 ├─ skills/yun-*/SKILL.md      ← THE HARNESS. Canonical. Versioned. Always active.
 ├─ skills/_yun-shared/       ← cross-skill contracts (memory-, artifact-, state-, domain-, flow-, execution-, practice-, control-convention)
 ├─ lenses/                   ← a linter for the harness TEXT; `lenses/run` calibrates then measures
+├─ scripts/usage-rules       ← prints the usage region of this file as plain text, or as a Cursor rule file with `--mdc`; `--skills <dir>` when the skills are installed elsewhere
 ├─ evals/                    ← measures BEHAVIOUR — does the skill that should fire, fire? On demand only
-├─ .githooks/pre-commit      ← runs the suite and every skill's `*-test` over the staged tree (`git config core.hooksPath .githooks`)
+├─ .githooks/pre-commit      ← runs the suite and every `*-test` in `skills/` and `scripts/` over the staged tree (`git config core.hooksPath .githooks`)
+├─ .claude-plugin/plugin.json ← lets `claude --plugin-dir <this repo>` load the skills in any folder
 ├─ .claude/skills            → symlink to ../skills  (Claude Code discovery)
 ├─ .cursor/skills            → symlink to ../skills  (Cursor discovery)
 ├─ hooks/session-start       ← warns at session start when this checkout is behind origin/main
 ├─ repos/                    ← cloned projects (gitignored)
-├─ .worktrees/<repo>/<task>/ ← ephemeral worktrees (gitignored, on-demand)
-└─ .yun/                     ← working state, at `$YUN_HOME` (gitignored)
-   ├─ artifacts/<project>/<feature>/ ← per-project ticket file fallback (gitignored)
-   ├─ domain/<project>/      ← domain-model fallback when work isn't tied to a repo (gitignored)
-   ├─ handoffs/              ← session batons, retired when superseded (gitignored)
-   └─ wizards/<project>/     ← generated wizard scripts, ephemeral by default (gitignored)
+└─ .worktrees/<repo>/<task>/ ← worktrees spawned before `$YUN_HOME/worktrees/` (gitignored)
+
+$YUN_HOME/                   ← working state, outside this repo
+├─ artifacts/<project>/<feature>/ ← per-project ticket file fallback
+├─ domain/<project>/         ← domain-model fallback when work isn't tied to a repo
+├─ handoffs/                 ← session batons, retired when superseded
+├─ wizards/<project>/        ← generated wizard scripts, ephemeral by default
+└─ worktrees/<project>/<task>/ ← ephemeral worktrees, on demand
 ```
 
-Memory lives outside the workspace, in `~/memory/<project>/`.
+Memory has its own home, in `~/memory/<project>/`.
 
 The domain model's real home is the target repo itself (the glossary and decision log it
-already keeps, else `repos/<name>/GLOSSARY.md` + `docs/adr/`), committed with the code;
+already keeps, else `GLOSSARY.md` + `docs/adr/` at its root), committed with the code;
 `$YUN_HOME/domain/` only catches work not tied to a repo.
 
 ## Skill naming convention
@@ -190,13 +157,13 @@ directory name must match the skill name (Agent Skills spec).
   term in place of strict verb-noun, when splitting it would cost invocation reliability —
   e.g. `yun-tdd` (the `TDD` leading word) or `yun-research`. Reach for this rarely; the default
   is verb-noun.
-- Examples: `yun-sync-repo`, `yun-spawn-worktree`, `yun-clean-worktree`, `yun-list-repos`.
+- Examples: `yun-spawn-worktree`, `yun-clean-worktree`, `yun-write-spec`.
 
 ## What this repo versions
 
-Only the harness: `skills/` (including `skills/_yun-shared/`), `lenses/`, `evals/`, `.githooks/`,
-`AGENTS.md`, the `CLAUDE.md` symlink, the `.claude/skills` and `.cursor/skills` symlinks,
+Only the harness: `skills/` (including `skills/_yun-shared/`), `lenses/`, `scripts/`, `evals/`, `.githooks/`,
+`AGENTS.md`, the `CLAUDE.md` symlink, `.claude-plugin/`, the `.claude/skills` and `.cursor/skills` symlinks,
 `hooks/` with `.claude/settings.json` and `.cursor/hooks.json`, `README.md`, `LICENSE`,
 `assets/`, `.github/CODEOWNERS` and `.gitignore`. Research notes under `docs/` stay local and are gitignored.
-The projects' code (`repos/`), the worktrees (`.worktrees/`), and the per-project
-artifact, domain-model, handoff and wizard files (`$YUN_HOME`) are NOT versioned.
+The projects' code (`repos/`), the older worktrees (`.worktrees/`), and the per-project artifact,
+domain-model, handoff and wizard files and worktrees (`$YUN_HOME`) are NOT versioned.

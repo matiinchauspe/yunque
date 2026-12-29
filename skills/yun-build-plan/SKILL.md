@@ -25,9 +25,11 @@ less than they appear to.
 
 ## Inputs
 
-A human types this skill, plausibly bare. Ask for whichever of the first three you were not given:
+A human types this skill, plausibly bare. Ask for the feature key and the slug when you were not given
+them, and for the repo when the session is open in none:
 
-- `<repo>` — the synced repo under `repos/<repo>/` that every ticket builds in.
+- `<repo>` — the repo every ticket builds in, as an absolute path: the root of the checkout the
+  session is open in, unless the human names another.
 - `<feature key>` — the key scoping the ticket set, as `artifact-convention.md` resolves it.
 - `<slug>` — kebab-case, prefixing every run's workspace and branch so the whole chain shares one
   `aw/<slug>/…` namespace. Not decoration: it is **what step 1 reads the chain back out of**. Derive
@@ -45,9 +47,9 @@ A human types this skill, plausibly bare. Ask for whichever of the first three y
 
 - **The work is already sliced.** Implementation tickets published with their blocking edges drawn.
   If it isn't, hand back to `yun-slice-plan` — there is nothing here to walk.
-- **`repos/<repo>/` is synced and a full clone.** `yun-spawn-worktree` requires both and answers
-  either one missing by stopping to ask a human who is not there. Hand back to `yun-sync-repo`,
-  rather than discovering it one failed dispatch at a time.
+- **`yun-spawn-worktree`'s Preconditions hold for `<repo>`.** Check them now: inside a run it answers
+  a failed one by stopping to ask a human who is not there. On a failure, stop and put its question
+  to the human, rather than discovering it one failed dispatch at a time.
 - **One walk per feature — and at the contract's bottom tier, one walk per repo.** It holds no lock.
   Two walks on one feature build two divergent chains, and since neither contains the other, no
   branch is the deliverable. Lower down the collision is coarser: the inline floor
@@ -71,8 +73,8 @@ Two reads, from scratch, **every pass** — nothing below is carried from the la
 - `list` the **implementation** namespace through `../_yun-shared/artifact-convention.md` for every
   ticket's number, blocking edges and status. What that set means for a walk is this walk's to say;
   the contract hands over tickets, never a frontier.
-- `git -C repos/<repo> branch --list 'aw/<slug>/*'` — never a bare `git`, never a `cd`. Every branch
-  this walk ever left stands here, one per dispatch, under the ticket number it ran for.
+- `git -C <repo> branch --list 'aw/<slug>/*'`. Every branch this walk ever left stands here, one per
+  dispatch, under the ticket number it ran for.
 
 Cross them, and two facts fall out:
 
@@ -151,14 +153,14 @@ reading you are in, or stopped because neither the chain nor a `<base>` resolved
 
 ### 2. Dispatch the frontier's first ticket to a run
 
-**Read the host working tree first — `git -C repos/<repo> status --porcelain` — and stop the walk
+**Read the host working tree first — `git -C <repo> status --porcelain` — and stop the walk
 when anything is loose there.** A run that fail-fasts at the contract's bottom tier leaves its edits
 in that tree, and the next run commits them under **its own** ticket, past ancestry, commits and a
 green gate alike. Nothing tells you in advance which tier a run resolves to, so the read is
 unconditional — and it is a read rather than a report, because a run that dies reports nothing while
-the tree still shows it. **The one exception is a path this ticket's body names** — fetched just
-below — since its run commits that path under the ticket that carries it: let it through, and step 4
-reports it.
+the tree still shows it. **Two things pass: a path this ticket's body names** — fetched just
+below — since its run commits that path under the ticket that carries it, and step 4 reports it; **and
+this ticket's own uncommitted work, where `<repo>` is the workspace it resumes in place**.
 
 `fetch` the ticket through `artifact-convention.md` — a second read of a ticket `list` already
 returned, deliberately: the walk needs the body, the subagent needs its own copy in a fresh context.
@@ -227,11 +229,12 @@ written, never that the ticket reached its done-signal.
 
 Three moves end a pass. **Chain**: the ticket resolves, its branch is the next base, step 1 reads
 again — and **the previously chained link's workspace is removed**, since the branch you just
-chained already contains it and a human only ever needs to run the newest one. Prune **workspaces,
-never refs**: `git worktree remove` deletes a working directory, and every branch this walk left
-stands untouched, which is what keeps step 1 able to read the chain. A run cannot do this pruning
-itself — it never knows whether it is the last — so the walk does it, one link behind. **Skip**: the
-chain does not advance, the next dispatch cuts from the same base, and you
+chained already contains it and a human only ever needs to run the newest one. Where that workspace
+holds `<repo>` or the folder this session is open in, leave it standing: every later read runs from
+there. Prune **workspaces, never refs**: `git worktree remove` deletes a working directory, and
+every branch this walk left stands untouched, which is what keeps step 1 able to read the chain. A
+run cannot do this pruning itself — it never knows whether it is the last — so the walk does it, one
+link behind. **Skip**: the chain does not advance, the next dispatch cuts from the same base, and you
 **leave everything the run left behind** — that branch is what step 1 reads to know this ticket was
 tried, and its workspace is a human's to inspect. Only a *converged* run owes you its branch name,
 so for a skip, report the name you handed out. **Stop the walk**: leave every branch where it is,
@@ -297,12 +300,18 @@ where the project's environment stands up:
 **Then the two vetoes, neither of which asks the run** — in an attended walk, only once the human's
 ok has been committed, below:
 
-- **Ancestry** — is the base you handed out an ancestor of the branch? `execution-convention:168-177`
+- **Ancestry** — is the base you handed out an ancestor of the branch? `execution-convention`
   requires this of any caller that supplied one, and spells out what a lost base returns and why
   nothing downstream catches it. A resume asks the same of the `prior` its `resumed` entry names:
   a run that skipped that merge leaves the prior branch outside the chain, and step 1 then finds
   no tip. Not an ancestor, or the ref unreadable → **stop the walk**, naming the ticket whose branch
-  broke it.
+  broke it. **One case is repaired instead: the run resumed in place**, and its work is committed
+  with nothing left loose. Its branch was cut before the chain moved on, so it cannot hold the base.
+  Dispatch it as step 2's resume under a fresh `name`, `prior` its branch, the `resumed` entry
+  first and the last run's report quoted: this run merges the work onto the current base and gates
+  it there. Attended, its package says to leave a merge that conflicted uncommitted, so the human
+  sees how it was resolved. Take it back through this step; attended, it skips the human's stop
+  where it left nothing uncommitted and every criterion accounted for.
 - **Commits** — does anything sit between that base and the branch? A branch level with its base
   built nothing, and resolving its ticket would record work that is not there. Nothing → **skip**.
 
@@ -316,7 +325,7 @@ only on a `<base>` a human supplies.
 this thread, which has read the run's rationale; with no subagent to hand it to, judge here and
 let step 4 say the judgment was not blind. Hand it rule 2's paragraph and any comment policy the
 repo declares; what [`comment-check`](../yun-implement/comment-check) prints for the run's change —
-`<base> repos/<repo> <branch>`, or `<base> <workspace>` while an attended run's work is
+`<base> <repo> <branch>`, or `<base> <workspace>` while an attended run's work is
 uncommitted; every comment line that change adds, which `comment-check --list` over the same
 arguments prints, with the code beside it; and, only to spot a why written twice, the comment
 lines the earlier runs of this chain added, the same command over each of their ranges. An empty
@@ -364,13 +373,17 @@ Done when the pass has chained, parked, skipped, stopped, or waits on the human'
 - **What it was cut from** — the derived tip, the mainline snapshot step 1 recorded, or a `<base>` a
   human named. Say plainly when it was the last: on a feature with resolved tickets, nothing checked
   that base carries their work, and if it does not, that work is not in the deliverable.
-- **The chain** — every ticket built, in order, with the branch each produced, and **the one
-  workspace still standing**: the deliverable's, which contains every link before it. That is where
-  a human runs the gates before merging. Say plainly that the earlier workspaces were pruned as the
-  walk chained past them and that their branches are all still there, or a reader will take the
-  missing directories for lost work. Removing that last workspace is theirs to do, once they have
-  run it, and so is removing any a parked or checkpointed run left, so name
-  them.
+- **The chain** — every ticket built, in order, with the branch each produced, and **the
+  deliverable's workspace**, which contains every link before it. That is where a human runs the
+  gates before merging. Name every other workspace of this walk that still stands, whichever session
+  left it: each row of `git -C <repo> worktree list` whose branch is under `aw/<slug>/` and that is
+  not marked `prunable`, and any other a run reported — a sandbox's may be missing from that list,
+  and one whose run could not take its `name` is there under another branch. Removing all of these is
+  theirs to do, the deliverable's once they have run it. Mark each one where `git status --porcelain`
+  shows changes: they exist nowhere else, and removing it loses them. The list's first row, the main
+  checkout, stays, and so does `<repo>` where runs built inline in it. Where a link had its own
+  workspace and it is gone, say plainly that it was pruned and that its branch is still there, or a
+  reader will take the missing directory for lost work.
 - **The deliverable, running** — where its workspace is still standing, offer to start it there by
   whatever entry point the repo declares for running itself, and start it only on a yes. Where that
   workspace is gone or the repo declares no such entry point, say which rather than guess.
@@ -386,12 +399,12 @@ Done when the pass has chained, parked, skipped, stopped, or waits on the human'
   there rather than in the repo, and a declined ticket left no branch to delete; a resume whose
   branches none holds the others, naming them all, since deleting all but one makes it takeable.
 - **Every ticket parked**, with its question, its recommendation, its branches, and their
-  workspaces where they still stand — evidence only, since the resume runs fresh from the branch;
-  then every ticket waiting on that answer, as **waiting on your answer in #NN** — apart from the stranded,
-  since an answer frees them.
+  workspaces where they still stand — evidence only where clean, since the resume then runs fresh
+  from the branch; then every ticket waiting on that answer, as **waiting on your answer in #NN** —
+  apart from the stranded, since an answer frees them.
 - **Every ticket left stranded**, each with the root its edges lead to. A quiet strand reads as a
   delivery.
-- **Loose paths let through** — each one step 2 passed, with the ticket whose body named it.
+- **Loose paths let through** — each one a ticket's body named, with that ticket.
 - **Comments over the bar** — every row step 3's table did not keep, by ticket and `file:line`, with
   its rewrite, or "none" said outright. Unattended, before this report, publish the rows as one
   implementation ticket blocked by the newest resolved one and walk it from step 1, so the
@@ -412,9 +425,9 @@ nothing independent stalls behind it. Ask each one at a time, with its recommend
 each answer as an `answered` entry through `artifact-convention.md`, written out as what it
 settles — an accepted recommendation in full, never a bare yes. A question left unanswered stays
 parked, and is not asked again this session. After the round, if any answer came, return to step 1
-in this session. With none, the walk ends: relaunching the same
-`/yun-build-plan <repo> <feature> <slug>` asks again, or takes an `answered` entry a human appended
-to the log since.
+in this session. With none, the walk ends: relaunching
+`/yun-build-plan` with the same feature and slug asks again, or takes an `answered` entry a human
+appended to the log since.
 
 Done when the human knows what to review, which comments to prune, which questions wait on them,
 what was skipped, what was declined, what was stranded, what went unchecked, and what a retry

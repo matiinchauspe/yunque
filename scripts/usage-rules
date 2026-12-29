@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+set -uo pipefail
+
+mdc=0
+skills=""
+while :; do
+  case "${1:-}" in
+    --mdc) mdc=1; shift ;;
+    --skills)
+      case "${2:-}" in /*) skills="$2"; shift 2 ;; *) echo "usage-rules: --skills needs an absolute path" >&2; exit 2 ;; esac ;;
+    -*) echo "usage: usage-rules [--mdc] [--skills <dir>] [<root>]" >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+root="${1:-$(dirname "${BASH_SOURCE[0]}")/..}"
+[ -f "$root/AGENTS.md" ] || { echo "usage-rules: no AGENTS.md under $root" >&2; exit 2; }
+[ -n "$skills" ] || skills="$(cd "$root" && pwd)/skills"
+
+region="$(awk -v open='<!-- yunque:usage -->' -v shut='<!-- /yunque:usage -->' '
+  function fail(why) { print why > "/dev/stderr"; exit 1 }
+  $0 == open     { opens++; opened = NR; next }
+  $0 == shut     { shuts++; closed = NR; next }
+  opens && !shuts && (body != "" || $0 != "") { body = body $0 "\n" }
+  END {
+    if (!opens && !shuts) fail("MISSING  AGENTS.md has no `" open "` … `" shut "` region")
+    if (opens > 1 || shuts > 1)
+      fail("REPEATED  AGENTS.md has " opens + 0 " opening and " shuts + 0 " closing usage markers, one of each is right")
+    if (!shuts) fail("UNBALANCED  AGENTS.md opens the usage region and never closes it")
+    if (!opens) fail("UNBALANCED  AGENTS.md closes the usage region and never opens it")
+    if (closed < opened) fail("UNBALANCED  AGENTS.md closes the usage region before opening it")
+    printf "%s", body
+  }
+' "$root/AGENTS.md")" || exit $?
+
+# A session that has loaded no skill cannot tell what a relative path starts from.
+raw='`skills/_yun-shared/`'
+region=${region//"$raw"/"\`$skills/_yun-shared/\`"}
+
+# Without this frontmatter Cursor does not always load a rule file.
+[ "$mdc" -eq 1 ] && printf '%s\n' '---' 'alwaysApply: true' '---' ''
+printf '%s\n' "$region"

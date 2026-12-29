@@ -108,12 +108,9 @@ user to ask, end ESCALATED and name that point.
 
 ## Coexistence
 
-Where the global `judgment-day` skill is installed (Claude Code today), it owns the judge
-phrasing — AGENTS.md carries the one authoritative list and routes it to the global. This
-skill fires via its `auto`/offer path and its own review phrases ("review this work",
-"revisá esto", "revisá este trabajo"), which keep it clear of that list. Where the global is
-not present, these phrases are the only path. When the global is retired, its phrases move
-here.
+The judge phrasing belongs to the global `judgment-day` skill where that is installed, and to this
+skill where it is not. Yunque's usage rules, a region of its `AGENTS.md`, hold the one list of those
+phrases.
 
 ## Attribution
 
