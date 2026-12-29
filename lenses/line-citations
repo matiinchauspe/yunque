@@ -30,7 +30,7 @@ trap 'rm -rf "$work"' EXIT
 # Everything the harness versions. A citation to `lenses/run:12` is as real as
 # one to a SKILL.md, so resolution is not limited to the scanned set below.
 find "$root" \
-  \( -name .git -o -name .worktrees -o -name repos -o -name .yun -o -name node_modules \) -prune \
+  \( -name .git -o -name node_modules \) -prune \
   -o -type f -print > "$work/corpus" 2>/dev/null
 
 # --- the files SCANNED for citations ------------------------------------
