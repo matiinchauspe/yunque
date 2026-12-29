@@ -11,3 +11,4 @@ A non-linear walk is not built.
 The plural tenazas is a decoy, not the observer.
 The prefixed atenaza is a decoy too.
 The plural crisoles is a decoy too.
+The plural burils and the word orcas are decoys too.

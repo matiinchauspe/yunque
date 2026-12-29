@@ -19,6 +19,11 @@ from the folder where the README's Install built `fragua`.
 
 Harness skills live **once**, in `skills/yun-*/SKILL.md`.
 
+**The harness text is tool-agnostic.** A skill declares its intent, and a contract in
+`skills/_yun-shared/` resolves it to what the session has. Describe a tool by what it does. Name a
+product only where the reader cannot act without the name, and keep the paths and setup of one
+person's machine out.
+
 Index of the current harness (name — when to reach for it):
 
 | Skill | When | Invocation |
@@ -90,8 +95,12 @@ installed, every bug is `yun-diagnose-bug`'s. The phrases `diagnosticá`, `no en
 
 - `$YUN_HOME/worktrees/<project>/<task>/`, outside the repo, is Yunque's. Spawn there through
   `yun-spawn-worktree`; `/yun-clean-worktree` sweeps it.
-- An agent tool's own folder inside the repo, such as `.claude/worktrees/`, is that tool's. It creates
-  and removes the worktrees there, so leave their cleanup to it.
+- An agent tool's own folder, inside the repo such as `.claude/worktrees/` or anywhere outside it, is
+  that tool's. It creates and removes the worktrees there, so leave their cleanup to it unless the
+  person asks you for it.
+
+Take the project from `memory-convention.md`'s resolution, never from the folder's name: an agent tool
+names its worktrees as it likes.
 <!-- /yunque:usage -->
 
 ## Structure

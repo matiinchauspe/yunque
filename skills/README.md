@@ -113,7 +113,7 @@ as part of Yunque. See `AGENTS.md` for the full rule.
 
 - `_yun-shared/memory-convention.md` — how any skill remembers or recalls without naming a
   memory tool, and where a person's own request to remember goes: declare intent, degrade from an
-  available capability **that can actually scope to the project** → per-project files under `~/memory/<project>/`, through `buril` or by hand
+  available capability **that can actually scope to the project** → per-project files under `~/memory/<project>/`
   (sticky once the folder exists) → skip. An empty recall is
   not proof of absence — retry with the shortest distinctive term. The subject
   decides the project, so harness friction found mid-project lands on the harness's `friction`
