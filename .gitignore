@@ -1,8 +1,3 @@
-# Left in checkouts from before the installer: cloned projects, worktrees, a link to the state.
-/repos/
-/.worktrees/
-/.yun
-
 # Editor multi-root workspace — names repos that exist only on this machine.
 *.code-workspace
 
