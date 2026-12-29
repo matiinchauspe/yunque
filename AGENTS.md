@@ -73,6 +73,21 @@ the obvious fix, a repro that will not hold still, any performance regression. W
 installed, every bug is `yun-diagnose-bug`'s. The phrases `diagnosticá`, `no entiendo por qué falla`,
 `está lento` and `diagnose this bug` always fire `yun-diagnose-bug` directly.
 
+**Only the person can start these skills**, by typing the name, and your skill list may not show
+them. In a session with a person, suggest the one that fits, once, and carry on. When it does the very
+thing they asked for, suggest it first and wait; if they decline, do the work without it.
+
+- `/yun-write-pr` — a PR is about to be opened, or its text rewritten.
+- `/yun-write-handoff` — the session is ending with work left for another one.
+- `/yun-chart-course` — work too big for one session, with its decisions still open.
+- `/yun-build-plan` — the plan is sliced into tickets and ready to build. Declined → one ticket at a
+  time through `yun-implement`.
+- `/yun-show-me` — a second explanation did not land either.
+- `/yun-clean-worktree` — merged worktrees are piling up under `$YUN_HOME/worktrees/`.
+- `/yun-scan-architecture` — looking for what to refactor in a codebase.
+- `/yun-design-factory` — designing agents that run a repo's tasks on their own.
+- `/yun-retro` — a session is ending that showed how agents could work better.
+
 **Contracts** sit in `skills/_yun-shared/`. Open the one that covers what you are about to do:
 
 - `memory-convention.md` — remember or recall across sessions, also when a person asks you to
