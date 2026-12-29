@@ -7,7 +7,7 @@
 # Two independently-derived sources are compared. Neither is trusted over the other:
 # a disagreement is reported, not resolved.
 #
-# Usage: lenses/invocation-flag [root]   (root defaults to the workspace root)
+# Usage: lenses/invocation-flag [root]   (root defaults to this repo)
 # Exit:  0 = clean · 1 = findings · 2 = the lens could not run
 
 set -uo pipefail

@@ -1,12 +1,12 @@
 # Skills — The harness
 
-This is where the workspace harness lives. These skills are **always active** when you
-open your agent from the workspace root, and they rule over any repo you bring in.
+This is where the harness lives. `fragua install` puts their published version on your user, and it
+loads in any project you open: see [Install](../README.md#install).
 
 ## Naming convention
 
 Every harness skill follows `yun-<verb>-<noun>` (kebab-case). The `yun-` prefix marks it
-as part of the workspace harness. See `AGENTS.md` for the full rule.
+as part of Yunque. See `AGENTS.md` for the full rule.
 
 ## Skills
 

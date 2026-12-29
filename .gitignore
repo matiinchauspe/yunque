@@ -1,5 +1,4 @@
-# Work material — NOT versioned.
-# The workspace versions ONLY the harness, not the projects' code.
+# Left in checkouts from before the installer: cloned projects, worktrees, a link to the state.
 /repos/
 /.worktrees/
 /.yun

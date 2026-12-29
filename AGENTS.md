@@ -1,36 +1,23 @@
 # Yunque
 
-An umbrella workspace to work on any repo under your own harness, decoupled from any
-single project. Projects are interchangeable; the harness rules. Tool-agnostic: the same
-harness drives **Claude Code** and **Cursor** (both consume the open `SKILL.md` standard).
+Yunque is an agent harness: skills, shared contracts and usage rules for working on any repo, for
+**Claude Code** and **Cursor** alike. This repo is where it is developed; people use it installed on
+their user by `fragua install`, with the agent open in each project's own folder.
 
-## Workspace rules
+**An edit to a skill here may not be what your session runs**: Claude Code prefers an installed skill
+over this checkout's. There, the edit is live only when `~/.claude/skills/yun-tdd` is a link into this
+checkout, or is not there at all. Otherwise, run `./fragua install --dev <a checkout's absolute path>`
+from the folder where the README's Install built `fragua`.
 
-1. **ALWAYS open your agent from the workspace root.**
-   Don't enter a repo and open your agent there — *bring the repo into the workspace*.
-   That's the only way the `skills/` harness stays loaded and rules. If you open from
-   `repos/<repo>/`, the agent loads that project's skills and NOT the harness.
-   You don't go into the repo: you bring the repo into the workspace.
-
-2. **Repos enter as full clones in `repos/<name>/`** (gitignored).
-   `git clone <url> repos/<name>`, without `--depth`: worktrees need the full history.
-
-3. **Parallelism goes through the `yun-spawn-worktree` skill.**
-   Worktrees live outside the repo, in `$YUN_HOME/worktrees/<project>/<task>/`. An agent can
-   discover the rules and skills nested in the folder it has open, so a worktree inside it would load
-   as a second copy.
-
-4. **Worktree cleanup:** run `git worktree prune` BEFORE deleting the source repo.
-   Git stores absolute paths in the gitdir; if you move the workspace, use
-   `git worktree repair`.
+- That link replaces the current install or link, for every project on the machine: ask the person first.
+- Link a checkout outside `$YUN_HOME/worktrees/`: `/yun-clean-worktree` can remove one that is there, and
+  every project loses its skills. Before removing a linked checkout, run `./fragua install`.
+- The usage rules are copied, not linked. Run it again after editing the usage region, or after adding or
+  removing a skill.
 
 ## Skills
 
-Harness skills live **once** in `skills/yun-*/SKILL.md` (canonical). Both agents discover
-them through relative symlinks — no duplication, no per-tool translation:
-
-- `.claude/skills` → `../skills`  (Claude Code discovery)
-- `.cursor/skills` → `../skills`  (Cursor discovery)
+Harness skills live **once**, in `skills/yun-*/SKILL.md`.
 
 Index of the current harness (name — when to reach for it):
 
@@ -117,19 +104,16 @@ yunque/
 ├─ LICENSE                   ← MIT
 ├─ .github/CODEOWNERS        ← every path is the owner's; a collaborator's PR needs their approval
 ├─ assets/                   ← the Yunque mark (light/dark SVG for the README)
-├─ .gitignore                ← ignores /repos, /.worktrees and .yun
-├─ skills/yun-*/SKILL.md      ← THE HARNESS. Canonical. Versioned. Always active.
+├─ skills/yun-*/SKILL.md      ← THE HARNESS. Canonical. Versioned.
 ├─ skills/_yun-shared/       ← cross-skill contracts (memory-, artifact-, state-, domain-, flow-, execution-, practice-, control-convention)
 ├─ lenses/                   ← a linter for the harness TEXT; `lenses/run` calibrates then measures
 ├─ scripts/usage-rules       ← prints the usage region of this file as plain text, or as a Cursor rule file with `--mdc`; `--skills <dir>` when the skills are installed elsewhere
 ├─ evals/                    ← measures BEHAVIOUR — does the skill that should fire, fire? On demand only
-├─ .githooks/pre-commit      ← runs the suite and every `*-test` in `skills/` and `scripts/` over the staged tree (`git config core.hooksPath .githooks`)
+├─ .githooks/pre-commit      ← runs the suite and every `*-test` in `skills/` and `scripts/` over the staged tree, when it touches the harness text or scripts; without `rg` it passes in silence (`git config core.hooksPath .githooks`)
 ├─ .claude-plugin/plugin.json ← lets `claude --plugin-dir <this repo>` load the skills in any folder
 ├─ .claude/skills            → symlink to ../skills  (Claude Code discovery)
 ├─ .cursor/skills            → symlink to ../skills  (Cursor discovery)
-├─ hooks/session-start       ← warns at session start when this checkout is behind origin/main
-├─ repos/                    ← cloned projects (gitignored)
-└─ .worktrees/<repo>/<task>/ ← worktrees spawned before `$YUN_HOME/worktrees/` (gitignored)
+└─ hooks/session-start       ← warns at session start when this checkout is behind origin/main
 
 $YUN_HOME/                   ← working state, outside this repo
 ├─ artifacts/<project>/<feature>/ ← per-project ticket file fallback
@@ -139,7 +123,8 @@ $YUN_HOME/                   ← working state, outside this repo
 └─ worktrees/<project>/<task>/ ← ephemeral worktrees, on demand
 ```
 
-Memory has its own home, in `~/memory/<project>/`.
+Memory has its own home, in `~/memory/<project>/`. Research notes about Yunque go in this repo's
+`docs/`, which git ignores.
 
 The domain model's real home is the target repo itself (the glossary and decision log it
 already keeps, else `GLOSSARY.md` + `docs/adr/` at its root), committed with the code;
@@ -150,20 +135,11 @@ already keeps, else `GLOSSARY.md` + `docs/adr/` at its root), committed with the
 Every harness skill follows: **`yun-<verb>-<noun>`** — kebab-case, lowercase, and the
 directory name must match the skill name (Agent Skills spec).
 
-- `yun-` prefix → the skill belongs to the workspace harness (distinguishes it from
-  a repo's own skills or global skills in autocomplete).
+- `yun-` prefix → the skill belongs to Yunque (distinguishes it from a repo's own skills and
+  from a person's other skills in autocomplete).
 - After the prefix, **verb-noun** (imperative — reads like a command).
 - **Leading-word exception:** a skill whose subject is a strong pretrained term may keep that
   term in place of strict verb-noun, when splitting it would cost invocation reliability —
   e.g. `yun-tdd` (the `TDD` leading word) or `yun-research`. Reach for this rarely; the default
   is verb-noun.
 - Examples: `yun-spawn-worktree`, `yun-clean-worktree`, `yun-write-spec`.
-
-## What this repo versions
-
-Only the harness: `skills/` (including `skills/_yun-shared/`), `lenses/`, `scripts/`, `evals/`, `.githooks/`,
-`AGENTS.md`, the `CLAUDE.md` symlink, `.claude-plugin/`, the `.claude/skills` and `.cursor/skills` symlinks,
-`hooks/` with `.claude/settings.json` and `.cursor/hooks.json`, `README.md`, `LICENSE`,
-`assets/`, `.github/CODEOWNERS` and `.gitignore`. Research notes under `docs/` stay local and are gitignored.
-The projects' code (`repos/`), the older worktrees (`.worktrees/`), and the per-project artifact,
-domain-model, handoff and wizard files and worktrees (`$YUN_HOME`) are NOT versioned.

@@ -21,7 +21,7 @@
 # Not in scope: a trailing YAML comment (`name: yun-x  # why`). Nothing in this
 # corpus writes one, and a branch that cannot be grounded cannot be proven.
 #
-# Usage: lenses/frontmatter-name [root]   (root defaults to the workspace root)
+# Usage: lenses/frontmatter-name [root]   (root defaults to this repo)
 # Exit:  0 = clean · 1 = findings · 2 = the lens could not run
 
 set -uo pipefail
