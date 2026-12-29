@@ -67,7 +67,7 @@ silence without it.
 With Yunque installed, Claude Code runs the installed skills even inside this clone. To run your
 edits instead, link the install to it with the `fragua` you built:
 `./fragua install --dev <absolute path to the clone>`. Run it again after you add or remove a skill or
-change the usage rules, and install a version before you delete the clone.
+change the usage rules, and run `./fragua install` before you delete the clone.
 
 **On Windows**, clone with `git clone -c core.symlinks=true …`: `CLAUDE.md`, `.claude/skills` and
 `.cursor/skills` are symlinks, and without that setting (which needs Developer Mode or an elevated

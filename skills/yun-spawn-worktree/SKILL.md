@@ -18,8 +18,8 @@ pure git, local, no sandbox — the seam a heavier execution substrate plugs in 
   ask which repo.
 - `<folder>` — `$YUN_HOME/worktrees/<project>`, written out as an absolute path. `<project>`
   resolves through `../_yun-shared/memory-convention.md` for the repo above, and `$YUN_HOME` through
-  `../_yun-shared/state-convention.md`. It is never inside the repo: an agent can discover the rules
-  and skills nested in the folder it has open, so a worktree there would load as a second copy.
+  `../_yun-shared/state-convention.md`. It sits outside the repo on purpose: an agent can discover
+  the rules and skills nested in the folder it has open, and would load a worktree there as a second copy.
 - `<task>` — a kebab-case slug for the work; names both the worktree dir and its branch. It may
   carry slash-separated segments (`<prefix>/<ticket>-<nonce>`) so a caller spawning a whole set
   can group them under one branch namespace it can list and prune later; git takes the slashes in

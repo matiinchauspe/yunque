@@ -1,7 +1,7 @@
 # Skills — The harness
 
-This is where the harness lives. `fragua install` puts these skills on your user, and they load in any
-project you open: see [Install](../README.md#install).
+This is where the harness lives. `fragua install` puts their published version on your user, and it
+loads in any project you open: see [Install](../README.md#install).
 
 ## Naming convention
 
