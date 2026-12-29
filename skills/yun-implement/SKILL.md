@@ -46,12 +46,12 @@ re-litigate magnitude or ripeness; **it is a leaf** — it does the whole ticket
 hands no share of it to further agents, since how many run is the walk's to hold and a helper
 inherits this run's plan of the split, which outweighs any rule handed it; a background command it
 waits on re-invokes it when it ends, so it waits without a `sleep` poll; step 2 does not choose, it
-always isolates, passing the handed base, name and any `prior`; **it ends at step 3** — neither the
-review of step 4 nor the landing of step 5 runs, because `yun-review-work` assumes a human at its
-convergence points and no human is there, so review is the walk's to push right, over the assembled
-result; and before ending, a run that neither parked nor checkpointed runs **the repo's whole-tree
-gates** — test, build and typecheck, from wherever the repo declares them — against its branch in
-the workspace it already built, reporting which of *passed*, *failed*, *none declared* or *could not run* it got.
+always isolates, passing the handed base, name and any `prior`, and leaves any PR as it is;
+**it ends at step 3** — neither the review of step 4 nor the landing of step 5 runs, because
+`yun-review-work` assumes a human at its convergence points and no human is there, so review is the
+walk's to push right, over the assembled result; and before ending, a run that neither parked nor
+checkpointed runs **the repo's whole-tree gates** — test, build and typecheck, from wherever the
+repo declares them — against its branch in the workspace it already built, reporting which of *passed*, *failed*, *none declared* or *could not run* it got.
 
 That last one is not the ticket's done-signal, which step 3 already settled on the ticket's own
 seams. It is a different question — does everything still hold together — and it is asked here
@@ -103,9 +103,15 @@ shell command, nothing chained or piped. A dispatched run, a resume included, an
 announces `project`, and `ticket` when it builds one. Either announces its verdict — `done`,
 `parked`, `checkpoint` or `fail-fast` — each time step 3 ends, before the final report.
 
-Done when the workspace is chosen and announced: the current branch for a task you build in place,
-or an isolated workspace on its own named branch, cut from the right base and carrying the name
-your caller will look for.
+**In a run you attend, turn the branch's open PR into a draft before the first edit, and tell the
+user then**: an open PR reads as finished, and gets merged with half the change in it. Ask the forge
+whether the branch has one; with no forge there is none. Where the forge cannot be asked or refuses
+the draft, ask the user, before that edit, to hold the merge, and go on. Marking the PR ready is the
+user's: every report this run ends on names the draft or the hold, and what it still waits for.
+
+Done when any open PR is a draft or the user was asked to hold its merge, and the workspace is
+chosen and announced: the current branch for a task you build in place, or an isolated workspace on
+its own named branch, cut from the right base and carrying the name your caller will look for.
 
 ### 3. Converge on done
 
@@ -126,7 +132,8 @@ bounded by the human driving it. A dispatched run with no human to ask **parks**
 decision, by that contract's rule, reporting the question and its recommendation; told to
 checkpoint, it ends by that contract's rule too, reporting the baton. A run that stops
 short of its done-signal reports the shortfall and ends here — no review, no landing (an isolated
-run's branch stays as its ref). Done when the done-signal has fired.
+run's branch stays as its ref); one you attend that never reached step 4 also reports
+`Not reviewed: <why>`. Done when the done-signal has fired.
 
 ### 4. Review the run
 
@@ -134,8 +141,12 @@ Only a run whose done-signal fired reaches here — a fail-fast run never does, 
 dispatched run, which ended at step 3. Hand the change to
 `yun-review-work` as an explicit review request — it only reviews and reports; you address what it
 surfaces, and a behavioural fix re-enters `converge` (through `yun-tdd`), still ceiling-bounded, so
-it lands back under the same done-signal. Done when the review passes or its findings are
-addressed.
+it lands back under the same done-signal; one that does not converge comes back here as an open
+finding. A change wholly on that skill's never-offer list, such as a bug fix, skips the review
+unless the user asks for it. A critical or real warning left open stops for the user's ruling before
+step 5, even when they asked for the commit up front; a ruling to leave it ends the review. Done when
+the review has ended or was skipped, and your report to the user carries the line that says which:
+the verdict or the ruling, what you addressed and what stays open, or `Not reviewed: <why>`.
 
 ### 5. Land it — only when asked
 
