@@ -67,7 +67,8 @@ awk -F'\t' -v list="$list" '
   }
   function flag(k, why) { print file[k] ":" line[k] "\t" why "\t" text[k]; hits++ }
   {
-    fam = family($1); t = comment(fam, $3)
+    rest = $0; sub(/^[^\t]*\t[^\t]*\t/, "", rest)
+    fam = family($1); t = comment(fam, rest)
     if (t == "") { run = 0; next }
     if (list) { print $1 ":" $2 "\t" t; next }
     n++; file[n] = $1; line[n] = $2; text[n] = t

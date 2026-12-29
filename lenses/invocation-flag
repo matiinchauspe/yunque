@@ -2,10 +2,11 @@
 # Lens: invocation-flag
 #
 # Question: does every skill's invocation mode, read from its FRONTMATTER ONLY,
-# agree with what the AGENTS.md index declares?
+# agree with what the AGENTS.md index declares, and does the usage region list
+# exactly the skills that only the person starts?
 #
-# Two independently-derived sources are compared. Neither is trusted over the other:
-# a disagreement is reported, not resolved.
+# The sources are derived independently. None is trusted over the others: a
+# disagreement is reported, not resolved.
 #
 # Usage: lenses/invocation-flag [root]   (root defaults to this repo)
 # Exit:  0 = clean · 1 = findings · 2 = the lens could not run
@@ -47,8 +48,18 @@ awk -F'|' '
   }
 ' "$index" > "$work/from-index"
 
+# --- source 3: the typed list in the usage region -------------------------
+# Only its bullets count: the region's prose names typed skills too. A missing
+# region is `usage-region`'s to report.
+awk '
+  $0 == "<!-- yunque:usage -->"  { inr = 1; seen = 1; next }
+  $0 == "<!-- /yunque:usage -->" { inr = 0 }
+  inr && match($0, /^- `\/yun-[a-z0-9-]+`/) { print "listed\t" substr($0, 5, RLENGTH - 5) }
+  END { if (seen) print "region\t-" }
+' "$index" > "$work/typed-list"
+
 # --- compare --------------------------------------------------------------
-findings="$(awk -F'\t' '
+findings="$({ awk -F'\t' '
   NR == FNR { fm[$1] = $2; order[++n] = $1; next }
   { ix[$1] = $2 }
   END {
@@ -63,7 +74,21 @@ findings="$(awk -F'\t' '
       if (!(s in fm))
         printf "DANGLING  %s  in the AGENTS.md index but no skills/%s/SKILL.md\n", s, s
   }
-' "$work/from-frontmatter" "$work/from-index" | sort)"
+' "$work/from-frontmatter" "$work/from-index"
+awk -F'\t' '
+  NR == FNR { if ($2 == "user") typed[$1] = 1; next }
+  $1 == "region" { region = 1; next }
+  { listed[$2] = 1 }
+  END {
+    if (!region) exit
+    for (s in typed)
+      if (!(s in listed))
+        printf "TYPED-MISSING  %s  only the person starts it, but the usage region\047s typed list omits it\n", s
+    for (s in listed)
+      if (!(s in typed))
+        printf "TYPED-EXTRA  %s  in the usage region\047s typed list but no skill that only the person starts\n", s
+  }
+' "$work/from-frontmatter" "$work/typed-list"; } | sort)"
 
 count="$(awk 'END { print NR }' "$work/from-frontmatter")"
 
@@ -72,4 +97,4 @@ if [ -n "$findings" ]; then
   exit 1
 fi
 
-echo "CLEAN  $count skills, index agrees"
+echo "CLEAN  $count skills, index and typed list agree"

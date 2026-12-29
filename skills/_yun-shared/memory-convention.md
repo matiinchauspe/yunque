@@ -54,13 +54,22 @@ recall(query, project):  <root>/<project>/ exists → the files; else capability
 Each digest is an immutable **entry** under `<project>/entries/`; each topic has a **page**,
 `<project>/<topic>.md`, compiled from its entries to say what holds today.
 
-| | `buril` on the PATH and its config exists | otherwise |
+**Run the `buril` command you need, with no probe before it**: a denied `command -v buril` does not say
+whether `buril` works. What it answers decides:
+
+- `command not found` or `no config at …` → the right column.
+- An error about its arguments → correct them and run it again.
+- A `save` denied, or failed any other way → nothing was saved: tell the person why and show them the
+  digest, in your report when nobody is there.
+- A `search` denied, or failed any other way → read the files, as in the right column.
+
+| | `buril` and its config exist | either one is missing |
 |---|---|---|
-| **persist** | `buril save`, the digest on stdin; it rebuilds the page in the background | write the entry file from the format document, then rewrite the topic's page and add the entry's id to the page's `sources:` |
+| **persist** | `buril save`, the digest on stdin; it rebuilds the page in the background | write the entry file from the format document, its title in quotes since YAML drops what follows a bare `#`, then rewrite the topic's page and add the entry's id to the page's `sources:` |
 | **recall** | `buril search <query> --project <project>`, then read the files it prints | read the topic's page; no page matches → search `entries/` |
 
-`buril --help` lists the flags. Give every entry its Spanish search words (`keywords_es`): the
-person asks in Spanish and entries are in English.
+`buril --help` lists the flags. Entries are in English; give each one its Spanish search words
+(`keywords_es`), so a search in Spanish finds it.
 
 **A session summary is not an entry**: save it with `--summary` (by hand, under
 `<project>/sessions/`). It is found by search and never reaches a page.

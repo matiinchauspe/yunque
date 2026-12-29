@@ -45,6 +45,12 @@ a.ts:4	history	measured at 360px
 a.ts:6	long	$(printf 'w%.0s' {1..121})" -- HEAD "$tmp/r"
 
 repo
+printf 'func f() {\n\t// see ticket 05\n\tx := 1\t// the cache outlives the request\n}\n' >"$tmp/r/a.go"
+expect "a comment on a line indented with tabs is flagged" 1 "a.go:2	pointer	see ticket 05" -- HEAD "$tmp/r"
+expect "--list prints the comments of lines that hold tabs" 0 "a.go:2	see ticket 05
+a.go:3	the cache outlives the request" -- --list HEAD "$tmp/r"
+
+repo
 printf '%s\n' '# one' '# two' '# three' '# four' 'x = 1' >"$tmp/r/a.py"
 printf '%s\n' '// the cache outlives the request here' 'a()' '// the cache outlives the request here' >"$tmp/r/b.ts"
 expect "a block of four and a repeated why are flagged" 1 "a.py:4	block	four

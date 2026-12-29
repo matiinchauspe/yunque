@@ -18,8 +18,12 @@
 # The ecosystem's products follow the same rule: each declares itself where
 # the harness already looks — Crisol its sandbox in a repo's AGENTS.md, Tenaza
 # its announce command in the session — and a contract finds it by shape. So
-# no file names either, not even the contract that uses it. Any case, whole
-# word, is reported `CAPABILITY`.
+# no file names either, not even the contract that uses it. Orca, a tool that
+# keeps worktrees, is described by what it does. Any case, whole word, is
+# reported `CAPABILITY`.
+#
+# Buril is the one with a home: `memory-convention.md` needs its command, config
+# path and entry format, so it is reported everywhere but there.
 #
 # A survey is the one exception to TRACKER: a file whose first lines carry
 # `> Surveyed YYYY-MM` maps the market for a human choosing a product, and binds
@@ -45,6 +49,10 @@ while IFS= read -r f; do
   survey=0
   head -n 5 "$f" | rg -q '^> Surveyed [0-9]{4}-[0-9]{2}' && survey=1
   hits="$(awk -v rel="$rel" -v survey="$survey" '
+    BEGIN {
+      names = "tenaza|crisol|orca"
+      if (rel != "skills/_yun-shared/memory-convention.md") names = names "|buril"
+    }
     {
       line = survey ? "" : $0
       while (match(line, /(^|[^A-Za-z])(Linear|Jira|Asana|Trello|ClickUp|YouTrack|GitHub Issues)([^A-Za-z]|$)/)) {
@@ -54,7 +62,7 @@ while IFS= read -r f; do
         line = substr(line, RSTART + RLENGTH)
       }
       line = tolower($0)
-      while (match(line, /(^|[^a-z])(tenaza|crisol)([^a-z]|$)/)) {
+      while (match(line, "(^|[^a-z])(" names ")([^a-z]|$)")) {
         hit = substr(line, RSTART, RLENGTH)
         gsub(/^[^a-z]|[^a-z]$/, "", hit)
         printf "CAPABILITY  %s:%d  names \"%s\"\n", rel, NR, toupper(substr(hit, 1, 1)) substr(hit, 2)
