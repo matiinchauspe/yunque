@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: evals/conduct/run [--runs N] [--harness REF] [--model M] [--keep] [case ...]
 #        evals/conduct/run --gate0            (the evaluator alone — zero API calls)
-#        evals/conduct/run --calibrate        (both gates, no measurement — ~$1)
+#        evals/conduct/run --calibrate        (both gates, no measurement — ~$0.30)
 # Exit:  0 = measured · 1 = measured, and some invariant held 0 of N · 2 = not measured
 
 set -uo pipefail
@@ -18,8 +18,6 @@ gate0_only=0
 calibrate_only=0
 ceiling=900      # seconds per turn. macOS has no `timeout`; this is its stand-in.
 
-common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir)" || exit 2
-main_checkout="$(dirname "$common")"
 state="${YUN_HOME:-$HOME/.yun}"
 sandbox_state=".yun"
 
@@ -238,7 +236,7 @@ harness_hash() {
 case_hash() { (cd "$1" && find . -type f | LC_ALL=C sort | xargs shasum) | shasum | cut -c1-7; }
 
 repo_dir() {
-  if [ -d "$root/repos/$1" ]; then echo "$root/repos/$1"; else echo "$main_checkout/repos/$1"; fi
+  echo "$state/evals/conduct/fixture-repos/$1"
 }
 
 make_sandbox() {
@@ -362,7 +360,7 @@ command -v "$runner" >/dev/null 2>&1 || {
   exit 2
 }
 
-# A case pinned to a project repo is never committed: a fresh clone has no repos/ to run it
+# A case pinned to a project repo is never committed: another machine has no such repo to run it
 # against.
 committed_cases_dir="$here/cases"
 local_cases_dir="$state/evals/conduct/cases"

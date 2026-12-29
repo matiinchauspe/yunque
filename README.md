@@ -11,9 +11,9 @@
 
 </div>
 
-A **project-agnostic workspace**: an umbrella directory, with its own repo, that hosts
-your agent harness (skills, rules, flows) decoupled from any single project. You bring
-whatever repo you want inside and work it with YOUR harness — not the other way around.
+An **agent harness for any repo**: skills, shared contracts and usage rules, installed once on your
+user. You open your agent in the project you are working on, and it works that repo with YOUR
+harness, not the other way around.
 
 > [!IMPORTANT]
 > As of 2026-12-28: 24 skills over eight shared contracts work, and the planning-to-build chain
@@ -22,62 +22,71 @@ whatever repo you want inside and work it with YOUR harness — not the other wa
 
 ## Core idea
 
-This is dependency inversion: the project depends on the workspace, never the workspace on a
-project. Projects come and go; the harness stays.
+This is dependency inversion: the harness knows no project, and nothing about it is committed to
+yours. Projects come and go; the harness stays.
 
 ## Install
 
-Yunque is not a package you add to a project. It's a workspace you clone, and open your
-agent *inside of*.
+[`fragua`](https://github.com/matiinchauspe/fragua) installs it, on macOS or Linux. It has no release yet,
+so build it from source, with Go 1.24:
+
+```bash
+git clone https://github.com/matiinchauspe/fragua.git
+cd fragua && go build -o fragua ./cmd/fragua
+./fragua install
+```
+
+With no `--version`, that installs the latest published version of Yunque:
+
+| What | Where | Read by |
+| ---- | ----- | ------- |
+| the skills | `~/.claude/skills` | Claude Code and Cursor |
+| the usage rules | a marked block in `~/.claude/CLAUDE.md` | Claude Code |
+| the usage rules | `~/.cursor/rules/yunque.mdc`, if you have a `~/.cursor` | Cursor |
+
+To verify it took, your agent should list 24 skills prefixed `yun-`. Claude Code may name only the
+fifteen it can start by itself; the other nine show up when you type `/yun-`.
+
+Run `./fragua install` again to update, and `./fragua uninstall` to take it all off. Keep the binary:
+it is what uninstalls.
+
+## Develop Yunque
+
+In a folder of its own, outside `fragua`'s:
 
 ```bash
 git clone https://github.com/matiinchauspe/yunque.git
 cd yunque
-```
-
-That's the whole install. The skill-discovery paths are **committed relative symlinks**, so a
-clone reproduces a working harness anywhere on disk — nothing to build, register or configure:
-
-| Path | points to | read by |
-| ---- | --------- | ------- |
-| `.claude/skills` | `../skills` | Claude Code |
-| `.cursor/skills` | `../skills` | Cursor |
-| `CLAUDE.md` | `AGENTS.md` | Claude Code |
-
-**On Windows**, git materializes symlinks only with `core.symlinks=true` (needs Developer Mode
-or an elevated shell). Without it you get plain text files containing the target path, and no
-skill loads at all. Clone with `git clone -c core.symlinks=true …`.
-
-Then the rule the whole thing rests on:
-
-> **Open your agent from the root of this workspace** — never from inside a repo you're working on.
-
-Open it in `repos/<project>/` and the agent loads *that project's* skills; the harness never
-loads. You don't go into the repo — you bring the repo into the workspace.
-
-To verify it took, your agent should list 24 skills prefixed `yun-`.
-
-If you will edit the harness itself, turn on its pre-commit hook, which runs the `lenses/` suite
-over the staged tree:
-
-```bash
 git config core.hooksPath .githooks
 ```
 
+The last line turns on the pre-commit hook: when a commit touches the harness text or its scripts, it
+runs the `lenses/` suite and the scripts' tests over the staged tree. It needs `rg`, and passes in
+silence without it.
+
+With Yunque installed, Claude Code runs the installed skills even inside this clone. To run your
+edits instead, link the install to it with the `fragua` you built:
+`./fragua install --dev <absolute path to the clone>`. Run it again after you add or remove a skill or
+change the usage rules, and install a version before you delete the clone.
+
+**On Windows**, clone with `git clone -c core.symlinks=true …`: `CLAUDE.md`, `.claude/skills` and
+`.cursor/skills` are symlinks, and without that setting (which needs Developer Mode or an elevated
+shell) git writes plain text files in their place.
+
 ## How to use it (the flow)
 
-1. Open your agent from the **root** of this workspace → the harness loads and rules.
-2. **Bring a repo in:** `git clone <url> repos/<name>` → a full clone, gitignored, with
-   its own `.git`. Skip `--depth`: worktrees need the full history.
-3. **Work it with the harness.** Small and settled → `yun-implement` builds it test-first
+1. **Open your agent in your project's folder.** A full clone, not a `--depth` one: worktrees need the
+   whole history.
+2. **Work it with the harness.** Small and settled → `yun-implement` builds it test-first
    (`yun-tdd`), then `yun-review-work` stress-tests it. Large or foggy → plan first:
    `yun-grill-plan` → `yun-write-spec` → `yun-slice-plan`, then `yun-build-plan` walks the sliced
    tickets to done and leaves one branch to review. Too big to hold in one
    session → `yun-chart-course` charts it as a map of decisions first, then hands off to that
    planning chain.
-4. **Parallelize** when you need to: `yun-spawn-worktree <repo> <task>` → an isolated agent
-   in `$YUN_HOME/worktrees/<project>/<task>/` on its own branch. When done, `/yun-clean-worktree`.
-5. **Hand it over.** `/yun-write-pr` writes the PR for the branch — a title led by its ticket, its
+3. **Parallelize** when you need to: `yun-spawn-worktree` → a worktree of the project on its own
+   branch, in `$YUN_HOME/worktrees/<project>/<task>/`. `$YUN_HOME` is the folder of Yunque's working
+   state, `~/.yun` unless you set it. When done, `/yun-clean-worktree`.
+4. **Hand it over.** `/yun-write-pr` writes the PR for the branch — a title led by its ticket, its
    shape, the evidence it works, how dangerous it is to merge. Ending a session mid-work → `/yun-write-handoff`
    leaves a baton for the next one.
 
@@ -116,7 +125,7 @@ calls for them.
 
 ## Where to go next
 
-- [`AGENTS.md`](AGENTS.md) — the harness brain: the workspace rules and every shared contract.
+- [`AGENTS.md`](AGENTS.md) — the harness brain: the usage rules, every shared contract and how the repo is laid out.
 - [`skills/README.md`](skills/README.md) — every skill, what it does and where it came from.
 - [Next stage](skills/README.md#next-stage) — what comes next.
 

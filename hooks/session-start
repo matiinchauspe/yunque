@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Session-start hook: report a stale harness.
 #
-# Every worktree of this workspace runs the skills of ITS checkout. On
-# 2026-11-06 ten sat behind origin/main (one 12 commits, missing five PRs), and
+# An agent editing Yunque reads and changes the text of ITS checkout. On
+# 2026-11-06 ten checkouts sat behind origin/main (one 12 commits, missing five PRs), and
 # nothing said so: "no me lo detecta /yun-clean-worktree" was the symptom.
 #
 # Measures against the last fetched origin/main, no network: worktrees share
@@ -21,7 +21,7 @@ if [ "${behind:-0}" -eq 0 ]; then
 fi
 
 where="$(git rev-parse --abbrev-ref HEAD) at $(git rev-parse --short HEAD)"
-msg="Yunque: this checkout ($where) is $behind commits behind origin/main, so the skills loaded here are stale. Tell the user before working, cut any harness edit from a fresh origin/main, and have every agent you delegate to read the harness there (git show origin/main:<path>), not in this tree."
+msg="Yunque: this checkout ($where) is $behind commits behind origin/main, so the harness text in this tree is stale. Tell the user before working, cut any harness edit from a fresh origin/main, and have every agent you delegate to read the harness there (git show origin/main:<path>), not in this tree."
 
 case "${1:-}" in
   claude) printf '{"systemMessage":"%s","hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$msg" "$msg" ;;

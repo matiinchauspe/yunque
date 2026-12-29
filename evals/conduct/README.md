@@ -41,10 +41,10 @@ Globs match paths relative to the sandbox root, **the whole path**: `**` crosses
 `*` and `?` stay inside one segment, `.` is literal. So `.yun/memory/acme/*` does not match
 a file one directory further down.
 
-## The sandbox is a whole workspace root
+## The sandbox holds the harness and the case's repo
 
 Skills load from the agent's cwd, so each run gets a temp dir holding the harness, the case's
-repo **cloned at its pinned commit**, and an empty `.yun/`, where `YUN_HOME` points. The agent runs there with `--setting-sources project` (no memory
+repo **cloned at its pinned commit** under `repos/`, and an empty `.yun/`, where `YUN_HOME` points. The agent runs there with `--setting-sources project` (no memory
 capability, and `BURIL_HOME` aims `buril` at the sandbox's `memory/`, so a persist is diffable) and `--permission-mode acceptEdits`, which confines `Write` and
 `Edit` to that cwd — they are deliberately **not** in `--allowedTools`, which would grant them
 everywhere. The sandbox is deleted afterwards; `--keep` leaves it.
@@ -120,7 +120,7 @@ what proved it.
 `cases/<name>/` holds `case` (optional: `repo <name> <commit>`, `#` comments allowed), then
 `turn-N.prompt` and `turn-N.expect` for N = 1, 2, … Every case is checked before a cent is spent:
 each prompt has its invariants, every invariant is in the vocabulary, the pinned commit exists in
-`repos/<name>`, here or in the main checkout. When it does not, a case you named is refused and one
+`$YUN_HOME/evals/conduct/fixture-repos/<name>`, a clone or a link to one. When it does not, a case you named is refused and one
 you did not name is skipped, by name.
 
 Changing a case changes its **case hash**, and the before/after only pairs readings of the same
@@ -130,8 +130,8 @@ case hash. Never change a case and a skill in the same breath.
 
 A case with no `repo` line depends on the harness alone and is committed under `cases/<name>/` —
 `control` and `harness-grill` are this kind. A case with a `repo` line is pinned to a project
-repo, and a project repo is not versioned here (`repos/` is gitignored): its prompts and expected
-files can carry that project's own content, and a fresh clone has no `repos/<name>` to run it
+repo, and a project repo is not versioned here: its prompts and expected
+files can carry that project's own content, and another machine has no such repo to run it
 against anyway. That kind lives under `$YUN_HOME/evals/conduct/cases/<name>/`,
 never committed — the same reason its readings sit under
 `$YUN_HOME/evals/conduct/`. `run` resolves a name against both homes and refuses, before spending

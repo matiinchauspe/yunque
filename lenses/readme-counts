@@ -26,7 +26,7 @@
 #
 # A number is digits or an English word up to thirty, either case.
 #
-# Usage: lenses/readme-counts [root]   (root defaults to the workspace root)
+# Usage: lenses/readme-counts [root]   (root defaults to this repo)
 # Exit:  0 = clean · 1 = findings · 2 = the lens could not run
 
 set -uo pipefail
