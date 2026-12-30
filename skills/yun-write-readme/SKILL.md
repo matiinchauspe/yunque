@@ -56,7 +56,8 @@ Find, in the repo and its git remote:
   needs are on the default branch (`git ls-tree`, after `git fetch origin <default branch>` where
   a remote exists), only on the current one, landing with this README, or on neither.
 - **What the other jobs link or show**: images (a logo, dark and light variants), CI workflows,
-  whether and where the package is published, a docs site or `docs/`, and where planning lives.
+  whether and where the package is published, the agents, platforms or runtime it works with, a
+  docs site or `docs/`, and where planning lives.
 
 Done when every item above has an answer, "absent" included, every first-result command is
 checked against the default branch or its stand-in, and the `.github/` or `docs/` question, where
@@ -115,7 +116,7 @@ Close with:
 - each first-result command — passed, failed with its error, or `unverified: <reason>` — with
   the branch it ran on, and each one missing from the default branch or landing with this README;
 - a License section left out, and why; a manifest license that disagrees with the README's;
-- a fitness clause left out of the status alert;
+- a status left unanswered, with neither alert nor status badge;
 - each link left as plain text, and why;
 - each diagram, and whether it rendered clean or why it was not rendered;
 - every decision taken alone, and the recommendation it took;
@@ -132,8 +133,8 @@ you decide alone. One question at a time, each with your recommendation, drawn f
 the type's reader. The questions, by job:
 
 - **Identity**, with no logo: offer a logo or banner.
-- **Status**, where the project gets the alert and no unbuilt core piece decides fitness: whether
-  it is fit for production.
+- **Status**, where the project is not stable and every core piece is built: whether it is fit for
+  production and, if so, the status badge's words.
 - **First result**, or a CLI's output-sample slot: offer an output sample cut from a command that
   passed, or a screenshot.
 - A system's model or a monorepo's map, where `TYPES.md`'s **Diagrams** admits one: offer the
@@ -151,31 +152,35 @@ it (**Images**).
 "Seguí solo", at any point, takes your recommendation for every question left; a run with nobody
 to answer — dispatched, headless, or a subagent's — starts there, and on a revision edits
 nothing (`REVISING.md`). With no owner to supply a file or state their intent, a recommendation
-that needs one gives way to what claims least: no logo, banner or screenshot, no fitness clause,
-no slot the repo cannot back, and Contributing or License left out with its gap reported.
+that needs one gives way to what claims least: no logo, banner or screenshot, no status resting
+on the owner's word, no slot the repo cannot back, and Contributing or License left out with its
+gap reported.
 
 ## The spine
 
-1. **Identity** — the name, and the logo where the repo has one (**Images** below).
+1. **Identity** — the name, the logo where the repo has one (**Images** below), and the badge row
+   where a badge qualifies (**Badges** below).
 2. **Pitch** — what the project is and who it is for, in a sentence or two.
-3. **Status** — only for a project that is not stable: core pieces unbuilt, or, for a CLI,
-   library, system or monorepo, no release yet or a `0.x` version. A first-result command whose
-   files are on neither the default branch nor the current one counts as a core piece unbuilt.
-   One alert right after the pitch, stating as facts what works, what is not built, whether it
-   is fit for production, and the date it was written. An unbuilt core piece backs "Not fit
-   for production"; otherwise the owner's answer decides fitness:
+3. **Status** — only for a project that is not stable: a core piece unbuilt, or, for a CLI,
+   library, system or monorepo, no release yet or a `0.x` version. A **core piece** is one the
+   pitch or the first result needs; a first-result command whose files are on neither the default
+   branch nor the current one is one unbuilt. Fitness for production picks the form:
+   - **Not fit** — a core piece is unbuilt, or the owner says so: one alert right after the pitch,
+     stating facts and the date they were written, with the "Not built yet" clause only where
+     something is.
 
-   ```markdown
-   > [!IMPORTANT]
-   > As of <YYYY-MM-DD>: <what works>. Not built yet: <the big missing pieces>. <Fitness, where backed.>
-   ```
+     ```markdown
+     > [!IMPORTANT]
+     > As of <YYYY-MM-DD>: <what works>. Not built yet: <the big missing pieces>. Not fit for production.
+     ```
 
-   The "Not built yet" clause, with nothing unbuilt, and an unbacked fitness clause drop out.
+   - **Fit** — the owner says so: a status badge (**Badges**), in the owner's words for how it is
+     used today, such as `in use`.
+   - **Unanswered**, with every core piece built: neither.
 
-   It is the README's only alert — GitHub advises one or two per article
+   The alert is the README's only one — GitHub advises one or two per article
    ([Alerts](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#alerts)),
-   and any other notice is a prose sentence. The facts replace a label such as "alpha", "beta"
-   or "stable".
+   and any other notice is a prose sentence.
 4. **First result** — the happy path: the install, and the one task the type's reader comes for,
    with the commands from step 1. With no runnable entry point found, one line says so. An
    install that fetches from a private repo — `go install …@latest` on a private Go module —
@@ -204,7 +209,7 @@ Only a debt README, standing in for the manual, gets a table of contents.
 
 ## Backed claims
 
-- **Features** — each one built; what is not built belongs to the status alert.
+- **Features** — each one built; what is not built goes in the status alert, or is left out.
 - **Links** — the README links only what its reader can open, and the repo's visibility defines
   the reader. A public repo links nothing private; a private repo may link what lives in the
   same org. Check every linked GitHub repo with `gh repo view <owner/repo> --json visibility`;
@@ -213,10 +218,19 @@ Only a debt README, standing in for the manual, gets a table of contents.
   plain text, or left out. Links within the repo are relative — except in a README a package
   registry publishes, where that registry's docs say it leaves relative links unresolved: there,
   an absolute URL on the default branch.
-- **Badges** — a badge is live and helps the reader decide or install: CI status, the package
-  version once it is published, packaging for a CLI shipped to many platforms. Those are the
-  only ones; a license badge repeats the License section. With no badge that qualifies, there is
-  no badge row.
+- **Badges** — a badge helps the reader decide or install. The row holds four at most, from
+  two kinds:
+  - **Live**, read from its source: CI status, the published version, packaging for a CLI shipped
+    to many platforms.
+  - **Fixed**, a fact that rarely changes: the status badge, the agents, platforms or runtime it
+    works with.
+
+  A version, a count or a test result changes too often to type: it is live or it is out. The
+  license has its own section. A fixed badge has this form, and alt text that says its value:
+
+  ```markdown
+  ![Agents: Claude Code, Cursor](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Cursor-20252B?style=flat-square)
+  ```
 - **Images** — repo images by path, as **Links** has it, with alt text. Dark and light variants,
   only when both exist, go in a `<picture>`: a `prefers-color-scheme: dark` `<source>` with the
   light image as the `<img>` fallback
