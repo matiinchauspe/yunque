@@ -9,16 +9,15 @@
 
 **The harness rules. Projects are interchangeable work material.**
 
+![Status: in use](https://img.shields.io/badge/status-in%20use-22c55e?style=flat-square)
+![Agents: Claude Code, Cursor](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Cursor-20252B?style=flat-square)
+![Platform: macOS, Linux](https://img.shields.io/badge/platform-macOS%20%C2%B7%20Linux-20252B?style=flat-square)
+
 </div>
 
 An **agent harness for any repo**: skills, shared contracts and usage rules, installed once on your
 user. You open your agent in the project you are working on, and it works that repo with YOUR
 harness, not the other way around.
-
-> [!IMPORTANT]
-> As of 2026-12-28: 24 skills over eight shared contracts work, and the planning-to-build chain
-> closes end to end. Not built yet: an unattended path for `yun-review-work`, so a dispatched run
-> is reviewed before the next one is chained onto it. Fit for daily use on real projects.
 
 ## Core idea
 
@@ -27,13 +26,11 @@ yours. Projects come and go; the harness stays.
 
 ## Install
 
-[`fragua`](https://github.com/matiinchauspe/fragua) installs it, on macOS or Linux. It has no release yet,
-so build it from source, with Go 1.24:
+[`fragua`](https://github.com/matiinchauspe/fragua) installs it, on macOS or Linux.
+[Get `fragua`](https://github.com/matiinchauspe/fragua#get-fragua) from its latest release, then:
 
 ```bash
-git clone https://github.com/matiinchauspe/fragua.git
-cd fragua && go build -o fragua ./cmd/fragua
-./fragua install
+fragua install
 ```
 
 With no `--version`, that installs the latest published version of Yunque:
@@ -47,8 +44,7 @@ With no `--version`, that installs the latest published version of Yunque:
 To verify it took, your agent should list 24 skills prefixed `yun-`. Claude Code may name only the
 fifteen it can start by itself; the other nine show up when you type `/yun-`.
 
-Run `./fragua install` again to update, and `./fragua uninstall` to take it all off. Keep the binary:
-it is what uninstalls.
+Run `fragua install` again to update, and `fragua uninstall` to take it all off.
 
 ## Develop Yunque
 
@@ -65,9 +61,9 @@ runs the `lenses/` suite and the scripts' tests over the staged tree. It needs `
 silence without it.
 
 With Yunque installed, Claude Code runs the installed skills even inside this clone. To run your
-edits instead, link the install to it with the `fragua` you built:
-`./fragua install --dev <absolute path to the clone>`. Run it again after you add or remove a skill or
-change the usage rules, and run `./fragua install` before you delete the clone.
+edits instead, link the install to it: `fragua install --dev <absolute path to the clone>`. Run it
+again after you add or remove a skill or change the usage rules, and run `fragua install` before you
+delete the clone.
 
 **On Windows**, clone with `git clone -c core.symlinks=true …`: `CLAUDE.md`, `.claude/skills` and
 `.cursor/skills` are symlinks, and without that setting (which needs Developer Mode or an elevated
