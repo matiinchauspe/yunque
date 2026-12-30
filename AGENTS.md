@@ -6,12 +6,11 @@ their user by `fragua install`, with the agent open in each project's own folder
 
 **An edit to a skill here may not be what your session runs**: Claude Code prefers an installed skill
 over this checkout's. There, the edit is live only when `~/.claude/skills/yun-tdd` is a link into this
-checkout, or is not there at all. Otherwise, run `./fragua install --dev <a checkout's absolute path>`
-from the folder where the README's Install built `fragua`.
+checkout, or is not there at all. Otherwise, run `fragua install --dev <a checkout's absolute path>`.
 
 - That link replaces the current install or link, for every project on the machine: ask the person first.
 - Link a checkout outside `$YUN_HOME/worktrees/`: `/yun-clean-worktree` can remove one that is there, and
-  every project loses its skills. Before removing a linked checkout, run `./fragua install`.
+  every project loses its skills. Before removing a linked checkout, run `fragua install`.
 - The usage rules are copied, not linked. Run it again after editing the usage region, or after adding or
   removing a skill.
 
